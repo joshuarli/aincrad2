@@ -240,24 +240,27 @@ edge "floor-7-level-1-stair" {
     from "Wyrm Labyrinth"
     to "Wyrm Labyrinth Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1465
 }
 
 edge "floor-7-level-2-stair" {
     from "Wyrm Labyrinth Level 2"
     to "Wyrm Labyrinth Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1505
 }
 
 edge "floor-7-level-3-stair" {
     from "Wyrm Crucible"
     to "Wyrm Labyrinth Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1545
 }
 
 edge "floor-7-stair" {

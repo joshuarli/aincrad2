@@ -6,15 +6,15 @@ pack "world"
 
 labyrinth "Black Keep" {
     entrance "floor-9-labyrinth-door"
-    level "Black Keep" stair="floor-9-level-1-stair" difficulty=0 barred-by="Blackfang Wyvern" {
+    level "Black Keep" stair="floor-9-level-1-stair" difficulty=485 barred-by="Blackfang Wyvern" {
         describe "A square guard court has black stone paving and a line of iron pegs along one wall. Wind whistles through the empty peg holes. Side passages: A stair room turns around a narrow shaft with openings cut at each landing. Cold air rises from the bottom and carries the smell of wet wool."
         holds "The second peg is loose and lifts a paving slab that shelters the first stair’s search mark. Side passages: The east opening is a dead drop; the stair continues through the opening with three old hound claw marks on its sill."
     }
-    level "Black Keep Level 2" stair="floor-9-level-2-stair" difficulty=0 {
+    level "Black Keep Level 2" stair="floor-9-level-2-stair" difficulty=525 {
         describe "A narrow bailey runs between black walls with a broken shield rack at its far end. The rack rocks when the crosswind passes. Side passages: The fourth level has two short towers linked by a covered bridge, and sleet taps the roof tiles above. The bridge floor slopes toward the keep."
         holds "The shield rack’s shadow falls across a door seam at midday, which is the only way to find the third stair from the floor. Side passages: A short iron chain beneath the bridge rail marks the side passage to the stair and keeps a party from following the exposed roof."
     }
-    level "Black Keep Level 3" stair="floor-9-level-3-stair" difficulty=0 {
+    level "Black Keep Level 3" stair="floor-9-level-3-stair" difficulty=565 {
         describe "The last landing is a roofed court where chains hang from beams above a black dais. Every chain turns toward the same draft. Side passages: A cold store holds racks of wool, empty oil jars and one sealed inner door. Frost has formed in a line beneath its hinge."
         holds "The stair to the audience room is behind the dais; the chain nearest the north wall points away from it and marks the false door. Side passages: The frost ends at a loose lower hinge pin; lifting it opens the stair without forcing the barred door."
     }

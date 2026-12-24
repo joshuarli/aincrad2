@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 97,
       "level_max": 98,
-      "stair_difficulty": 590,
+      "stair_difficulty": 898,
       "barred_by": "treetop-ape",
       "describe": "Six aisles run between tall presses of drawers, and five end at walls of drawers. The true aisle is worn into a shallow trough where feet and folio carts turned for the stair.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 97,
       "level_max": 98,
-      "stair_difficulty": 620,
+      "stair_difficulty": 938,
       "barred_by": null,
       "describe": "Shelves of old jars line the long room, each reduced to a ring of brown residue. Five doors break the far wall; the warm damp from the pipe beads on the shelf beside the true stair door.",
       "ground": [
@@ -59,7 +59,7 @@
       "order": 3,
       "level_min": 97,
       "level_max": 98,
-      "stair_difficulty": 650,
+      "stair_difficulty": 978,
       "barred_by": null,
       "describe": "Cord lines cross the loft beneath the slates where herbarium sheets once dried. Three stairs rise at the far end; green light shows through a pane set into the wall beside the true one.",
       "ground": [

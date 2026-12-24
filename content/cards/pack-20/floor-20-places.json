@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 22,
    "level_max": 23,
-   "stair_difficulty": 520,
+   "stair_difficulty": 595,
    "barred_by": "the-black-boar",
    "describe": "The foot of a cork oak nobody ever stripped, so wide that a cart could turn in it and hollow from root to crown, opens on a room of arched roots with husks and old cork on its floor; every arch is barked and mossed but one, which is rubbed bare at the height of a pig's shoulder and a man's hip.",
    "ground": [
@@ -52,7 +52,7 @@
    "order": 2,
    "level_min": 22,
    "level_max": 23,
-   "stair_difficulty": 560,
+   "stair_difficulty": 635,
    "barred_by": null,
    "describe": "A spiral of hatchet notches in the rotted wall of the hollow, a cork tread laid in each, with a corker's white figure painted beside the notches from one to nine, climbing; the white roots hang through the wall at the height of a hand and are gnawed at their ends.",
    "ground": [
@@ -94,7 +94,7 @@
    "order": 3,
    "level_min": 22,
    "level_max": 23,
-   "stair_difficulty": 600,
+   "stair_difficulty": 675,
    "barred_by": null,
    "describe": "A room of braided limbs under the roof of the oak with the light coming through the leaves, frost lying on the limbs in the shade of the crack, and the timbers of the stair out gnawed through in clean rings.",
    "ground": [

@@ -49,6 +49,7 @@ edge "floor-27-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1667
 }
 
 edge "floor-27-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-27-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1707
 }
 
 edge "floor-27-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-27-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1747
 }
 
 encounter-table "The Dung Stair" {
@@ -97,15 +100,15 @@ encounter-table "The Soot Stair" {
 
 labyrinth "The Dung Stair" {
     entrance "floor-27-labyrinth-door"
-    level "The Dung Stair" stair="floor-27-level-1-stair" difficulty=520 barred-by="The Doorstone" {
+    level "The Dung Stair" stair="floor-27-level-1-stair" difficulty=667 barred-by="The Doorstone" {
         describe "A round hall at the foot of the Needle with three stairs going up out of it, its floor deep in guano that the airings have swept down the shafts from the lofts and that lies in drifts against every wall; two of the stairs end a few flights up in holes that have been blocked, and the third has treads as bare as a swept step."
         holds "The way on is the stair whose treads are nearly bare, since the up-draught that blew the guano into the corners runs up it, and a flame held at its foot leans the way you are going."
     }
-    level "The Cell Rooms" stair="floor-27-level-2-stair" difficulty=560 {
+    level "The Cell Rooms" stair="floor-27-level-2-stair" difficulty=707 {
         describe "A ring of kobold cells round a well, each with its round hole and its stone, the walls pocked with the holes of a Tuff Worm that has been through them; the grooves of the stones are full of dust, and the cells smell of lamp oil that has been burned and cooled."
         holds "The way on is the one groove that is bright from rolling, in a ring where every other is full of dust: the stair is behind that stone."
     }
-    level "The Soot Stair" stair="floor-27-level-3-stair" difficulty=600 {
+    level "The Soot Stair" stair="floor-27-level-3-stair" difficulty=747 {
         describe "A stair that climbs the last of the Needle between walls pocked with lamp niches, each with a black stain of soot above it that grows heavier at every landing; on the top flight tufts of silver grass stand in the dust of the treads, and in the dust are the marks of a single hoof that is not cloven."
         holds "The way on is up the flights where the soot thickens, to the landing where one niche is clean and the draught from the stair behind it will not let a wick burn."
     }

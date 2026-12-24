@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 96,
       "level_max": 97,
-      "stair_difficulty": 520,
+      "stair_difficulty": 897,
       "barred_by": "head-parker",
       "describe": "Five low doors stand in the stone hall beneath the beaters' clappers and horns. Four thresholds bear deer slots and open on cupboards or a dead stair; the fifth has a clean flag and a steep stair with a rope rail.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 96,
       "level_max": 97,
-      "stair_difficulty": 560,
+      "stair_difficulty": 937,
       "barred_by": null,
       "describe": "Three flights leave each landing around the frozen bronze bell. Two ropes are stiff with rime; a grey gibbon with a pouch hangs from the third rope, soft and dark with handling.",
       "ground": [
@@ -59,7 +59,7 @@
       "order": 3,
       "level_min": 96,
       "level_max": 97,
-      "stair_difficulty": 600,
+      "stair_difficulty": 977,
       "barred_by": null,
       "describe": "Snow drifts to the sills of eight arches under the lead roof. Two rising stairs are bare and frosted; the third has one each of red, yellow and brown leaves blown down from above.",
       "ground": [

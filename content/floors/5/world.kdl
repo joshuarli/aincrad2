@@ -240,24 +240,27 @@ edge "floor-5-level-1-stair" {
     from "Colossus Labyrinth"
     to "Colossus Labyrinth Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1435
 }
 
 edge "floor-5-level-2-stair" {
     from "Colossus Labyrinth Level 2"
     to "Colossus Labyrinth Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1475
 }
 
 edge "floor-5-level-3-stair" {
     from "Colossus Labyrinth Level 3"
     to "Vacant Court"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1515
 }
 
 edge "floor-5-stair" {

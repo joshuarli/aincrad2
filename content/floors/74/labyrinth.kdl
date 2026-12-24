@@ -49,6 +49,7 @@ edge "floor-74-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1888
 }
 
 edge "floor-74-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-74-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1928
 }
 
 edge "floor-74-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-74-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1968
 }
 
 encounter-table "Foot Flight" {
@@ -93,15 +96,15 @@ encounter-table "Lords' Flight" {
 
 labyrinth "Foot Flight" {
     entrance "floor-74-labyrinth-door"
-    level "Foot Flight" stair="floor-74-level-1-stair" difficulty=540 barred-by="The Old Mast Bear" {
+    level "Foot Flight" stair="floor-74-level-1-stair" difficulty=888 barred-by="The Old Mast Bear" {
         describe "The retainers' seats, row on row of dark slab cut into the face of the bluff above the Moot Floor, with a narrow stair through the side of the rows and the bearers' stone doors shut behind every seat. At the head of the flight a beam of fir as thick as a man's thigh lies across the passage in two iron-shod sockets, with a pale keeper of stone standing beside it."
         holds "The way on is the barred gate at the head of the flight, whose bar is lifted from the seat below with a bast rope run through the iron eye worn bright in the vault above it, so that no hand is put to the bar and the keeper does not wake; the retainers keep a coil of the rope on a peg under the lowest row."
     }
-    level "Warders' Flight" stair="floor-74-level-2-stair" difficulty=580 {
+    level "Warders' Flight" stair="floor-74-level-2-stair" difficulty=928 {
         describe "The wardens' seats in the middle of the bluff, a long pitch of rows with a warden's place at the head of every pitch and the galleries hot and sooty behind. Every seat arm is cut with the noon shadow of its sitter, a hand's width longer for each row up, so that the flight reads as a ledger of bulk."
         holds "The way on is the stone door behind the one seat whose notch is shorter than the notch of the row below it, because the door-warden sits where his door is, whatever his bulk."
     }
-    level "Lords' Flight" stair="floor-74-level-3-stair" difficulty=620 {
+    level "Lords' Flight" stair="floor-74-level-3-stair" difficulty=968 {
         describe "The top seats, of dark slab, facing the great seat's hall across a high arch, with a slot cut clean through the face of the bluff above the arch on the line of the Noon Cut. The galleries behind the rows are choked with scorch and soot, and their false stairs are clean."
         holds "The way on is the stair whose treads carry crescents of black the size of a flat hand, where the bearers rest a stone to change their grip; it comes out on the Hall Floor behind the great arch."
     }

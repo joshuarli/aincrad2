@@ -6,15 +6,15 @@ pack "world"
 
 labyrinth "Thousand Snake Castle" {
     entrance "floor-10-labyrinth-door"
-    level "Thousand Snake Castle" stair="floor-10-level-1-stair" difficulty=0 barred-by="White-Coil General" {
+    level "Thousand Snake Castle" stair="floor-10-level-1-stair" difficulty=495 barred-by="White-Coil General" {
         describe "A low entry hall has timber screens painted with green coils. The painted eyes are worn away where travelers brush past. Side passages: The second court is built around a narrow stone drain that carries mist down toward the lower terraces. Bamboo knocks beyond the east wall."
         holds "The eye-less screen slides aside from the bottom and reveals a dry stair behind the wall. Side passages: A copper pin in the drain grate marks the safe stair; the grate itself hides a drop into the lower hall."
     }
-    level "Thousand Snake Castle Level 2" stair="floor-10-level-2-stair" difficulty=0 {
+    level "Thousand Snake Castle Level 2" stair="floor-10-level-2-stair" difficulty=535 {
         describe "A long gallery has tiled walls and shallow alcoves, each just deep enough for a person to stand. A draft moves from one alcove to the next. Side passages: The fourth stair climbs between red gate blocks set close enough to brush a shoulder. Dust leaves thin red stripes on the steps."
         holds "The draft dies at the alcove with two nail holes; its rear board swings open onto the stair. Side passages: A stone lip above the third turn catches the dust and shows where the stair continues behind the inner gate post."
     }
-    level "Thousand Snake Castle Level 3" stair="floor-10-level-3-stair" difficulty=0 {
+    level "Thousand Snake Castle Level 3" stair="floor-10-level-3-stair" difficulty=575 {
         describe "The top gallery runs beneath hanging serpent banners and polished pillars. Their cloth ends stir though the windows are shut. Side passages: The fifth level contains a practice court with cut posts and a dry well. Footprints stop in a clean ring around the well."
         holds "The banner with a repaired lower hem hangs over the door to the final hall; the other banners conceal shallow recesses. Side passages: A narrow stair is concealed beneath the well’s wooden cover; clearing the cover before a fight leaves the exit usable."
     }

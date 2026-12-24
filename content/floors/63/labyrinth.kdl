@@ -49,6 +49,7 @@ edge "floor-63-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1871
 }
 
 edge "floor-63-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-63-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1911
 }
 
 edge "floor-63-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-63-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1951
 }
 
 encounter-table "Tidewaiters' Gallery" {
@@ -96,15 +99,15 @@ encounter-table "Searchers' Stair" {
 
 labyrinth "Tidewaiters' Gallery" {
     entrance "floor-63-labyrinth-door"
-    level "Tidewaiters' Gallery" stair="floor-63-level-1-stair" difficulty=540 barred-by="Roof Serpent" {
+    level "Tidewaiters' Gallery" stair="floor-63-level-1-stair" difficulty=871 barred-by="Roof Serpent" {
         describe "An iron-railed gallery round the flooded Long Room of the Custom House, with the water below black and still and the old counters standing awash in it. A line of bright, scored iron runs across the gallery floor from the window to the stair that goes on, and a hedge of box fills the stair with a path cut through it the width of one body."
         holds "The way on is the line of bright, scored iron across the gallery floor, where chain has been dragged over the stone for as long as the gang has hauled it up."
     }
-    level "Bond Loft" stair="floor-63-level-2-stair" difficulty=580 {
+    level "Bond Loft" stair="floor-63-level-2-stair" difficulty=911 {
         describe "The store where goods lay under seal: lattice cages in tiers hung with lead seals, and casks gone to staves. Split sacks of seed beads have drifted against the walls, and clipped leaves lie in the angles of the cages."
         holds "The way on is the lane across the middle of the loft where the spilt beads have been walked to a fine blue-white powder that glitters in a lamp, from the stair-foot to the stair-head."
     }
-    level "Searchers' Stair" stair="floor-63-level-3-stair" difficulty=620 {
+    level "Searchers' Stair" stair="floor-63-level-3-stair" difficulty=951 {
         describe "The stair from the Loft to the Tide Room, winding up inside the wall of the tower in turns that the customs searchers climbed with a lamp, its treads worn dished in the middle. A web hangs across the second turn, and the clipped leaves lie thicker on every step."
         holds "The way on is the stair that turns twice and has a grey web hung across the second turn, with the smell of box strong at the top."
     }

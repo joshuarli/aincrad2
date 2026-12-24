@@ -49,6 +49,7 @@ edge "floor-22-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1615
 }
 
 edge "floor-22-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-22-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1655
 }
 
 edge "floor-22-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-22-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1695
 }
 
 encounter-table "Floodline" {
@@ -90,15 +93,15 @@ encounter-table "Hearing Stair" {
 
 labyrinth "Floodline" {
     entrance "floor-22-labyrinth-door"
-    level "Floodline" stair="floor-22-level-1-stair" difficulty=520 barred-by="The Causeway Otter" {
+    level "Floodline" stair="floor-22-level-1-stair" difficulty=615 barred-by="The Causeway Otter" {
         describe "A stair of drowned steps climbing out of the door at the island's end, ankle to knee deep and perfectly still, with a scum of pine pollen lying on the water and the walls green to a line at the height of a hip. Where the line steps up a hand over one doorway, the doorway beside it has never been under water."
         holds "The way on is the doorway where the green line steps up a hand, which the water never reached."
     }
-    level "Spawn Stair" stair="floor-22-level-2-stair" difficulty=560 {
+    level "Spawn Stair" stair="floor-22-level-2-stair" difficulty=655 {
         describe "A wet stair with strings of toad spawn hung from every rail like glass beads, and toads sitting under the treads in rows; at one flight the spawn on the rail is stuck with silver scales that have come down on a draught."
         holds "The way on is the flight where silver scales are stuck in the spawn on the rail, carried down on a draught from above."
     }
-    level "Hearing Stair" stair="floor-22-level-3-stair" difficulty=600 {
+    level "Hearing Stair" stair="floor-22-level-3-stair" difficulty=695 {
         describe "A stair that runs inside the wall of the tower, wet from roof to floor, where the roar is first heard as a trembling in the stone and fish bones, thin and clean, are picked and left on every landing. On one landing the sound is loudest and a hand laid on the wall hums."
         holds "The way on is the landing where a hand laid on the wall hums, and the door beside it."
     }

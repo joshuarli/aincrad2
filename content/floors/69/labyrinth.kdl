@@ -49,6 +49,7 @@ edge "floor-69-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1880
 }
 
 edge "floor-69-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-69-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1920
 }
 
 edge "floor-69-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-69-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1960
 }
 
 encounter-table "Receiving Hall" {
@@ -100,15 +103,15 @@ encounter-table "Well Gallery" {
 
 labyrinth "Receiving Hall" {
     entrance "floor-69-labyrinth-door"
-    level "Receiving Hall" stair="floor-69-level-1-stair" difficulty=540 barred-by="The Dune Worm" {
+    level "Receiving Hall" stair="floor-69-level-1-stair" difficulty=880 barred-by="The Dune Worm" {
         describe "The room behind the lower front of the Treasury, a square hall with a ring of pillars cut from the rock and a floor drifted fine as flour. Four doors lead out of the back of it, and three are dry and warm to the hand while the fourth has a jamb that is cool and a little damp, for it breathes from the well."
         holds "The way on is the fourth door, whose jamb is cool and a little damp to the hand."
     }
-    level "Strong Rooms" stair="floor-69-level-2-stair" difficulty=580 {
+    level "Strong Rooms" stair="floor-69-level-2-stair" difficulty=920 {
         describe "A passage of cells with stone doors on pivots, sand packed against every door-foot, and a stair at the end of each row. There are three, and two have sharp-edged treads that nothing ever walked, while the third is worn into dishes."
         holds "The way on is the stair whose treads are worn into dishes, where the other two have edges as sharp as the day they were cut."
     }
-    level "Well Gallery" stair="floor-69-level-3-stair" difficulty=620 {
+    level "Well Gallery" stair="floor-69-level-3-stair" difficulty=960 {
         describe "A gallery climbing in a slant round the well shaft, which drops from the roof to the sink, its lip a stone curb with a rope groove in it. Where the slant breaks a ladder of notched teak hangs down the shaft wall with a hand-rope, and the shaft breathes a cool damp that smells of green stone and not of sand."
         holds "The way on is the true stair above the ladder, with a date stone on each of its treads and on no other."
     }

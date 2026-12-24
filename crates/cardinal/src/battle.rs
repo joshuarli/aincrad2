@@ -911,13 +911,19 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
     let mut bridges = nodes.iter().filter(|source| source.category() == "bridge");
     if let Some(source) = bridges.next() {
         let at = At::top(source);
-        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "retained-fights", "retain", "boss"])?;
+        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "untried", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "retained-fights", "retain", "boss"])?;
         let player = at.kid("player")?.ok_or_else(|| at.error("missing field player"))?;
         player.allow(&["species", "doctrine"], &[])?;
         let searching = match at.kid("searching")? {
             Some(searching) => { searching.allow(&["attribute", "points"], &[])?; Some((AttributeId(names.get(searching, "attribute", searching.need_str("attribute")?)? as u8), searching.need_int("points")?)) }
             None => None,
         };
+        let untried = at.kid("untried")?.map(|untried| -> Result<a2_battle::pack::Untried> {
+            untried.allow(&["attribute", "points", "until"], &[])?;
+            let def = a2_battle::pack::Untried { attribute: AttributeId(names.get(untried, "attribute", untried.need_str("attribute")?)? as u8), points: untried.need_int("points")?, until: untried.need_int("until")? };
+            if def.points < 0 || !(1..=1000).contains(&def.until) { return Err(untried.error("points are not negative and until is a proficiency of 1 to 1000")); }
+            Ok(def)
+        }).transpose()?;
         let retain = at.kid("retain")?.ok_or_else(|| at.error("missing field retain"))?;
         retain.allow(&["death", "maimed", "raid", "social"], &[])?;
         let convalesce = at.kid("convalesce")?.ok_or_else(|| at.error("missing field convalesce"))?;
@@ -929,7 +935,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
         let quality = |name: &str| -> Result<i32> { let value: i32 = repair.need_int(name)?; if (0..=1000).contains(&value) { Ok(value) } else { Err(repair.error(format!("{name} is a permille of full durability"))) } };
         let mut def = BridgeDef {
             player_species: SpeciesId(names.get(player, "species", player.need_str("species")?)?), player_doctrine: DoctrineId(names.get(player, "doctrine", player.need_str("doctrine")?)?),
-            attributes: Vec::new(), proficiency: at.field_int("proficiency", 1000)?, use_gain: at.field_int("use-gain", 0)?, searching, flee_share: at.field_int("flee-share", 1000)?, fatigue_stamina: at.field_int("fatigue-stamina", 0)?,
+            attributes: Vec::new(), proficiency: at.field_int("proficiency", 1000)?, use_gain: at.field_int("use-gain", 0)?, searching, untried, flee_share: at.field_int("flee-share", 1000)?, fatigue_stamina: at.field_int("fatigue-stamina", 0)?,
             wear: at.field_int("wear", 1000)?, stress_fade: at.field_int("stress-fade", 0)?, untreated_heal: at.field_int("untreated-heal", 1000)?,
             convalesce: convalesce.need_int("mending")?, convalesce_stress: convalesce.need_int("stress")?,
             stress_shaken: shaken.arg_int(0)?, shaken_retreat: shaken.need_int("retreat")?,

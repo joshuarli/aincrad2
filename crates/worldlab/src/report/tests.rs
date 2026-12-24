@@ -1227,7 +1227,8 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     // The expected markup is the report's own link, under the words the telling uses.
     let fighter=|player:u32,words:&str|ctx.mention_as(Ref::Player(PlayerId(player)),words);
     let creature=ctx.mention_as(Ref::Monster(monster),"hill wolf");
-    let blades:Vec<_>=saved.world.players.iter().take(2).filter_map(|player|player.weapon)
+    // Two alike may be one link, which is then counted once.
+    let blades:std::collections::BTreeSet<_>=saved.world.players.iter().take(2).filter_map(|player|player.weapon)
         .filter(|item|saved.world.items[item.index()].kind==kind).map(|item|ctx.mention_as(Ref::Gear(item),"<old & blade>")).collect();
     // A card carries the piece as its picture, the name kept inside the link.
     let carried:Vec<String>=blades.iter().map(|blade|pictured(blade)).collect();

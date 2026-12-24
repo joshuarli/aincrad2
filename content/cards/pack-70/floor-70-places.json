@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 82,
       "level_max": 83,
-      "stair_difficulty": 540,
+      "stair_difficulty": 882,
       "barred_by": "the-old-porcupine",
       "describe": "The round room at the foot of the Wind Tower's stair, floored in wet tiles and ringed with shallow clay pans into which the falls overflow, so that the draught is cooled over water before it goes out. Every pan is skinned with grit like every other standing water on the floor, except one, whose skin is broken into slow rings.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 82,
       "level_max": 83,
-      "stair_difficulty": 580,
+      "stair_difficulty": 922,
       "barred_by": null,
       "describe": "A stair winding up the outside of the shaft with the five gutters of the falls running in their slots in the inner wall, and at every landing a door in the outer wall to a cell where the keepers of the falls lived. On the upper flights teak leaves lie in drifts on the landings, green and whole, and the walls are dark with a seep that comes through the stone from above.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 82,
       "level_max": 83,
-      "stair_difficulty": 620,
+      "stair_difficulty": 962,
       "barred_by": null,
       "describe": "The ring under the roof behind the louvres of the Wind Tower, with the five bores opening in the stone above and a hush over the head like rain. The floor is a hand of drift dust swept by the draught into long ridges that all lie one way, toward the louvres of the dry side.",
       "ground": [

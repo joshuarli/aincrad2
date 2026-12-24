@@ -240,24 +240,27 @@ edge "floor-10-level-1-stair" {
     from "Thousand Snake Castle"
     to "Thousand Snake Castle Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1495
 }
 
 edge "floor-10-level-2-stair" {
     from "Thousand Snake Castle Level 2"
     to "Thousand Snake Castle Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1535
 }
 
 edge "floor-10-level-3-stair" {
     from "Serpent Banner Hall"
     to "Thousand Snake Castle Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1575
 }
 
 edge "floor-10-stair" {

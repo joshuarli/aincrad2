@@ -49,6 +49,7 @@ edge "floor-35-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1755
 }
 
 edge "floor-35-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-35-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1795
 }
 
 edge "floor-35-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-35-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1835
 }
 
 encounter-table "Tie Hall" {
@@ -88,15 +91,15 @@ encounter-table "Leaf Stair" {
 
 labyrinth "Tie Hall" {
     entrance "floor-35-labyrinth-door"
-    level "Tie Hall" stair="floor-35-level-1-stair" difficulty=540 barred-by="Great Lookout" {
+    level "Tie Hall" stair="floor-35-level-1-stair" difficulty=755 barred-by="Great Lookout" {
         describe "A long room with a floor of granite flags, an arcade of four arches at its far end and a stair in the corner, roofed on whole cedar trunks laid side by side from wall to wall. In the pier of each arch an iron staple stands at the height of a hand, put in for the first guides' cords, and a pale strip hangs from a thread below the cord that runs along the wall."
         holds "The way on is the arch whose staple is worn bright on its inner face where cords were drawn through it; the other three are rusted dull."
     }
-    level "Drip Hall" stair="floor-35-level-2-stair" difficulty=580 {
+    level "Drip Hall" stair="floor-35-level-2-stair" difficulty=795 {
         describe "A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in."
         holds "The way on is the arch whose cup is stone and rings at every drop; the others are grown over with moss and are dumb."
     }
-    level "Leaf Stair" stair="floor-35-level-3-stair" difficulty=620 {
+    level "Leaf Stair" stair="floor-35-level-3-stair" difficulty=835 {
         describe "The flights between the Drip Hall and the top hall, choked with rhododendron leaves drawn down by the draught from the stair above and banked to the stairwell's roof, so that a low tunnel runs through them with a single way through. A sheet has been strung across the turns of it, and a green adder lies flat on the leaf along the walls."
         holds "The way on is the tunnel that does not end in banked leaf, where the leaves lie flat and then stir in the draught from above."
     }

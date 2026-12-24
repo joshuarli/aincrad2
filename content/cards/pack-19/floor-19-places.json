@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 20,
       "level_max": 21,
-      "stair_difficulty": 520,
+      "stair_difficulty": 585,
       "barred_by": "the-dusk-wolf",
       "describe": "Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates.",
       "ground": [
@@ -56,7 +56,7 @@
       "order": 2,
       "level_min": 20,
       "level_max": 21,
-      "stair_difficulty": 560,
+      "stair_difficulty": 625,
       "barred_by": null,
       "describe": "A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder.",
       "ground": [
@@ -102,7 +102,7 @@
       "order": 3,
       "level_min": 20,
       "level_max": 21,
-      "stair_difficulty": 600,
+      "stair_difficulty": 665,
       "barred_by": null,
       "describe": "The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day.",
       "ground": [

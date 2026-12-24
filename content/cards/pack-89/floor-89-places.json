@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 94,
       "level_max": 95,
-      "stair_difficulty": 590,
+      "stair_difficulty": 896,
       "barred_by": "the-valley-skua-matron",
       "describe": "Square passages cut along the sandstone's joints, all drifted with grit. The bores of stone-eaters pock every wall but one, whose black dolerite is too hard for their mouths; the stair climbs through that smooth passage.",
       "ground": [
@@ -38,7 +38,7 @@
       "order": 2,
       "level_min": 94,
       "level_max": 95,
-      "stair_difficulty": 630,
+      "stair_difficulty": 936,
       "barred_by": null,
       "describe": "A string of low rooms in the sandstone, each bare but one. White rime furred on that room's wall shows where the shaft's draught comes through; the stair rises behind the cold thread.",
       "ground": [
@@ -65,7 +65,7 @@
       "order": 3,
       "level_min": 94,
       "level_max": 95,
-      "stair_difficulty": 670,
+      "stair_difficulty": 976,
       "barred_by": null,
       "describe": "A gallery curving round the Heel, its inner wall cut by slits into the Paved Room. A tongue of pink-grey dust lies across the swept floor and points to the doorway that opens into the boss chamber.",
       "ground": [

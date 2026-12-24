@@ -203,8 +203,8 @@ and qualified on fresh seeds. R2 stays for the domains it passed, to be judged a
 | 1 | Canon corpus and targets that can be run (`experiments/canon/`, example `canon`) | Landed 2026-12-24, from reference pages and a translation, not from the books themselves |
 | 2 | [Where the world departs from canon](CANON.md#where-the-world-departs-from-it) | First reading, one 10,000-person world to day 60 |
 | 3 | The selective profile: cost, then trust | `--profile selective`: 0.58 of the reference's time with 1,000 people (day 40), 0.64 with 10,000 (day 60). [Trial](../experiments/trust/README.md#climbers-the-selective-profile) running |
-| 4 | The opening: why floor 1 falls on day 3 | Open |
-| 5 | Risk that falls as people learn, where it now rises | Open |
+| 4 | The opening: why floor 1 falls on day 3 | Mended 2026-12-24 ([D258](DECISIONS.md#d258--an-opening-that-has-to-be-learned), [trials](../experiments/opening/README.md)): in three fresh worlds of 1,000 floor 1 falls on days 25 to 26, floor 5 on 48 to 55, and 208 to 214 are dead by day 30 |
+| 5 | Risk that falls as people learn, where it now rises | Falls eightfold or more after the first ten days, by D258; rises again after day 30 among frontliners and scouts on new ground, which is open |
 | 6 | Who comes up behind the front ([front](../experiments/front/README.md)) | Open; 44 percent of the hours of those near the ask go to a party's hunt or to no plan, two thirds of them waiting |
 | 7 | Special events of the game world, with a first and a last day: the smallest mechanic, after 3 and 4 ([D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did)) | Asked for by the owner 2026-12-24. Moments carry a window of days but change nothing; nothing yet changes spawns, bosses, rewards or hazards for a time. Candidates: bosses beyond their floor at 25, 50 and 75, the slow stretch after 25, a holiday hunt |
 | 8 | Longer natural worlds of 10,000 people, by stages | [What it would cost](PERF.md#what-a-thousand-days-would-cost-2026-12-24) |

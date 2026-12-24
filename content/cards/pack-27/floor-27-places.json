@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 30,
    "level_max": 31,
-   "stair_difficulty": 520,
+   "stair_difficulty": 667,
    "barred_by": "the-doorstone",
    "describe": "A round hall at the foot of the Needle with three stairs going up out of it, its floor deep in guano that the airings have swept down the shafts from the lofts and that lies in drifts against every wall; two of the stairs end a few flights up in holes that have been blocked, and the third has treads as bare as a swept step.",
    "ground": [
@@ -58,7 +58,7 @@
    "order": 2,
    "level_min": 30,
    "level_max": 31,
-   "stair_difficulty": 560,
+   "stair_difficulty": 707,
    "barred_by": null,
    "describe": "A ring of kobold cells round a well, each with its round hole and its stone, the walls pocked with the holes of a Tuff Worm that has been through them; the grooves of the stones are full of dust, and the cells smell of lamp oil that has been burned and cooled.",
    "ground": [
@@ -106,7 +106,7 @@
    "order": 3,
    "level_min": 30,
    "level_max": 31,
-   "stair_difficulty": 600,
+   "stair_difficulty": 747,
    "barred_by": null,
    "describe": "A stair that climbs the last of the Needle between walls pocked with lamp niches, each with a black stain of soot above it that grows heavier at every landing; on the top flight tufts of silver grass stand in the dust of the treads, and in the dust are the marks of a single hoof that is not cloven.",
    "ground": [

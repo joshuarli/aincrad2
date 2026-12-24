@@ -2432,14 +2432,15 @@ mod tests {
     fn a_screen_measures_what_a_saved_batch_does_and_saves_no_runs() {
         let root=std::env::temp_dir().join(format!("a2-batch-screen-{}",std::process::id()));
         let shipped=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        // Worlds in which nobody dies: the dead are kept packed and whoever reads one unpacks it, so what a world allocates would depend on who read it.
         let options=|output:PathBuf|RunOptions {seed:1,content:shipped.clone(),players:Some(6),battle_content:shipped.clone(),battle_text:shipped.clone(),day_cap:2,output:Some(output),..RunOptions::default()};
-        batch("1,2",&options(root.join("saved")),BatchScope::MetricsOnly).unwrap();
-        batch("1,2",&options(root.join("screen")),BatchScope::Screen(ScreenMetrics::Full)).unwrap();
-        assert!(!root.join("screen/s1").exists()&&!root.join("screen/s2").exists());
+        batch("3,4",&options(root.join("saved")),BatchScope::MetricsOnly).unwrap();
+        batch("3,4",&options(root.join("screen")),BatchScope::Screen(ScreenMetrics::Full)).unwrap();
+        assert!(!root.join("screen/s3").exists()&&!root.join("screen/s4").exists());
         let complete:serde_json::Value=serde_json::from_slice(&fs::read(root.join("screen/complete.json")).unwrap()).unwrap();
         assert_eq!(complete["valid"],2);
-        assert_eq!(read_rows(&root.join("screen")).unwrap().iter().map(|row|row.seed).collect::<Vec<_>>(),[1,2]);
-        assert_eq!(fs::read_to_string(root.join("screen/metrics.csv")).unwrap().lines().skip(1).map(|line|line.split_once(',').unwrap().0).collect::<Vec<_>>(),["1","2"]);
+        assert_eq!(read_rows(&root.join("screen")).unwrap().iter().map(|row|row.seed).collect::<Vec<_>>(),[3,4]);
+        assert_eq!(fs::read_to_string(root.join("screen/metrics.csv")).unwrap().lines().skip(1).map(|line|line.split_once(',').unwrap().0).collect::<Vec<_>>(),["3","4"]);
         let observed=|name:&str|experiments::timing_metric(name)||name=="day100_ns_per_decision"||name.starts_with("peak_allocation_bound")||name.starts_with("allocation.total.")||name=="allocations_per_decision";
         for (saved,screened) in read_rows(&root.join("saved")).unwrap().into_iter().zip(read_rows(&root.join("screen")).unwrap()) {
             assert_eq!((saved.seed,&saved.final_hash,&saved.invariant_error),(screened.seed,&screened.final_hash,&screened.invariant_error));
@@ -2547,7 +2548,8 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(12),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None};
+        // A world with fights and no dead: the dead are kept packed, and one that something has read holds more than one that nothing has.
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:8,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(12),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None};
         let normal=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         let saved=storage::load(&root).unwrap();
         let (replayed,audited)=audit_saved_memory(&saved).unwrap();

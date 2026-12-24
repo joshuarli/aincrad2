@@ -49,6 +49,7 @@ edge "floor-13-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1525
 }
 
 edge "floor-13-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-13-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1565
 }
 
 edge "floor-13-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-13-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1605
 }
 
 encounter-table "Orsley Press-House" {
@@ -96,15 +99,15 @@ encounter-table "The Vat Loft" {
 
 labyrinth "Orsley Press-House" {
     entrance "floor-13-labyrinth-door"
-    level "Orsley Press-House" stair="floor-13-level-1-stair" difficulty=500 barred-by="The Paper Queen" {
+    level "Orsley Press-House" stair="floor-13-level-1-stair" difficulty=525 barred-by="The Paper Queen" {
         describe "The Mill Floor, entered under the door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone."
         holds "At one place the oil-black on the wall is rubbed to a shine at the height of a shoulder, where the pressmen leaned to swing a slab, and the slab is the way on."
     }
-    level "The Press Floor" stair="floor-13-level-2-stair" difficulty=540 {
+    level "The Press Floor" stair="floor-13-level-2-stair" difficulty=565 {
         describe "The great screw goes up through the middle of the floor and the pressing bays stand round it, each with a stack of cane mats black and stiff with oil, and what stands in the damp here has come down the stair from above."
         holds "One stack of mats is built as a stair, each mat a hand shorter than the one below, up to a hatch in the ceiling, and nobody stacks mats for a press that way."
     }
-    level "The Vat Loft" stair="floor-13-level-3-stair" difficulty=580 {
+    level "The Vat Loft" stair="floor-13-level-3-stair" difficulty=605 {
         describe "The settling vats stand in a row under the roof, each fed by a gutter that drops its water in with a cluck, and cushions of pale green sphagnum grow on the wet landings between them where nothing else on the floor will take."
         holds "One gutter is dry, and one vat is empty and has no back; the stair on is through it."
     }

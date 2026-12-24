@@ -47,6 +47,7 @@ edge "floor-98-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1899
 }
 
 edge "floor-98-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-98-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1939
 }
 
 edge "floor-98-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-98-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1979
 }
 
 encounter-table "Winch Loft" {
@@ -71,15 +74,15 @@ encounter-table "Winch Loft" {
 
 labyrinth "Hook Hall" {
     entrance "floor-98-labyrinth-door"
-    level "Hook Hall" stair="floor-98-level-1-stair" difficulty=620 barred-by="The Coated Ape" {
+    level "Hook Hall" stair="floor-98-level-1-stair" difficulty=899 barred-by="The Coated Ape" {
         describe "The lowest round hall has iron rails running from a central drum to six doors. Five rails end at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks."
         holds "The way up is the rail whose door stands by the worn stair tread."
     }
-    level "Bin Floor" stair="floor-98-level-2-stair" difficulty=660 {
+    level "Bin Floor" stair="floor-98-level-2-stair" difficulty=939 {
         describe "Grain bins ring the hoist well. Bran Rats have gnawed every lid and run everywhere but the stair, whose treads are rubbed with tallow and clean up the middle."
         holds "The clean strip up the tallow-dark stair is the only way onward."
     }
-    level "Winch Loft" stair="floor-98-level-3-stair" difficulty=700 {
+    level "Winch Loft" stair="floor-98-level-3-stair" difficulty=979 {
         describe "The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk."
         holds "The boot-worn door leads onto the Winch Walk, which meets the Keeper's Gallery inside the Tiger Gate."
     }

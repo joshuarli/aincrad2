@@ -47,6 +47,7 @@ edge "floor-94-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1898
 }
 
 edge "floor-94-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-94-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1938
 }
 
 edge "floor-94-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-94-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1978
 }
 
 encounter-table "The Spirit Room" {
@@ -71,15 +74,15 @@ encounter-table "The Spirit Room" {
 
 labyrinth "The Press Room" {
     entrance "floor-94-labyrinth-door"
-    level "The Press Room" stair="floor-94-level-1-stair" difficulty=590 barred-by="The Treetop Ape" {
+    level "The Press Room" stair="floor-94-level-1-stair" difficulty=898 barred-by="The Treetop Ape" {
         describe "Six aisles run between tall presses of drawers, and five end at walls of drawers. The true aisle is worn into a shallow trough where feet and folio carts turned for the stair."
         holds "Only the aisle worn into a shallow trough runs on to the next room; the other five end at the drawers."
     }
-    level "The Spirit Room" stair="floor-94-level-2-stair" difficulty=620 {
+    level "The Spirit Room" stair="floor-94-level-2-stair" difficulty=938 {
         describe "Shelves of old jars line the long room, each reduced to a ring of brown residue. Five doors break the far wall; the warm damp from the pipe beads on the shelf beside the true stair door."
         holds "The next stair lies behind the one door whose shelf and glass are wet with condensation; the other four shelves are dry."
     }
-    level "The Pressing Loft" stair="floor-94-level-3-stair" difficulty=650 {
+    level "The Pressing Loft" stair="floor-94-level-3-stair" difficulty=978 {
         describe "Cord lines cross the loft beneath the slates where herbarium sheets once dried. Three stairs rise at the far end; green light shows through a pane set into the wall beside the true one."
         holds "The stair beside the pane of green light opens onto the gallery around the yard; the other two are blank brick."
     }

@@ -92,7 +92,10 @@ fn a_refused_turn_costs_no_time_and_says_why() {
 }
 #[test]
 fn an_expedition_plays_the_same_saved_batched_or_replayed() {
-    let start=Play::new(world(51),PlayerId(0)).unwrap();let mut play=start.clone();let mut steps=Vec::new();
+    // People who have fought before: what is tried is the outing, and two beginners often end theirs dead.
+    let mut seasoned=world(51);let combat=seasoned.content.runtime.skill(a2_content::runtime::SkillName::Combat).unwrap();
+    for player in &mut seasoned.players {player.proficiency.insert(combat,a2_base::Permille::new(400));}
+    let start=Play::new(seasoned,PlayerId(0)).unwrap();let mut play=start.clone();let mut steps=Vec::new();
     let company=|play:&Play|play.observe().me.party.map_or(1,|party|party.members.len());
     for person in start.decision().unwrap().offers.iter().filter(|offer|offer.key.starts_with("invite:")) {
         let Some(asked)=take(&mut play,&person.key) else {continue;};steps.extend(asked.steps);
@@ -222,7 +225,7 @@ fn a_save_that_is_not_a_whole_game_of_this_format_is_refused() {
 fn what_is_offered_freely_can_be_done() {
     let mut grown=world(51);grown.run_until(SimTime(0).plus_minutes(a2_base::time::MINUTES_PER_DAY*20));
     let leader=grown.groups.iter().filter(|group|group.dissolved.is_none()).max_by_key(|group|group.members.len()).and_then(|group|group.leader);
-    let people=leader.into_iter().chain((0..100).step_by(19).map(PlayerId)).filter(|id|grown.players[id.index()].is_alive());
+    let people=leader.into_iter().chain((0..100).step_by(9).map(PlayerId)).filter(|id|grown.players[id.index()].is_alive());
     let mut refused=std::collections::BTreeMap::<String,(u32,u32,std::collections::BTreeSet<String>)>::new();
     for id in people {
         let Ok(play)=Play::new(grown.clone(),id) else {continue;};let Ok(decision)=play.decision() else {continue;};
@@ -236,7 +239,7 @@ fn what_is_offered_freely_can_be_done() {
         }
     }
     // Whether another person is free, willing or has room is not the player's to know, and a goal plans by what it believes.
-    let others=["accept","befriend","chance","date","found-band","gift","invite","join-raid","pursue","recruit","seek-backing","spar","stand-for-leader","summon"];
+    let others=["accept","befriend","chance","confide","date","found-band","gift","invite","join-raid","pursue","recruit","seek-backing","spar","stand-for-leader","summon"];
     for (family,(tried,failed,why)) in &refused {assert!(*failed==0||others.contains(&family.as_str()),"{family} refused {failed} of {tried}: {why:?}");}
     for family in ["appoint","aim","dues","give-purse","skill","hunt-at","sell"] {assert!(refused.contains_key(family),"{family} is offered to someone: {:?}",refused.keys());}
 }

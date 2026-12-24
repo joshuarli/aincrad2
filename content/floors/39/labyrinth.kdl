@@ -49,6 +49,7 @@ edge "floor-39-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1799
 }
 
 edge "floor-39-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-39-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1839
 }
 
 edge "floor-39-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-39-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1879
 }
 
 encounter-table "Cull Hall" {
@@ -89,15 +92,15 @@ encounter-table "Beam Stair" {
 
 labyrinth "Cull Hall" {
     entrance "floor-39-labyrinth-door"
-    level "Cull Hall" stair="floor-39-level-1-stair" difficulty=540 barred-by="Old Hart" {
+    level "Cull Hall" stair="floor-39-level-1-stair" difficulty=799 barred-by="Old Hart" {
         describe "The lowest hall of the Great Lodge, a long room of dressed stone hung with a hundred antler tines pegged into oak rails to carry carcasses, with a cold floor of worn flags and three doors in its end wall. Tarred fibre from the landings is snagged on a latch and the dust on the sills is scuffed, and the smell of old blood has soaked into the rails."
         holds "The way on is the third door: tarred fibre from the landings is caught on its latch and goat pellets lie across the sill, where the doors of the two larders have only dust, and both larders end in a wall."
     }
-    level "Rack Rooms" stair="floor-39-level-2-stair" difficulty=580 {
+    level "Rack Rooms" stair="floor-39-level-2-stair" difficulty=839 {
         describe "Seven rooms in a ring in the heart of the slope, every wall hung with the racks cast and taken, one for each winter the park has been cut, grey and brown and white in tiers up to the beams. The tines catch at a sleeve, and the light from the slits falls in bars across the antler."
         holds "The way on is the fifth room: the foresters of Wallless hung one rack tines down at the foot of the stair there, the one mark they have ever left in the lodge for whoever comes next."
     }
-    level "Beam Stair" stair="floor-39-level-3-stair" difficulty=620 {
+    level "Beam Stair" stair="floor-39-level-3-stair" difficulty=879 {
         describe "Three flights of oak steps going up through the roof timbers to the crown of the knoll, each ending at a slit in the stone, with hanks of black tarred hoist rope hung from hooks on the beams by one end. A goat stands braced on a landing and a black crow works at a rope end."
         holds "The way on is the flight whose slit shows a pillar of grey rock going up and up in a light that comes from no slit; the other two show only the roof's own stone."
     }

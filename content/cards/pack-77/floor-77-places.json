@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 88,
       "level_max": 89,
-      "stair_difficulty": 540,
+      "stair_difficulty": 891,
       "barred_by": "the-well-mother",
       "describe": "A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 88,
       "level_max": 89,
-      "stair_difficulty": 580,
+      "stair_difficulty": 931,
       "barred_by": null,
       "describe": "A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 88,
       "level_max": 89,
-      "stair_difficulty": 620,
+      "stair_difficulty": 971,
       "barred_by": null,
       "describe": "The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above.",
       "ground": [

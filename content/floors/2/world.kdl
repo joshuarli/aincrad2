@@ -240,24 +240,27 @@ edge "floor-2-level-1-stair" {
     from "Lapis Labyrinth"
     to "Horned Gallery"
     minutes 6
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1375
 }
 
 edge "floor-2-level-2-stair" {
     from "Horned Gallery"
     to "Throne Approach"
     minutes 6
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1415
 }
 
 edge "floor-2-level-3-stair" {
     from "Taurus Throne"
     to "Throne Approach"
     minutes 8
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1455
 }
 
 edge "floor-2-stair" {

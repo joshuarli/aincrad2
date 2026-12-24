@@ -49,6 +49,7 @@ edge "floor-44-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1826
 }
 
 edge "floor-44-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-44-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1866
 }
 
 edge "floor-44-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-44-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1906
 }
 
 encounter-table "Cold Comb" {
@@ -99,15 +102,15 @@ encounter-table "Crust Gallery" {
 
 labyrinth "Cold Comb" {
     entrance "floor-44-labyrinth-door"
-    level "Cold Comb" stair="floor-44-level-1-stair" difficulty=520 barred-by="Hornet Marshal" {
+    level "Cold Comb" stair="floor-44-level-1-stair" difficulty=826 barred-by="Hornet Marshal" {
         describe "The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides."
         holds "The way on is the passage whose wax is worn bright and greasy at shoulder height on both sides, because the bears use it."
     }
-    level "Amber Hall" stair="floor-44-level-2-stair" difficulty=570 {
+    level "Amber Hall" stair="floor-44-level-2-stair" difficulty=866 {
         describe "The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb."
         holds "The way on is the ladder shaft with white cocoons caught on its rungs."
     }
-    level "Crust Gallery" stair="floor-44-level-3-stair" difficulty=610 {
+    level "Crust Gallery" stair="floor-44-level-3-stair" difficulty=906 {
         describe "The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end."
         holds "The way on is the one wall where the crust is still wet, because the warm air from the stair above keeps it so."
     }

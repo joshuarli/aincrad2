@@ -240,24 +240,27 @@ edge "floor-9-level-1-stair" {
     from "Black Keep"
     to "Black Keep Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1485
 }
 
 edge "floor-9-level-2-stair" {
     from "Black Keep Level 2"
     to "Black Keep Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1525
 }
 
 edge "floor-9-level-3-stair" {
     from "Black Keep Level 3"
     to "Iron Audience"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1565
 }
 
 edge "floor-9-stair" {

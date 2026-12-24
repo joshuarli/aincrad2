@@ -48,6 +48,7 @@ edge "floor-85-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1894
 }
 
 edge "floor-85-level-2-stair" {
@@ -56,6 +57,7 @@ edge "floor-85-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1934
 }
 
 edge "floor-85-level-3-stair" {
@@ -64,6 +66,7 @@ edge "floor-85-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1974
 }
 
 encounter-table "The Blowhole Foot" {
@@ -76,15 +79,15 @@ encounter-table "The Spray Ledges" {
 
 labyrinth "The Blowhole Foot" {
     entrance "floor-85-labyrinth-door"
-    level "The Blowhole Foot" stair="floor-85-level-1-stair" difficulty=540 barred-by="The Old Grazer" {
+    level "The Blowhole Foot" stair="floor-85-level-1-stair" difficulty=894 barred-by="The Old Grazer" {
         describe "The lowest level of the Blowhole, a round hall hollowed by the lens with six arches off it, each opening on a dry chamber of white reef rock scoured by the heaves. The pillar breathes in the dark overhead, and the floor is wet and gritty with salt."
         holds "The way on is the stair in the one chamber whose wall thuds under the hand with the heave; the other five are dead."
     }
-    level "The Spray Ledges" stair="floor-85-level-2-stair" difficulty=580 {
+    level "The Spray Ledges" stair="floor-85-level-2-stair" difficulty=934 {
         describe "The second level, a flight up the stack's side between windows eaten through the coral, with a ledge at every window and the wind driving the spray in over them. The walls of the ledges are rimed white with the salt of it."
         holds "The way on is behind the one ledge whose wall is bare grey, where every other is rimed white."
     }
-    level "The Dust Stair" stair="floor-85-level-3-stair" difficulty=620 {
+    level "The Dust Stair" stair="floor-85-level-3-stair" difficulty=974 {
         describe "The top of the pillar, where the coral gives over to the pale stone of the roof, dry, and every flue off it is furred with a white dust that nothing has walked. The Blowhole's thud dies in the stone here and the steps of a party come back loud."
         holds "The way on is up the one flue that opens upward, where kindlers lie scattered in the dust and the dust under each has gone amber."
     }

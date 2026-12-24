@@ -224,7 +224,8 @@ mod tests {
         world.players[0].life=a2_sim::state::Life::Dead {at:SimTime(1),event:EventId(0)};
         assert_eq!(sample(&world).0-before.0,1);
         let (rows,_)=advance(&mut world,1,None).unwrap();
-        assert_eq!(rows[0]["deaths"],0);assert!(rows[0]["total_deaths"].as_u64().unwrap()>=1);
+        let (that_day,ever)=(rows[0]["deaths"].as_u64().unwrap(),rows[0]["total_deaths"].as_u64().unwrap());
+        assert_eq!(that_day,ever-1,"whoever was dead before the day began is not one of its dead");
     }
     #[test]
     fn diagnostic_rejects_invalid_windows_before_loading() {

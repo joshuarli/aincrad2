@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 25,
       "level_max": 26,
-      "stair_difficulty": 520,
+      "stair_difficulty": 625,
       "barred_by": "the-old-stand-bear",
       "describe": "A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 25,
       "level_max": 26,
-      "stair_difficulty": 560,
+      "stair_difficulty": 665,
       "barred_by": null,
       "describe": "A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 25,
       "level_max": 26,
-      "stair_difficulty": 600,
+      "stair_difficulty": 705,
       "barred_by": null,
       "describe": "A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue.",
       "ground": [

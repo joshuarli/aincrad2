@@ -611,7 +611,25 @@ pub(super) fn information_gain(view: &Deliberation, content: &Content, location:
     let safe = content.locations[location.index()].safe;
     let examined = if safe { view.map.been(location) }
         else { view.me.explored_locations.contains(&location) };
-    if !examined || !safe && zone_danger(view, content, location).is_none() { 1000 } else { 0 }
+    if !examined || !safe && zone_danger(view, content, location).is_none() || no_way_on(view, content, location) { 1000 } else { 0 }
+}
+
+/// Whether someone knows no way further from a storey of a labyrinth. Everyone knows that a labyrinth climbs to its lord, so a storey they have walked with
+/// one way in and none on has a way they have not found. Counted over the ways they know; what they have not found is never counted.
+fn no_way_on(view: &Deliberation, content: &Content, location: LocationId) -> bool {
+    use a2_content::LocationKind::{Boss, Labyrinth};
+    if content.locations[location.index()].kind != Labyrinth { return false; }
+    let (mut storeys, mut outside) = (0, 0);
+    let mut count = |edge: &a2_content::EdgeDef| {
+        let next = if edge.from == location { edge.to } else if edge.to == location { edge.from } else { return; };
+        if content.is_retired(edge.id) || content.is_retired(next) || route(view, content, next).is_none() { return; }
+        if matches!(content.locations[next.index()].kind, Labyrinth | Boss) { storeys += 1; } else { outside += 1; }
+    };
+    match content.runtime.edges_at(location, content.edges.len()) {
+        Some(ids) => for id in ids { count(&content.edges[id.index()]); },
+        None => for edge in &content.edges { count(edge); },
+    }
+    storeys + outside.min(1) < 2
 }
 
 pub(super) fn friend(view: &AgentView<'_>) -> Option<PlayerId> {
@@ -1322,6 +1340,33 @@ mod tests {
     }
 
     #[test]
+    fn a_labyrinth_storey_with_no_way_on_is_still_worth_searching_and_one_with_a_way_on_is_not() {
+        let mut content = pack();
+        content.locations[1].kind = a2_content::LocationKind::Labyrinth;
+        content.locations[2].kind = a2_content::LocationKind::Labyrinth;
+        for (id, from, to) in [(0, 0, 1), (1, 1, 2)] {
+            content.edges.push(a2_content::EdgeDef { id: a2_base::ids::EdgeId(id), from: LocationId(from), to: LocationId(to), minutes: 20, hidden: id == 1, encounter_rate: 0, difficulty: 0, opens: a2_content::Opens::Always });
+        }
+        let mut actor = view();
+        actor.me.level = 5;
+        actor.here.routes.retain(|way| way.to == LocationId(1));
+        actor.map.places.push(LocationId(1));
+        actor.me.explored_locations.push(LocationId(1));
+        let gain = |actor: &Observation, content: &mut Content| {
+            let scene = subjective(actor, content);
+            information_gain(&Deliberation::new(&scene, content), content, LocationId(1))
+        };
+        assert_eq!(gain(&actor, &mut content), 1000, "they came in one way and have found none on");
+        let mut way = zone_belief(1, 20);
+        way.fact = a2_protocol::FactRef { kind: FactKindId(2), a: 1, b: 2 };
+        actor.beliefs.push(way);
+        assert_eq!(gain(&actor, &mut content), 0, "told of the way on, they have nothing more to look for here");
+        actor.beliefs.pop();
+        content.locations[1].kind = a2_content::LocationKind::Field;
+        assert_eq!(gain(&actor, &mut content), 0, "examined open ground asks for no way on");
+    }
+
+    #[test]
     fn discovery_refreshes_unknown_danger_instead_of_selecting_examined_nearby_ground() {
         let mut content = pack();
         let mut actor = view();
@@ -1380,6 +1425,10 @@ mod tests {
         actor.me.explored_locations.push(LocationId(4));
         actor.map.places.push(LocationId(4));
         actor.beliefs.push(zone_belief(4, 8));
+        assert_eq!(deliberation(&actor, &mut content), Some(LocationId(4)), "walked, and no way on found");
+        for (from, to) in [(0, 4), (4, 2)] {
+            content.edges.push(a2_content::EdgeDef { id: a2_base::ids::EdgeId(u16::try_from(content.edges.len()).unwrap()), from: LocationId(from), to: LocationId(to), minutes: 40, hidden: false, encounter_rate: 0, difficulty: 0, opens: a2_content::Opens::Always });
+        }
         assert_eq!(deliberation(&actor, &mut content), Some(LocationId(3)), "with the labyrinth learned, the rest of the floor");
     }
 

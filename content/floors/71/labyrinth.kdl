@@ -49,6 +49,7 @@ edge "floor-71-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1884
 }
 
 edge "floor-71-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-71-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1924
 }
 
 edge "floor-71-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-71-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1964
 }
 
 encounter-table "Gate Ring" {
@@ -88,15 +91,15 @@ encounter-table "Top Ring" {
 
 labyrinth "Gate Ring" {
     entrance "floor-71-labyrinth-door"
-    level "Gate Ring" stair="floor-71-level-1-stair" difficulty=540 barred-by="The Troop Father" {
+    level "Gate Ring" stair="floor-71-level-1-stair" difficulty=884 barred-by="The Troop Father" {
         describe "The ring at the foot of the Catch's drum where the nine notches of the wall are, and where the flood goes into the shaft: a gallery knee-deep in the wet half and ankle-deep in leaf wrack and grey silt in the dry, filled with the roar of the water going in. The silt is grey everywhere except at one door in the outer wall, where a drift of it is black."
         holds "The way on is the stair behind the one door in the outer wall where the drift of silt is black, the black sand of the Grey's bed rolled and wallowed in by something."
     }
-    level "Warm Stair" stair="floor-71-level-2-stair" difficulty=580 {
+    level "Warm Stair" stair="floor-71-level-2-stair" difficulty=924 {
         describe "A stair that winds up inside the thickness of the drum round the upper shaft, its inner wall warm to the hand all the way as an oven wall is, and dry, and loud with the draught that comes up the shaft. Moths sit along the wall in rows at the height of a lamp, and a smell like a struck flint, with eggs in it, grows as the flights go up."
         holds "The way on is the door at the one landing where the rows of moths break, a gap two hands wide with no moth for a stride on either side."
     }
-    level "Top Ring" stair="floor-71-level-3-stair" difficulty=620 {
+    level "Top Ring" stair="floor-71-level-3-stair" difficulty=964 {
         describe "The gallery at the head of the drum under the roof stone, a hundred paces round, with the warm air coming out of the shaft's mouth as steady as a held breath and the roof stone sweating above. The draught keeps its floor swept to the bare stone, and the dark of the roof is close and running with wet."
         holds "The way on is the door where a heap of cast snake skins has banked against the threshold, the one place the draught has not swept, and it leads to the platform at the mouth of the shaft."
     }

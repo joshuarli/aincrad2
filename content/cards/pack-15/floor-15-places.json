@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 16,
       "level_max": 17,
-      "stair_difficulty": 520,
+      "stair_difficulty": 545,
       "barred_by": "the-gorse-weaver",
       "describe": "The beacon's door opens inside the gorse of the brake by a tunnel the Green cuts and the gorse closes again, and gives on the Faggot Floor, racked from flags to roof with furze faggots laid butt out, grey and brittle from the last time the beacon was kept.",
       "ground": [
@@ -50,7 +50,7 @@
       "order": 2,
       "level_min": 16,
       "level_max": 17,
-      "stair_difficulty": 560,
+      "stair_difficulty": 585,
       "barred_by": null,
       "describe": "A round room of narrow windows with a bench running the whole way round the wall; the air is pale with a dust that is not sand, and in the cracks of the floor lie kernels of wheat with the husk whole, split and fouled where the rats have been at them.",
       "ground": [
@@ -90,7 +90,7 @@
       "order": 3,
       "level_min": 16,
       "level_max": 17,
-      "stair_difficulty": 600,
+      "stair_difficulty": 625,
       "barred_by": null,
       "describe": "A shaft in the thickness of the wall climbed by a ladder of juniper rungs pegged into the stone, black with old soot above the middle and pale below it where the heat of the last fires did not reach, with the dust lying in drifts in the corners.",
       "ground": [

@@ -47,6 +47,7 @@ edge "floor-91-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1896
 }
 
 edge "floor-91-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-91-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1936
 }
 
 edge "floor-91-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-91-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1976
 }
 
 encounter-table "The Lantern" {
@@ -71,15 +74,15 @@ encounter-table "The Lantern" {
 
 labyrinth "The Cote Floor" {
     entrance "floor-91-labyrinth-door"
-    level "The Cote Floor" stair="floor-91-level-1-stair" difficulty=500 barred-by="The Pen Boar" {
+    level "The Cote Floor" stair="floor-91-level-1-stair" difficulty=896 barred-by="The Pen Boar" {
         describe "The lowest ring of brick cells under the first tier of nest boxes. Four arched doorways end blind; at the one that continues, the lime has blown clear in a fan from the potence shaft."
         holds "The way on is the one cell whose doorway has a fan of bare brick where the draught has cleared the lime."
     }
-    level "The Nesting Tiers" stair="floor-91-level-2-stair" difficulty=540 {
+    level "The Nesting Tiers" stair="floor-91-level-2-stair" difficulty=936 {
         describe "Three galleries of nest boxes circle the potence shaft. Four ladder arms swing to them; the rungs of three arms are smooth ash, while the fourth has one rusted bog-iron rung let in where the ash broke."
         holds "The way on is the arm with one orange iron rung, third from the foot, which reaches the next gallery."
     }
-    level "The Lantern" stair="floor-91-level-3-stair" difficulty=580 {
+    level "The Lantern" stair="floor-91-level-3-stair" difficulty=976 {
         describe "A plank spiral climbs beneath a louvred lantern. Lime crust shuts three sides of the louvres; three flights end at hand-wide flight holes, and the open side lays bars of light across one flight's treads."
         holds "The way on is the flight whose treads lie in bars of light; a door at the top opens into the Granary Yard. A Pruner Hob loose from its garden wall can be drawn down the flight."
     }

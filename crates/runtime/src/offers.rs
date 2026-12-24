@@ -103,7 +103,13 @@ pub fn offers(sight:&Sight)->Vec<Offer> {
     }}
     if led&&party.is_some() {
         offer("follow".into(),Domain::Party,"go with the party for up to a day".into(),Intent::Follow {hours:24,spend:view.me.col/4},None,Some(24*MINUTES_PER_HOUR),None,None);
-        if !safe {offer("ask-turn-back".into(),Domain::Party,"ask the party to turn back".into(),act(Act::AskTurnBack),None,Some(1),None,None);}
+        // Only someone shaken, somewhere in the climb, asks it, and once.
+        let climbing=match content.locations[view.here.location.index()].kind {
+            a2_content::LocationKind::Labyrinth=>true,
+            a2_content::LocationKind::Boss=>!content.bosses.iter().any(|boss|boss.field&&boss.location==view.here.location),
+            _=>false,
+        };
+        if climbing&&view.me.nerve.level>=3&&!view.me.nerve.asked_turnback {offer("ask-turn-back".into(),Domain::Party,"ask the party to turn back".into(),act(Act::AskTurnBack),None,Some(1),None,None);}
     }
     if party.is_some() {offer("leave-party".into(),Domain::Party,"leave the party".into(),act(Act::LeaveParty),None,Some(1),None,None);}
     for goal in content.goals.iter().filter(|goal|!content.is_retired(goal.id)) {

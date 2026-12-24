@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 31,
    "level_max": 32,
-   "stair_difficulty": 520,
+   "stair_difficulty": 678,
    "barred_by": "the-sod-worm",
    "describe": "The wide spiral cut for horses round the inside of the cone, its packed floor pitted with fist-wide holes and drifted along one wall with blown awns; at each turn a side-passage runs off down toward the sound of water.",
    "ground": [
@@ -52,7 +52,7 @@
    "order": 2,
    "level_min": 31,
    "level_max": 32,
-   "stair_difficulty": 560,
+   "stair_difficulty": 718,
    "barred_by": null,
    "describe": "A ring of slit windows with the light lying along the floor in bars and a drift of blown seed in every corner, and at each turn of the true way a wooden peg set in the wall at the height of a horse's head, worn bright on top where a rein has hung.",
    "ground": [
@@ -94,7 +94,7 @@
    "order": 3,
    "level_min": 31,
    "level_max": 32,
-   "stair_difficulty": 600,
+   "stair_difficulty": 758,
    "barred_by": null,
    "describe": "The last of the cone, climbing on a draught that sways strands of grey lichen hung from every lintel, with dark spruce needles strewn along the steps, a few flies at the windows, a skin of brown standing water in the hollows of the treads and a young marten sitting wet-coated in a corner.",
    "ground": [

@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 35,
       "level_max": 36,
-      "stair_difficulty": 520,
+      "stair_difficulty": 711,
       "barred_by": "stake-bull",
       "describe": "A door in the back wall of the shelf above the back channel, and beyond it flight after flight of the Wrack Stair jammed to the roof with drift timber, bark-stripped logs wedged crosswise where the wet of some year pushed them up the steps. Almost every flight ends at a blind wall of timber, and a person squeezing between the logs hears water somewhere close above.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 35,
       "level_max": 36,
-      "stair_difficulty": 560,
+      "stair_difficulty": 751,
       "barred_by": null,
       "describe": "A square hall whose floor is ridged like the bed of a river and lies knee-deep in gravel, brought up the steps by the flood and left in bars across the room, with moss in green cushions on the walls from the second flight in. The head of the stair is somewhere under the gravel, and the air is damp.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 35,
       "level_max": 36,
-      "stair_difficulty": 600,
+      "stair_difficulty": 791,
       "barred_by": null,
       "describe": "A landing at the foot of a drop of seven steps over which the water comes down like a weir, with moss on the walls wet to the hand and mist standing in the stairwell and beading on everything. A small frog the colour of the moss sits on the wall beside the water.",
       "ground": [

@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 93,
       "level_max": 94,
-      "stair_difficulty": 560,
+      "stair_difficulty": 895,
       "barred_by": "the-bell-frog",
       "describe": "The open east wall of the Doline rises from the Plunge Basin ledge to the Chimney mouth. Two bristlecone peg lines end at the swiftlet ledges; the clean iron line continues into the shaft.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 93,
       "level_max": 94,
-      "stair_difficulty": 600,
+      "stair_difficulty": 935,
       "barred_by": null,
       "describe": "Seven bristlecone ladders are lashed to the iron pegs inside the shaft. Each reaches a landing with fissures where a held lamp flame either lays over into the true climb or stands still in a blind cleft.",
       "ground": [
@@ -53,7 +53,7 @@
       "order": 3,
       "level_min": 93,
       "level_max": 94,
-      "stair_difficulty": 650,
+      "stair_difficulty": 975,
       "barred_by": null,
       "describe": "Sixty steps cut into the shaft split into three flights. A thin white salt skin lies on the true treads, while the other two are wet and black; the stair ends at the Chimney Head.",
       "ground": [

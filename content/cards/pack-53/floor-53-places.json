@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 61,
       "level_max": 62,
-      "stair_difficulty": 560,
+      "stair_difficulty": 855,
       "barred_by": "crest-cat",
       "describe": "A ring of cold chambers cut into the foot of the moraine, each lidded with planks and full of the last crop of ice, stacked in straw gone grey and blue and glassy where the straw has fallen away. Frost grows on the walls in feathers, and the feathers all lean one way, toward the draught that comes down the stair.",
       "ground": [
@@ -58,7 +58,7 @@
       "order": 2,
       "level_min": 61,
       "level_max": 62,
-      "stair_difficulty": 600,
+      "stair_difficulty": 895,
       "barred_by": null,
       "describe": "The packing floors above the pits, bay on bay of black straw and sawdust under a low roof, with chutes sloping down to the pits. A lane a body wide, worn through the straw and polished by pads, runs from the ramp door to the far stair, where the sledge teams came and went when the trade ran.",
       "ground": [
@@ -106,7 +106,7 @@
       "order": 3,
       "level_min": 61,
       "level_max": 62,
-      "stair_difficulty": 640,
+      "stair_difficulty": 935,
       "barred_by": null,
       "describe": "The upper hall, a ring of galleries round the shaft where the hoist rope ran, with a stone door to every store-room. Every door that ever held ice has the count of its blocks cut in the lintel in fives, and in the corners, where the wall meets the floor, lies blue ice that nobody cut, banded with dirt like a cut bank.",
       "ground": [

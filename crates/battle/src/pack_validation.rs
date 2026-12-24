@@ -384,6 +384,7 @@ impl BattlePack {
                 require(i32::try_from(highest).is_ok(), "bridge attribute exceeds i32 at the supported level bound")?;
             }
             if let Some((attribute, _)) = bridge.searching { self.attribute(attribute)?; }
+            if let Some(untried) = bridge.untried { self.attribute(untried.attribute)?; }
             for share in [bridge.repair_base, bridge.repair_skill, bridge.repair_npc] { require((0..=1000).contains(&share), "bridge repair share must be within 0..=1000")?; }
             for boss in &bridge.bosses {
                 reference(boss.species.index(), self.species.len(), "boss species")?;
@@ -807,7 +808,7 @@ mod tests {
             quality: GaugeId(0), grades: vec![0, 1, 2, 3], finish_ticks: 1, read_attribute: AttributeId(0), read_base: 0, read_skill: 0, trained_at: 0, recipes: Vec::new(), fish: None, default: false, game: Vec::new(),
         });
         pack.bridge = Some(BridgeDef {
-            player_species: SpeciesId(0), player_doctrine: DoctrineId(0), attributes: vec![(AttributeId(0), 1, 0)], proficiency: 0, searching: None,
+            player_species: SpeciesId(0), player_doctrine: DoctrineId(0), attributes: vec![(AttributeId(0), 1, 0)], proficiency: 0, searching: None, untried: None,
             use_gain: 0, flee_share: 0, fatigue_stamina: 0, wear: 0, stress_fade: 0, untreated_heal: 0, convalesce: 0, convalesce_stress: 0,
             stress_shaken: 0, shaken_retreat: 0, repair_base: 0, repair_skill: 0, repair_npc: 0, loot_claim: 0, retained_fights: 0, retain: RetainWeights::default(),
             bosses: vec![BossBridge { mirrors: "boss".into(), species: SpeciesId(0), sentinel: Some(SpeciesId(0)), phases: vec![BossPhase { below: 1000, doctrine: DoctrineId(0), ..Default::default() }], patterns: vec![("pattern".into(), TagId(0))], drops: vec![(TagId(0), "item".into())] }],

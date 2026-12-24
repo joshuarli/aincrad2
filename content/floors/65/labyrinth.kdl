@@ -49,6 +49,7 @@ edge "floor-65-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1874
 }
 
 edge "floor-65-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-65-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1914
 }
 
 edge "floor-65-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-65-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1954
 }
 
 encounter-table "The Ossuary" {
@@ -90,15 +93,15 @@ encounter-table "The Wall Stair" {
 
 labyrinth "The Ossuary" {
     entrance "floor-65-labyrinth-door"
-    level "The Ossuary" stair="floor-65-level-1-stair" difficulty=540 barred-by="The Lychgate Grim" {
+    level "The Ossuary" stair="floor-65-level-1-stair" difficulty=874 barred-by="The Lychgate Grim" {
         describe "A hall of bays in the foot of the keep in which the household's older dead are stacked by kind, skulls in one bay and long bones in the next, with passages branching between them. The floor of one passage is worn to a shallow trough down its middle, and the floor of every other is dust."
         holds "The way on is the passage worn to a shallow trough down its middle by feet running in step, and every passage with a floor of dust ends blind."
     }
-    level "The Vent Galleries" stair="floor-65-level-2-stair" difficulty=580 {
+    level "The Vent Galleries" stair="floor-65-level-2-stair" difficulty=914 {
         describe "Low galleries cut to carry the crypts' breath to the cowls of the yard, with a shaft in the roof every few paces. On every sigh a flame held at the mouth of a gallery leans for a breath."
         holds "The way on is the gallery in which a flame held at its mouth leans along it toward the Stair at the sigh; in every other it flicks up a shaft."
     }
-    level "The Wall Stair" stair="floor-65-level-3-stair" difficulty=620 {
+    level "The Wall Stair" stair="floor-65-level-3-stair" difficulty=954 {
         describe "A stair in the thickness of the keep wall with square-turned flights, arrow slits that look inward over the yard, and funeral banners on hooks along the wall, rotted to rags of black. A thin cold stream of air comes down it from above and sings in the slits."
         holds "The way on is under the open joints of the wall, where the mortar falls and the treads of the true flights are white with it; the flights that end blind are clean."
     }

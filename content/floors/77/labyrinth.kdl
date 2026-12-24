@@ -49,6 +49,7 @@ edge "floor-77-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1891
 }
 
 edge "floor-77-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-77-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1931
 }
 
 edge "floor-77-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-77-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1971
 }
 
 encounter-table "Root Cistern" {
@@ -90,15 +93,15 @@ encounter-table "Nest Bowl" {
 
 labyrinth "Root Cistern" {
     entrance "floor-77-labyrinth-door"
-    level "Root Cistern" stair="floor-77-level-1-stair" difficulty=540 barred-by="The Well Mother" {
+    level "Root Cistern" stair="floor-77-level-1-stair" difficulty=891 barred-by="The Well Mother" {
         describe "A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry."
         holds "The way on begins under the water: three treads drowned and slimed, the only ones scoured by the yearly rise of the pool. A dry stair here is one that nothing has needed."
     }
-    level "Trunk Stair" stair="floor-77-level-2-stair" difficulty=580 {
+    level "Trunk Stair" stair="floor-77-level-2-stair" difficulty=931 {
         describe "A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins."
         holds "Two strands in three end at a knothole and a drop. The way on is the strand whose wall is smeared red at the height of a goat's shoulder and smells of gum, where something came down it rubbing."
     }
-    level "Nest Bowl" stair="floor-77-level-3-stair" difficulty=620 {
+    level "Nest Bowl" stair="floor-77-level-3-stair" difficulty=971 {
         describe "The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above."
         holds "Four limb-walks end in the air. The way on is the one that breathes cool down its length from the roof stone and smells of a shut chest that held a censer; the Trunk Stair comes out on the rim beside the nest."
     }

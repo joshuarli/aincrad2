@@ -240,24 +240,27 @@ edge "floor-8-level-1-stair" {
     from "Black Crown Tree"
     to "Black Crown Tree Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1475
 }
 
 edge "floor-8-level-2-stair" {
     from "Black Crown Tree Level 2"
     to "Black Crown Tree Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1515
 }
 
 edge "floor-8-level-3-stair" {
     from "Black Crown Tree Level 3"
     to "Crown Heart"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1555
 }
 
 edge "floor-8-stair" {

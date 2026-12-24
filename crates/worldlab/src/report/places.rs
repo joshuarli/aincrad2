@@ -107,7 +107,8 @@ impl<'a> Ctx<'a> {
         }).collect();
         if entrances.is_empty() {entrances=layout.spots.iter().map(|spot|spot.place).filter(|place|content.locations[place.index()].kind==LocationKind::Town).collect();}
         let Some(room)=layout.spots.iter().map(|spot|spot.place).find(|place|content.locations[place.index()].kind==LocationKind::Boss) else {return BTreeSet::new();};
-        let ways:Vec<&EdgeDef>=content.edges.iter().filter(live).filter(|edge|!edge.hidden&&here(edge.from)&&here(edge.to)).collect();
+        let found=|edge:&EdgeDef|!edge.hidden||self.saved.world.players.iter().any(|player|player.map.has_way(edge.id));
+        let ways:Vec<&EdgeDef>=content.edges.iter().filter(live).filter(|edge|here(edge.from)&&here(edge.to)&&found(edge)).collect();
         // Minutes from the nearest entrance, and the place each was reached from; a floor has a dozen places, so the relaxation is cheap.
         let mut reached:BTreeMap<LocationId,(u32,Option<LocationId>)>=entrances.into_iter().map(|place|(place,(0,None))).collect();
         loop {

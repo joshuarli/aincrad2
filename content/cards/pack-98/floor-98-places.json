@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 99,
       "level_max": 100,
-      "stair_difficulty": 620,
+      "stair_difficulty": 899,
       "barred_by": "the-coated-ape",
       "describe": "The lowest round hall has iron rails running from a central drum to six doors. Five rails end at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 99,
       "level_max": 100,
-      "stair_difficulty": 660,
+      "stair_difficulty": 939,
       "barred_by": null,
       "describe": "Grain bins ring the hoist well. Bran Rats have gnawed every lid and run everywhere but the stair, whose treads are rubbed with tallow and clean up the middle.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 3,
       "level_min": 99,
       "level_max": 100,
-      "stair_difficulty": 700,
+      "stair_difficulty": 979,
       "barred_by": null,
       "describe": "The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk.",
       "ground": [

@@ -20,8 +20,8 @@ pub struct GroundDef { pub location: LocationId, pub ground: Vec<Ground>, pub no
 /// wandering groups its location says.
 ///
 /// `stair` is the way on from here: to the next level, or from the last level to the
-/// room of the floor's boss. It is a hidden edge, found against `stair_difficulty` by
-/// whoever searches the level. `barred_by` is the boss that must have fallen once before
+/// room of the floor's boss. It is a hidden edge, found by whoever searches the level with a
+/// searching past `stair_difficulty`: the edge's own `difficulty` is a thousand more. `barred_by` is the boss that must have fallen once before
 /// anybody enters this level at all. `describe` is what the level looks and sounds like,
 /// and `holds` the one thing on it worth knowing before going.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

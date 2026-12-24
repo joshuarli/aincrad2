@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 23,
    "level_max": 24,
-   "stair_difficulty": 540,
+   "stair_difficulty": 605,
    "barred_by": "the-lodge-mother",
    "describe": "The bottom of the charge of the Tall Kiln, a hand deep in char, opens out of the door in the beavers' mound; a ring of low doors stands in the round wall, each plugged with clay, and every plug is black and slick with seep but one, which is dry and pale where hands have been at it.",
    "ground": [
@@ -52,7 +52,7 @@
    "order": 2,
    "level_min": 23,
    "level_max": 24,
-   "stair_difficulty": 575,
+   "stair_difficulty": 645,
    "barred_by": null,
    "describe": "A gallery on a ring of birch posts as thick as a man, black with tar and still sound, round the hollow of the charge; sheets of bark lie on the boards where they have blown, and one of the posts is rowan, which the burners hang over a kiln for luck.",
    "ground": [
@@ -100,7 +100,7 @@
    "order": 3,
    "level_min": 23,
    "level_max": 24,
-   "stair_difficulty": 610,
+   "stair_difficulty": 685,
    "barred_by": null,
    "describe": "The open top of the charge, young birch grown out of the char round a bare floor, with a stair of rough steps going out through the roof on the far side; the steps are littered with long brown needles in pairs, and the hollows in them hold black water that has stood.",
    "ground": [

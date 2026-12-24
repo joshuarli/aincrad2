@@ -240,24 +240,27 @@ edge "floor-3-level-1-stair" {
     from "Mist Labyrinth"
     to "Root Hall"
     minutes 6
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1400
 }
 
 edge "floor-3-level-2-stair" {
     from "Root Hall"
     to "Sanctum Stair"
     minutes 6
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1440
 }
 
 edge "floor-3-level-3-stair" {
     from "Sanctum Stair"
     to "Treant Sanctum"
     minutes 8
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1480
 }
 
 edge "floor-3-stair" {

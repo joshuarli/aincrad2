@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 64,
       "level_max": 65,
-      "stair_difficulty": 540,
+      "stair_difficulty": 858,
       "barred_by": "old-vug",
       "describe": "The lowest drift of the old mine, where the springs of the floor above break out through the roof and the old pumpmen laid iron gratings over knee-deep warm water. The steam off it is the colour of milk, the Rust Lice work at the iron of the gratings, and many of the drifts are blind.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 64,
       "level_max": 65,
-      "stair_difficulty": 580,
+      "stair_difficulty": 898,
       "barred_by": null,
       "describe": "The worked-out chambers above the drift, a stair of ladders and landings through rooms that were once ore, with the hermits and anglers in the vugs of the walls and the Vug Bear after them. At every junction the old shift-masters cut a mark in the rock.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 64,
       "level_max": 65,
-      "stair_difficulty": 620,
+      "stair_difficulty": 938,
       "barred_by": null,
       "describe": "The last level of the mine, the Lode worked up toward the summit, with crystal standing in the walls in clusters and a draught coming down from the Vein Mouth. On the stair at the top the treads are slabs of dark basalt with a green felt of moss in the joints, and the air is warm and wet.",
       "ground": [

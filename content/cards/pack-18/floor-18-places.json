@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 19,
       "level_max": 20,
-      "stair_difficulty": 500,
+      "stair_difficulty": 575,
       "barred_by": "pan-scorpion",
       "describe": "Vaulted rooms of fired-clay tanks sunk in the floors, every wall furred white to the vault where salt creeps up the damp, and pale bats hanging in rows from the ribs of the roof.",
       "ground": [
@@ -50,7 +50,7 @@
       "order": 2,
       "level_min": 19,
       "level_max": 20,
-      "stair_difficulty": 535,
+      "stair_difficulty": 615,
       "barred_by": null,
       "describe": "Three halls of empty hooks stand in rows with every window stuffed with reed but one, where a thin whistle comes through, and the shadows of the hooks fall on the wall in rows; on the landings between the halls the wind has packed beech leaves in banks that never dry.",
       "ground": [
@@ -96,7 +96,7 @@
       "order": 3,
       "level_min": 19,
       "level_max": 20,
-      "stair_difficulty": 575,
+      "stair_difficulty": 655,
       "barred_by": null,
       "describe": "Drying frames stand in rows under louvres that lay bars of glare across the boards, and two polished grooves run from the hoist to every frame where the barrows went, the whole loft bright and dry after the cellars below.",
       "ground": [

@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 620,
+      "stair_difficulty": 898,
       "barred_by": "straw-bear",
       "describe": "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 660,
+      "stair_difficulty": 938,
       "barred_by": null,
       "describe": "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat.",
       "ground": [
@@ -59,7 +59,7 @@
       "order": 3,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 700,
+      "stair_difficulty": 978,
       "barred_by": null,
       "describe": "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery.",
       "ground": [

@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 56,
       "level_max": 57,
-      "stair_difficulty": 520,
+      "stair_difficulty": 846,
       "barred_by": "the-terrace-mother",
       "describe": "A long slatted room at the bottom of the old factory, hung to the rafters with trays on cords and black with old leaf, slick underfoot with a century of it. Every row of trays hangs still in the damp but one, which swings gently with nothing to move it.",
       "ground": [
@@ -58,7 +58,7 @@
       "order": 2,
       "level_min": 56,
       "level_max": 57,
-      "stair_difficulty": 560,
+      "stair_difficulty": 886,
       "barred_by": null,
       "describe": "Sixty tables of slate with a rolling mat to each, every mat furred green but one, and dust on the floor between them with a trail through it: droppings, and scraps of paper gnawed small. The trail runs to the wall where the stair is, and the drains of the stair beside it are choked with soaked paper.",
       "ground": [
@@ -106,7 +106,7 @@
       "order": 3,
       "level_min": 56,
       "level_max": 57,
-      "stair_difficulty": 600,
+      "stair_difficulty": 926,
       "barred_by": null,
       "describe": "The top of the factory, a long brick hall under the hood of twelve ovens with a pan on each, green with damp. Eleven ovens are cold and unmarked in the soot of the track along their fronts, and a pariah dog stands on the landing at the near end and barks.",
       "ground": [

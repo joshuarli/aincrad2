@@ -49,6 +49,7 @@ edge "floor-41-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1814
 }
 
 edge "floor-41-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-41-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1854
 }
 
 edge "floor-41-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-41-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1894
 }
 
 encounter-table "The Runs" {
@@ -96,15 +99,15 @@ encounter-table "The Nurseries" {
 
 labyrinth "The Runs" {
     entrance "floor-41-labyrinth-door"
-    level "The Runs" stair="floor-41-level-1-stair" difficulty=540 barred-by="Ash Bull" {
+    level "The Runs" stair="floor-41-level-1-stair" difficulty=814 barred-by="Ash Bull" {
         describe "The tunnels of the outer works of the Great Town, roofed with the root-mat of the hill and dug a dog's height, so that a climber goes bent. In some the roots over the roof are cropped to a tidy line and the floor is packed bright by feet; in others they hang across the way like a curtain of beads, and the floor under them ends against a plug of clay."
         holds "The way on is the run whose roots are cropped to the height of a dog, since the curtains hang where nothing has walked."
     }
-    level "The Larders" stair="floor-41-level-2-stair" difficulty=580 {
+    level "The Larders" stair="floor-41-level-2-stair" difficulty=854 {
         describe "A string of round chambers heaped to the roof with seed-heads and dry root laid up for winter, so that the floor is a slope of chaff that gives under the boot. A voice thrown into any of them comes back off the walls in a dozen pitches, and the town's barking runs through all of them from the tunnels above."
         holds "The way on is the one chamber that gives back nothing: a shout dies in it, because it opens on a shaft."
     }
-    level "The Nurseries" stair="floor-41-level-3-stair" difficulty=620 {
+    level "The Nurseries" stair="floor-41-level-3-stair" difficulty=894 {
         describe "The pup-rooms under the crown, lined with dry grass cut fine and warm as a hen's nest, with the walls daubed in the corners with heaps of red clay bored through with holes the size of a thumb. The smell of wet earth is everywhere, as of rain on a hot road, and it is the only place on the floor that has it."
         holds "The way on is the corner walled with red clay, the one place where the smell of rain is thickest; behind the clay a stair goes up into the Hall of Roots."
     }

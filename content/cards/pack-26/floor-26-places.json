@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 29,
    "level_max": 30,
-   "stair_difficulty": 520,
+   "stair_difficulty": 656,
    "barred_by": "bonedropper",
    "describe": "A shelf a body wide that climbs the open face of the cliff with the drop on one hand and iron rings let into the rock beside it every few paces, forking again and again into ledges the goats have made that end in air; a goat-hair rope still hangs from the first ring, black and hard as wood.",
    "ground": [
@@ -52,7 +52,7 @@
    "order": 2,
    "level_min": 29,
    "level_max": 30,
-   "stair_difficulty": 560,
+   "stair_difficulty": 696,
    "barred_by": null,
    "describe": "A passage cut into the rock and lit by windows no longer than a hand, where the choughs roost, with every sill white with their droppings but one, which is clean because it is a doorway cut to the floor.",
    "ground": [
@@ -100,7 +100,7 @@
    "order": 3,
    "level_min": 29,
    "level_max": 30,
-   "stair_difficulty": 600,
+   "stair_difficulty": 736,
    "barred_by": null,
    "describe": "A hall whose walls are pocked with round holes a body wide and a few paces deep, each with a groove across its mouth for a round stone that rolls to close it; some stones lie shut and most lie to one side, and the air is full of the cooing of grey doves that live badly here, with a moth at the lip of one hole that comes to a lamp.",
    "ground": [

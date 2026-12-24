@@ -49,6 +49,7 @@ edge "floor-81-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1892
 }
 
 edge "floor-81-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-81-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1932
 }
 
 edge "floor-81-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-81-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1972
 }
 
 encounter-table "The Low Hall" {
@@ -93,15 +96,15 @@ encounter-table "The Chimney Stair" {
 
 labyrinth "The Low Hall" {
     entrance "floor-81-labyrinth-door"
-    level "The Low Hall" stair="floor-81-level-1-stair" difficulty=560 barred-by="The Heavy Gull" {
+    level "The Low Hall" stair="floor-81-level-1-stair" difficulty=892 barred-by="The Heavy Gull" {
         describe "The lowest hall of the First Stack, round, with a floor of shingle and its roof lost in dark, entered by the door that faces the Foot Pools. Six stair-mouths open round the wall and all of them breathe the same cold air of fish and oil; the treads of five are slick and yellow."
         holds "The way on is the sixth stair-mouth, in whose corners lie dry brown blades of grass, bleached and bent, where no grass grows."
     }
-    level "The Bridge Gallery" stair="floor-81-level-2-stair" difficulty=600 {
+    level "The Bridge Gallery" stair="floor-81-level-2-stair" difficulty=932 {
         describe "A gallery cut round the hollow of the pillar at the height of the Wall's lip, grey with the light of the Bridge Door, where the fowlers' bridge is made fast to a stump of dead wood. Four of its stair-mouths end in ledges on the pillar's face, and the white of a colony is on each."
         holds "The way on is the fifth stair-mouth, over which a skin the length of an arm hangs by its toe-caps from a peg in the niche and turns in the draught."
     }
-    level "The Chimney Stair" stair="floor-81-level-3-stair" difficulty=640 {
+    level "The Chimney Stair" stair="floor-81-level-3-stair" difficulty=972 {
         describe "The last stair of the First Stack, which forks at its foot: one flight breathes the bowl's wet air and ends at a ledge over the drop, and the other is warm and dry as an oven with its steps drifted in fine grey scale-dust. The Cry falls away behind a party on the warm flight."
         holds "The way on is the warm flight drifted with grey scale-dust, which comes out on the Landing; the wet flight ends at a ledge over the drop."
     }

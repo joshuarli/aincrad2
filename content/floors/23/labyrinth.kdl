@@ -49,6 +49,7 @@ edge "floor-23-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1625
 }
 
 edge "floor-23-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-23-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1665
 }
 
 edge "floor-23-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-23-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1705
 }
 
 encounter-table "The Fish Stair" {
@@ -94,15 +97,15 @@ encounter-table "The Hull Hall" {
 
 labyrinth "The Fish Stair" {
     entrance "floor-23-labyrinth-door"
-    level "The Fish Stair" stair="floor-23-level-1-stair" difficulty=520 barred-by="The Old Stand Bear" {
+    level "The Fish Stair" stair="floor-23-level-1-stair" difficulty=625 barred-by="The Old Stand Bear" {
         describe "A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark."
         holds "The way on is the seventh pool, which has no water, and the wall behind it is the door."
     }
-    level "The Gauge Gallery" stair="floor-23-level-2-stair" difficulty=560 {
+    level "The Gauge Gallery" stair="floor-23-level-2-stair" difficulty=665 {
         describe "A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along."
         holds "The way on is above the highest notch, the one that is cut twice."
     }
-    level "The Hull Hall" stair="floor-23-level-3-stair" difficulty=600 {
+    level "The Hull Hall" stair="floor-23-level-3-stair" difficulty=705 {
         describe "A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue."
         holds "The way on is the low arch at the end of the hall, where the stair up begins."
     }

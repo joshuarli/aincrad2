@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 80,
       "level_max": 81,
-      "stair_difficulty": 540,
+      "stair_difficulty": 880,
       "barred_by": "the-dune-worm",
       "describe": "The room behind the lower front of the Treasury, a square hall with a ring of pillars cut from the rock and a floor drifted fine as flour. Four doors lead out of the back of it, and three are dry and warm to the hand while the fourth has a jamb that is cool and a little damp, for it breathes from the well.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 80,
       "level_max": 81,
-      "stair_difficulty": 580,
+      "stair_difficulty": 920,
       "barred_by": null,
       "describe": "A passage of cells with stone doors on pivots, sand packed against every door-foot, and a stair at the end of each row. There are three, and two have sharp-edged treads that nothing ever walked, while the third is worn into dishes.",
       "ground": [
@@ -100,7 +100,7 @@
       "order": 3,
       "level_min": 80,
       "level_max": 81,
-      "stair_difficulty": 620,
+      "stair_difficulty": 960,
       "barred_by": null,
       "describe": "A gallery climbing in a slant round the well shaft, which drops from the roof to the sink, its lip a stone curb with a rope groove in it. Where the slant breaks a ladder of notched teak hangs down the shaft wall with a hand-rope, and the shaft breathes a cool damp that smells of green stone and not of sand.",
       "ground": [

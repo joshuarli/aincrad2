@@ -49,6 +49,7 @@ edge "floor-16-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1555
 }
 
 edge "floor-16-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-16-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1595
 }
 
 edge "floor-16-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-16-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1635
 }
 
 encounter-table "The Bin Lofts" {
@@ -91,15 +94,15 @@ encounter-table "The Drip Lofts" {
 
 labyrinth "The Bin Lofts" {
     entrance "floor-16-labyrinth-door"
-    level "The Bin Lofts" stair="floor-16-level-1-stair" difficulty=500 barred-by="The Rat Year" {
+    level "The Bin Lofts" stair="floor-16-level-1-stair" difficulty=555 barred-by="The Rat Year" {
         describe "Long halls of slatted bins stand in rows on the first lofts of the Great Granary, empty and crusted with chaff, with a hatch in the boards between every two rows and every hatch looking the same as the next."
         holds "Only one hatch in the floor has a lip worn to a groove by a hoist rope; the rest are chutes that drop a party back to the foot of the stair."
     }
-    level "The Sack Lofts" stair="floor-16-level-2-stair" difficulty=535 {
+    level "The Sack Lofts" stair="floor-16-level-2-stair" difficulty=595 {
         describe "Sacks stand in stacks to the rafters on bare boards, their hemp gone grey and split along the seams, with the dust that lies between the stacks as soft as flour and a draught that moves it."
         holds "A track one barrow wide runs across the boards through the dust, dark and polished by wheels, and leads to the stair."
     }
-    level "The Drip Lofts" stair="floor-16-level-3-stair" difficulty=575 {
+    level "The Drip Lofts" stair="floor-16-level-3-stair" difficulty=635 {
         describe "The roof boards are crusted white and hung with lime rods the length of a finger, water falls from them a drop at a time into crusted pans, and the air is cold and does not move; bats hang in the rafters over the stair."
         holds "The chaff on the boards drifts one way, toward the stair-well, because the stair breathes up."
     }

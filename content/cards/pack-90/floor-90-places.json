@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 95,
       "level_max": 96,
-      "stair_difficulty": 550,
+      "stair_difficulty": 896,
       "barred_by": "the-ridge-worm",
       "describe": "The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit.",
       "ground": [
@@ -37,7 +37,7 @@
       "order": 2,
       "level_min": 95,
       "level_max": 96,
-      "stair_difficulty": 590,
+      "stair_difficulty": 936,
       "barred_by": null,
       "describe": "A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another.",
       "ground": [
@@ -71,7 +71,7 @@
       "order": 3,
       "level_min": 95,
       "level_max": 96,
-      "stair_difficulty": 630,
+      "stair_difficulty": 976,
       "barred_by": null,
       "describe": "The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it.",
       "ground": [

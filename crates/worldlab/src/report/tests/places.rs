@@ -227,14 +227,21 @@ fn gates_from_one_place_to_floors_in_a_run_are_one_label() {
 /// exist and are no secret; a floor that has fallen draws none.
 #[test]
 fn an_unfinished_floors_tab_map_draws_the_road_to_its_boss_in_ink() {
-    let (saved,_)=climb();let ctx=context(&saved);let content=&saved.content;
-    let floor=&content.floors[1];
+    let (saved,_)=climb();let mut saved=saved.clone();
+    let floor=saved.content.floors[1].clone();let floor=&floor;
+    let stairs:Vec<_>=saved.content.labyrinth(floor.number).expect("the floor has a labyrinth").levels.iter().map(|level|level.stair).collect();
+    assert!(!stairs.iter().any(|way|saved.world.players.iter().any(|player|player.map.has_way(*way))),"nobody has found the way up yet");
+    assert!(context(&saved).road_to_boss(floor,&places::layout(&saved.content,floor)).is_empty(),"so no road is drawn");
+    // Different people find a stretch each: the road is what they know between them.
+    for (at,way) in stairs.into_iter().enumerate() {saved.world.players[at%2].map.draw(way,true);}
+    let ctx=context(&saved);let content=&saved.content;
     let layout=places::layout(content,floor);
     let road=ctx.road_to_boss(floor,&layout);
     let room=layout.spots.iter().map(|spot|spot.place).find(|place|content.locations[place.index()].kind==a2_content::LocationKind::Boss).expect("a floor has a boss room");
     assert!(road.iter().any(|(from,to)|*from==room||*to==room),"the road ends at the boss's room");
     for (from,to) in &road {
-        assert!(content.edges.iter().any(|edge|!edge.hidden&&((edge.from==*from&&edge.to==*to)||(edge.from==*to&&edge.to==*from))),"the road runs along a way that is no secret");
+        let way=content.edges.iter().find(|edge|(edge.from==*from&&edge.to==*to)||(edge.from==*to&&edge.to==*from)).expect("the road runs along ways");
+        assert!(!way.hidden||saved.world.players.iter().any(|player|player.map.has_way(way.id)),"and along none that nobody has found");
     }
     // Walked back from the room, the road reaches a place the floor below arrives at.
     let mut at=room;let mut seen=std::collections::BTreeSet::from([room]);

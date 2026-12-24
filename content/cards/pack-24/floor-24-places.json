@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 26,
    "level_max": 27,
-   "stair_difficulty": 520,
+   "stair_difficulty": 635,
    "barred_by": "the-reedback-turtle",
    "describe": "A pillar of pale reed-stone, light and drilled through with the round holes of stems, that dropped a hand's breadth into the soft bed one night and has leaned over the water since; the first hall is the Wet Stair, flooded to the knee, with three flights climbing out of it, two of them ending at landings bricked with reed-stone.",
    "ground": [
@@ -52,7 +52,7 @@
    "order": 2,
    "level_min": 26,
    "level_max": 27,
-   "stair_difficulty": 560,
+   "stair_difficulty": 675,
    "barred_by": null,
    "describe": "Rings of landing stacked round an open well, every step whitewashed with grebe droppings and the whole stair tilted toward the lake, with the water standing in the lowest ring and the wet shining on the walls above it.",
    "ground": [
@@ -100,7 +100,7 @@
    "order": 3,
    "level_min": 26,
    "level_max": 27,
-   "stair_difficulty": 600,
+   "stair_difficulty": 715,
    "barred_by": null,
    "describe": "The top landings under the Reed Hall, where the floor is strewn with black six-sided stone, the broken ends of columns, and a hum comes out of the walls that is wind in stone with no wind in the tower; a lamb the size of a calf stands on the stair eating the moss on the column ends, with its left ear notched in a pattern that is not the island's.",
    "ground": [

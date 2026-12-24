@@ -111,7 +111,7 @@ One level of a floor's labyrinth. The first takes the labyrinth zone's id.
 - `labyrinth` (string): id of the first level.
 - `order` (u8): level number, starting at 1.
 - `level_min` and `level_max` (u8)
-- `stair_difficulty` (u16): difficulty of finding the way up.
+- `stair_difficulty` (u16): the searching, 0 to 1000, past which someone begins to find the way up. The import writes the stair a thousand more.
 - `barred_by` (string or null): field-boss id, on the one level it bars.
 - `describe` (string)
 - `ground` (list of one to three distinct WorldGround values)

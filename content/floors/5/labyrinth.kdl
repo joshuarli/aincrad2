@@ -6,15 +6,15 @@ pack "world"
 
 labyrinth "Colossus Labyrinth" {
     entrance "floor-5-labyrinth-door"
-    level "Colossus Labyrinth" stair="floor-5-level-1-stair" difficulty=0 barred-by="The Buried Centurion" {
+    level "Colossus Labyrinth" stair="floor-5-level-1-stair" difficulty=435 barred-by="The Buried Centurion" {
         describe "A broad entry court has a broken column laid across its center, its capital sunk into powder. The air carries the dry rasp of stone on stone. Side passages: A burial gallery narrows between bronze plaques, all rubbed blank at hand height. Dust gathers in a straight line beneath the eastern wall."
         holds "The column’s hollow capital opens from below and marks a safe place to search the first stair without crossing the loose paving. Side passages: The line of undisturbed dust shows where a shallow door swings inward; the next stair lies behind it."
     }
-    level "Colossus Labyrinth Level 2" stair="floor-5-level-2-stair" difficulty=0 {
+    level "Colossus Labyrinth Level 2" stair="floor-5-level-2-stair" difficulty=475 {
         describe "A low cistern court holds a dry basin and a ring of old water marks. The stones under the rim give a hollow note when struck. Side passages: The fourth court has a giant carved chair facing a wall with no inscription. Its feet have left deep grooves in the grit."
         holds "One basin block shifts under a heel and reveals a short recess where the level’s only clear map is scratched into plaster. Side passages: The grooves turn behind the chair and end at a stair cut below the seat, too low for a standing guard to see."
     }
-    level "Colossus Labyrinth Level 3" stair="floor-5-level-3-stair" difficulty=0 {
+    level "Colossus Labyrinth Level 3" stair="floor-5-level-3-stair" difficulty=515 {
         describe "The last chamber is built around a white stone column split from crown to base. Its crack whistles when a party passes. Side passages: A line of narrow tomb doors crosses the fifth hall, with pale bone dust pressed into each threshold. One door is warmer than the rest."
         holds "The west face of the split column hides the stair to the vacant court; the echo from the east face leads to a dead passage. Side passages: Warm air at the third door marks a dry pocket behind the wall and the safest place to gather before the upper stair."
     }

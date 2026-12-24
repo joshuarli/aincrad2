@@ -633,11 +633,20 @@ impl World {
     /// on what is beneath them came to nothing however long they kept at it.
     pub(crate) fn grow_skill_id(&mut self,id:PlayerId,skill:SkillId,gain:u16,source:SkillLearningSource,practice_minutes:Option<u32>){self.grow_skill_capped(id,skill,gain,source,practice_minutes,1000);}
     pub(crate) fn grow_skill_capped(&mut self,id:PlayerId,skill:SkillId,gain:u16,source:SkillLearningSource,practice_minutes:Option<u32>,ceiling:u16){
+        let addition=a2_base::fixed::ceil_div(self.still_to_learn(id,skill,gain),1_000_000);
+        self.add_skill(id,skill,addition,source,practice_minutes,ceiling);
+    }
+    /// What a gain is worth to someone, in millionths of a point: by how fast they learn the skill, of what is left to learn. Nothing, for a skill they do not hold ready.
+    fn still_to_learn(&self,id:PlayerId,skill:SkillId,gain:u16)->i64 {
+        if !self.players[id.index()].slots.contains(&Some(skill)) {return 0;}
+        i64::from(gain)*self.rate(id,Stat::ProficiencyGain(skill)).max(0)*(1000-i64::from(self.skill_points(id,skill)))
+    }
+    fn skill_points(&self,id:PlayerId,skill:SkillId)->u16 {self.players[id.index()].proficiency.get(&skill).map_or(0,|points|points.get())}
+    fn add_skill(&mut self,id:PlayerId,skill:SkillId,addition:i64,source:SkillLearningSource,practice_minutes:Option<u32>,ceiling:u16){
         if !self.players[id.index()].slots.contains(&Some(skill)) {return;}
-        let learns=self.rate(id,Stat::ProficiencyGain(skill));
-        let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let before=prof.get();
-        let room=1000-i64::from(before);let addition=a2_base::fixed::ceil_div(i64::from(gain)*learns.max(0)*room,1_000_000).min(room);
-        *prof=Permille::new((i32::from(before)+i32::try_from(addition).expect("gain fits")).min(i32::from(ceiling)));let after=prof.get();
+        let before=self.skill_points(id,skill);let addition=addition.min(1000-i64::from(before));
+        let after=(before+u16::try_from(addition).expect("gain fits")).min(ceiling);
+        self.players[id.index()].proficiency.insert(skill,Permille::new(i32::from(after)));
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillGain {time:self.time,player:id,skill,before,after,source,practice_minutes});}
     }
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
@@ -760,7 +769,15 @@ impl World {
         if let Some(raid)=self.players[id.index()].raid && let Some(leader)=survivors.first().copied() && !self.players[self.raids[raid.index()].leader.index()].is_alive(){self.raids[raid.index()].leader=leader;}
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
-    fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16,source:SkillLearningSource){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"),source,Some(minutes));}
+    /// An hour of looking about teaches a little, and less the more is known. What it comes to is rarely a whole point, so the part left over is a
+    /// chance of one: rounded up, every outing was worth a point however well someone searched already, and the best never slowed.
+    pub(crate) fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16,source:SkillLearningSource){
+        let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);
+        let Some(skill)=self.content.runtime.skill(SkillName::Searching) else {return;};
+        let worth=self.still_to_learn(id,skill,u16::try_from(gain).expect("searching gain fits"));
+        let part=crate::rng::stream(self.seed,RngTag::Practice,u64::from(id.0),u64::from(self.time.0)).range(0,999_999);
+        self.add_skill(id,skill,worth/1_000_000+i64::from(i64::from(part)<worth%1_000_000),source,Some(minutes),1000);
+    }
     pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let work=i64::from(minutes)*i64::from(per_hour);let extra=mul_div_wide(work,self.rate(id,Stat::FatigueRate),60_000);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
     /// What finding a place is worth to whoever reaches it or the way to it, once each. Their map is drawn by whoever calls.
     fn discover(&mut self,id:PlayerId,location:LocationId){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;
@@ -770,7 +787,10 @@ impl World {
     /// Looks for each hidden way out of where `id` stands, with `reach` of whatever skill
     /// finds it and `share` permille of what an explorer's chance would be. Returns the
     /// places it led to whose way this person did not know.
-    pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if self.chance(match tag {RngTag::Encounter=>DrawKind::Route,RngTag::Forage=>DrawKind::ForageRoute,_=>panic!("unsupported route search stream")},id,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0),Odds::roll(chance)).happened(){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
+    pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);
+        // Luck turns a chance their way and makes none: a way beyond their skill stays unfound, however many look and however often.
+        if chance<=0 {continue;}
+        let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if self.chance(match tag {RngTag::Encounter=>DrawKind::Route,RngTag::Forage=>DrawKind::ForageRoute,_=>panic!("unsupported route search stream")},id,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0),Odds::roll(chance)).happened(){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
     // Awards are scaled once, then spent against the cost of each crossed level. The
     // wide intermediate also permits an award larger than the remaining XP slot.
     pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32 {

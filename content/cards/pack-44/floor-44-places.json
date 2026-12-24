@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 50,
       "level_max": 51,
-      "stair_difficulty": 520,
+      "stair_difficulty": 826,
       "barred_by": "hornet-marshal",
       "describe": "The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides.",
       "ground": [
@@ -50,7 +50,7 @@
       "order": 2,
       "level_min": 50,
       "level_max": 51,
-      "stair_difficulty": 570,
+      "stair_difficulty": 866,
       "barred_by": null,
       "describe": "The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb.",
       "ground": [
@@ -96,7 +96,7 @@
       "order": 3,
       "level_min": 50,
       "level_max": 51,
-      "stair_difficulty": 610,
+      "stair_difficulty": 906,
       "barred_by": null,
       "describe": "The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end.",
       "ground": [

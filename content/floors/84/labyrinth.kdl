@@ -47,6 +47,7 @@ edge "floor-84-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1894
 }
 
 edge "floor-84-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-84-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1934
 }
 
 edge "floor-84-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-84-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1974
 }
 
 encounter-table "The Net Floor" {
@@ -72,15 +75,15 @@ encounter-table "The Net Floor" {
 
 labyrinth "The Net Floor" {
     entrance "floor-84-labyrinth-door"
-    level "The Net Floor" stair="floor-84-level-1-stair" difficulty=540 barred-by="The Buried Adder" {
+    level "The Net Floor" stair="floor-84-level-1-stair" difficulty=894 barred-by="The Buried Adder" {
         describe "The lowest storey of the Net House, a hall of four aisles with every aisle hung from the rafters with the dead nets of the hamlet, some sixty of them, so that it is a hall of curtains. The oldest are grey and stiff as boards, the hall smells of cord and salt, and the dry cord ticks as the draught moves it."
         holds "The way on is the one aisle whose nets are dark and limp at the hem, down which the damp draught of the stair comes from above."
     }
-    level "The Pink Stair" stair="floor-84-level-2-stair" difficulty=580 {
+    level "The Pink Stair" stair="floor-84-level-2-stair" difficulty=934 {
         describe "The second storey, a stair built into the thickness of the walls that climbs the four sides in turn. Every flight is furred white with salt from the fog that has come in at the west arches, and the stone is cold to the hand."
         holds "The way on is the one flight whose treads are scuffed pink, where coral grit comes down on the soles and the draught and a hand drawn along a tread comes away with a fine pink dust."
     }
-    level "The Sand Gallery" stair="floor-84-level-3-stair" difficulty=620 {
+    level "The Sand Gallery" stair="floor-84-level-3-stair" difficulty=974 {
         describe "The third storey, a gallery along the west wall open to the fog in a row of arches, its floor drifted sand to the ankle with coral needles in it by the thousand, stuck point-up where the draught from above has blown them in."
         holds "The way on is where the single groove a shell wide goes across the sand, from the stair head to the landing at the far end, where the stair to the Loft rises beside the tortoise."
     }

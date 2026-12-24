@@ -52,6 +52,16 @@ pub struct BattlePack {
     pub bridge: Option<BridgeDef>,
 }
 
+/// Someone who has hardly fought enters a fight `points` of an attribute short, and has made the last of it up
+/// by the time their proficiency with what is in their hand is `until`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Untried { pub attribute: AttributeId, pub points: i32, pub until: i32 }
+
+impl Untried {
+    /// Points short at this proficiency: a part of a point still counts as one.
+    pub fn short(self, proficiency: i32) -> i32 { (self.points * (self.until - proficiency).max(0) + self.until - 1) / self.until }
+}
+
 /// What the world bridge needs authored rather than coded: who a player is in battle
 /// terms and how the world's numbers become the engine's.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -65,6 +75,8 @@ pub struct BridgeDef {
     /// The attribute an equipped searching skill sharpens, and the points a fully trained
     /// searcher gains in it; less skill gains its share.
     pub searching: Option<(AttributeId, i32)>,
+    /// What being new to fighting takes off a person.
+    pub untried: Option<Untried>,
     /// Proficiency with a weapon family gained per action resolved with it, permille of
     /// what is still to learn.
     pub use_gain: i32,
@@ -1379,6 +1391,7 @@ mod strict_decode_tests {
             attributes: Vec::new(),
             proficiency: 0,
             searching: None,
+            untried: None,
             use_gain: 0,
             flee_share: 0,
             fatigue_stamina: 0,

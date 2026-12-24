@@ -49,6 +49,7 @@ edge "floor-53-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1855
 }
 
 edge "floor-53-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-53-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1895
 }
 
 edge "floor-53-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-53-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1935
 }
 
 encounter-table "Ice Pits" {
@@ -102,15 +105,15 @@ encounter-table "Capstan Gallery" {
 
 labyrinth "Ice Pits" {
     entrance "floor-53-labyrinth-door"
-    level "Ice Pits" stair="floor-53-level-1-stair" difficulty=560 barred-by="Crest Cat" {
+    level "Ice Pits" stair="floor-53-level-1-stair" difficulty=855 barred-by="Crest Cat" {
         describe "A ring of cold chambers cut into the foot of the moraine, each lidded with planks and full of the last crop of ice, stacked in straw gone grey and blue and glassy where the straw has fallen away. Frost grows on the walls in feathers, and the feathers all lean one way, toward the draught that comes down the stair."
         holds "The way on is the way the feathers of frost lean toward."
     }
-    level "Straw Lofts" stair="floor-53-level-2-stair" difficulty=600 {
+    level "Straw Lofts" stair="floor-53-level-2-stair" difficulty=895 {
         describe "The packing floors above the pits, bay on bay of black straw and sawdust under a low roof, with chutes sloping down to the pits. A lane a body wide, worn through the straw and polished by pads, runs from the ramp door to the far stair, where the sledge teams came and went when the trade ran."
         holds "The way on is the polished lane through the straw."
     }
-    level "Capstan Gallery" stair="floor-53-level-3-stair" difficulty=640 {
+    level "Capstan Gallery" stair="floor-53-level-3-stair" difficulty=935 {
         describe "The upper hall, a ring of galleries round the shaft where the hoist rope ran, with a stone door to every store-room. Every door that ever held ice has the count of its blocks cut in the lintel in fives, and in the corners, where the wall meets the floor, lies blue ice that nobody cut, banded with dirt like a cut bank."
         holds "Of all the lintels of the gallery only one has no count cut in it, and that door is the one to take."
     }

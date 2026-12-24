@@ -247,8 +247,6 @@ air on the other", not "a perilous, breathtaking path").
   count courts, stairs and levels ("the fifth hall") from when each labyrinth had six
   levels; each has three.
 - **Floor 1's extras.** The briefing and the stock markets exist only on floor 1.
-- **Stair difficulty.** Floors 2 and 3 give their labyrinth stairs a `difficulty`
-  (floors 4 to 10 give 0); the stairs are visible, so nothing in the world reads it.
 - **Traces the books promise.** Some books describe things no moment or item yet carries,
   among them a floor's day of the year and the First Company's mark; the next pass over a
   floor's `moments.kdl` starts from its book.

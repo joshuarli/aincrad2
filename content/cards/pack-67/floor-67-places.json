@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 78,
       "level_max": 79,
-      "stair_difficulty": 520,
+      "stair_difficulty": 877,
       "barred_by": "troop-king",
       "describe": "The first stair of the Muniment Tower, where the Great Fig's roots have taken the steps and are the steps: ridged, bark-grey, as thick as a cart-horse, laid one over another up the shaft in the dark. Most are alive with a weight lying along them; the one root that is bare, its bark worn off and the wood polished the colour of a saddle, is the way up.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 78,
       "level_max": 79,
-      "stair_difficulty": 560,
+      "stair_difficulty": 917,
       "barred_by": null,
       "describe": "A passage of five doors, each a single slab of sandstone on a stone pivot and cut with a sign of one of the offices. Four open on rooms of stone chests, lid by lid, dry and grey with dust; the fifth stands a hand's breadth open on nothing but a stair.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 78,
       "level_max": 79,
-      "stair_difficulty": 600,
+      "stair_difficulty": 957,
       "barred_by": null,
       "describe": "A shaft where the offices sat to be called, its two walls cut in banked seats from the floor to the roof with the sign of an office on the front of each, and flights of stairs leaving it at several levels. A slot in the east wall lets in a bar of the axis light at morning, and the seats under it keep the warmth into the evening.",
       "ground": [

@@ -49,6 +49,7 @@ edge "floor-37-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1777
 }
 
 edge "floor-37-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-37-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1817
 }
 
 edge "floor-37-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-37-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1857
 }
 
 encounter-table "Spray Stair" {
@@ -92,15 +95,15 @@ encounter-table "Seep Flights" {
 
 labyrinth "Spray Stair" {
     entrance "floor-37-labyrinth-door"
-    level "Spray Stair" stair="floor-37-level-1-stair" difficulty=500 barred-by="The Long Rope" {
+    level "Spray Stair" stair="floor-37-level-1-stair" difficulty=777 barred-by="The Long Rope" {
         describe "Flights cut up the face of the Roost Wall in the path of the West Fall, so that in a run the spray flies across half of them and the rest stay dry; the dry flights are clean-cut and the wet ones are cracks the fall has opened since, green with moss and slick as soap."
         holds "The way on is the flight that stays dry in a run."
     }
-    level "Cracks" stair="floor-37-level-2-stair" difficulty=540 {
+    level "Cracks" stair="floor-37-level-2-stair" difficulty=817 {
         describe "Narrow stairs in the rock behind the Shelves, each the width of one body, every one alike, with a grey grease on the walls at the height of a wing and the hum of the colony coming through the stone from above."
         holds "The way on is the crack whose edges are polished at the height of a wing, grey and greasy where the wings have rubbed."
     }
-    level "Seep Flights" stair="floor-37-level-3-stair" difficulty=580 {
+    level "Seep Flights" stair="floor-37-level-3-stair" difficulty=857 {
         describe "The stairs near the roof where the water of the throats finds the cracks of the rock, with black water standing on the treads of most, drowned limbs of a dark wood with knobs on them jammed in the corners and moss hanging from the roofs as it hangs nowhere on this floor."
         holds "The way on is the flight where the black water runs and does not stand, a thread down the middle of the treads, since a flight that stands full is a dead end with a lip at its head."
     }

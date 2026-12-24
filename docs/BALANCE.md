@@ -58,8 +58,9 @@ company rather than walking.
 - Labyrinths have two tiers on Floor 1 and three on Floors 2 to 10, each tier unavoidable on
   the boss approach.
 - On Floors 2 to 10 the field boss bars the labyrinth entrance (its fall opens the way in).
-  Main labyrinth passages are not hidden: people learn them by ordinary perception at
-  adjacent locations.
+  The ways on through a labyrinth are hidden on every floor and ask for a searching skill of 420 on floor 1, 530 on floor 6, 725 on floor 25 and 980 on
+  floor 100 at the boss's door, 40 and 80 less on the storeys before it
+  ([D258](DECISIONS.md#d258--an-opening-that-has-to-be-learned)). Floors above 6 have not been reached in a trial of these numbers.
 - Each floor has its own compact graph (`edge` declarations in
   `content/floors/<n>/world.kdl`); on Floors 4 to 10 every edge is five minutes.
 - Overland routes on Floors 1 to 5 carry `encounter-rate 1` (a fight can find a traveler on the road);
@@ -99,6 +100,9 @@ boss; a solo clear does not count toward that goal.
   (`content/cast/`), an intentional difficulty choice for the leads.
 
 ## Combat
+
+Someone new to fighting enters a fight six points of combat experience short, and has made them up when their proficiency with the weapon in hand is 300 (`untried` in
+`content/rules/battle/bridge.kdl`, [D258](DECISIONS.md#d258--an-opening-that-has-to-be-learned)). Level alone used to tell a beginner from a veteran.
 
 The blunt sever threshold sits well above the edged ones (`channel` rows in
 `content/rules/battle/rules.kdl`) so blunt and edged injury profiles stay distinct.

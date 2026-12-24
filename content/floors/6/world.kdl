@@ -240,24 +240,27 @@ edge "floor-6-level-1-stair" {
     from "Pentagonal Labyrinth"
     to "Pentagonal Labyrinth Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1450
 }
 
 edge "floor-6-level-2-stair" {
     from "Pentagonal Labyrinth Level 2"
     to "Pentagonal Labyrinth Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1490
 }
 
 edge "floor-6-level-3-stair" {
     from "Cube Court"
     to "Pentagonal Labyrinth Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1530
 }
 
 edge "floor-6-stair" {

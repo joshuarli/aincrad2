@@ -10,7 +10,7 @@
    "order": 1,
    "level_min": 32,
    "level_max": 33,
-   "stair_difficulty": 520,
+   "stair_difficulty": 689,
    "barred_by": "black-pool-leech",
    "describe": "The flooded first stair of the tower, black water to the ankle with spruce needles afloat on it and, over every doorway, a lintel hung with ticks swollen to the size of a pea; one lintel is bare, with a draught coming down it colder than the rest.",
    "ground": [
@@ -52,7 +52,7 @@
    "order": 2,
    "level_min": 32,
    "level_max": 33,
-   "stair_difficulty": 560,
+   "stair_difficulty": 729,
    "barred_by": null,
    "describe": "A long gallery floored with planks over standing water, red-brown tamarack and grey rotted spruce laid together, with a pitcher clump in a wet corner; the red planks hold and the grey ones do not.",
    "ground": [
@@ -100,7 +100,7 @@
    "order": 3,
    "level_min": 32,
    "level_max": 33,
-   "stair_difficulty": 600,
+   "stair_difficulty": 769,
    "barred_by": null,
    "describe": "A dry cold stair with ice on the landings in the middle of summer, hoof prints in the rime and a skin of snow in every corner, and in one corner drift a small white animal that has come down a stair it does not know.",
    "ground": [

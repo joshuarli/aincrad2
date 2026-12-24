@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 60,
       "level_max": 61,
-      "stair_difficulty": 560,
+      "stair_difficulty": 853,
       "barred_by": "ochre-chief",
       "describe": "The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair.",
       "ground": [
@@ -58,7 +58,7 @@
       "order": 2,
       "level_min": 60,
       "level_max": 61,
-      "stair_difficulty": 600,
+      "stair_difficulty": 893,
       "barred_by": null,
       "describe": "The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place.",
       "ground": [
@@ -106,7 +106,7 @@
       "order": 3,
       "level_min": 60,
       "level_max": 61,
-      "stair_difficulty": 640,
+      "stair_difficulty": 933,
       "barred_by": null,
       "describe": "The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight.",
       "ground": [

@@ -49,6 +49,7 @@ edge "floor-61-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1868
 }
 
 edge "floor-61-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-61-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1908
 }
 
 edge "floor-61-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-61-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1948
 }
 
 encounter-table "The Petitions" {
@@ -90,15 +93,15 @@ encounter-table "The Writs" {
 
 labyrinth "The Petitions" {
     entrance "floor-61-labyrinth-door"
-    level "The Petitions" stair="floor-61-level-1-stair" difficulty=540 barred-by="The Chancery Lion" {
+    level "The Petitions" stair="floor-61-level-1-stair" difficulty=868 barred-by="The Chancery Lion" {
         describe "A hall as tall as the tower, its walls pigeonholes to the roof, each stuffed with a petition rolled and tied in tape gone brown, and ladders on rails along the walls. In a wind the whole wall sings, and one bay sings alone, a note higher than the rest."
         holds "The way on is behind the bay that sings alone a note higher, since its holes are open at the back onto the stair."
     }
-    level "The Ledgers" stair="floor-61-level-2-stair" difficulty=580 {
+    level "The Ledgers" stair="floor-61-level-2-stair" difficulty=908 {
         describe "Ledgers stacked in towers to the roof, leaning and fallen, every spine lettered with its year, in lanes too narrow for two. The room is dark but for a slit in the north wall above the stair landing, which throws one bar of light along the floor to the stair door."
         holds "The way on is where the bar of light goes, along the floor to the stair door, and not into the lanes of ledgers on either side of it."
     }
-    level "The Writs" stair="floor-61-level-3-stair" difficulty=620 {
+    level "The Writs" stair="floor-61-level-3-stair" difficulty=948 {
         describe "A stair that climbs through a row of round arches, one flight to an arch, like a viaduct stood on end, with a dry channel cut along the wall at hip height that was the tower's roof drain, white with dust. Red sealing wax has dripped on some of the steps and the rail."
         holds "The way on is the stair with red wax on its steps and rail, where clerks carried sealed rolls up under tapers, and not the flights that are bare."
     }

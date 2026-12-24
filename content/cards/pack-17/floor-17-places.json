@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 18,
       "level_max": 19,
-      "stair_difficulty": 500,
+      "stair_difficulty": 565,
       "barred_by": "the-great-olm",
       "describe": "The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose.",
       "ground": [
@@ -50,7 +50,7 @@
       "order": 2,
       "level_min": 18,
       "level_max": 19,
-      "stair_difficulty": 535,
+      "stair_difficulty": 605,
       "barred_by": null,
       "describe": "Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones.",
       "ground": [
@@ -98,7 +98,7 @@
       "order": 3,
       "level_min": 18,
       "level_max": 19,
-      "stair_difficulty": 570,
+      "stair_difficulty": 645,
       "barred_by": null,
       "describe": "The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it.",
       "ground": [

@@ -49,6 +49,7 @@ edge "floor-52-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1853
 }
 
 edge "floor-52-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-52-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1893
 }
 
 edge "floor-52-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-52-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1933
 }
 
 encounter-table "The Bins" {
@@ -104,15 +107,15 @@ encounter-table "The Cam Loft" {
 
 labyrinth "The Bins" {
     entrance "floor-52-labyrinth-door"
-    level "The Bins" stair="floor-52-level-1-stair" difficulty=560 barred-by="Ochre Chief" {
+    level "The Bins" stair="floor-52-level-1-stair" difficulty=853 barred-by="Ochre Chief" {
         describe "The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair."
         holds "Follow the red dust to the chute that every drift is drawn toward."
     }
-    level "The Battery" stair="floor-52-level-2-stair" difficulty=600 {
+    level "The Battery" stair="floor-52-level-2-stair" difficulty=893 {
         describe "The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place."
         holds "The sixteenth plate is missing, and that box is the door."
     }
-    level "The Cam Loft" stair="floor-52-level-3-stair" difficulty=640 {
+    level "The Cam Loft" stair="floor-52-level-3-stair" difficulty=933 {
         describe "The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight."
         holds "The shaft nearest the drum is rubbed bright for the width of a man at the height of a back, and the way on is where the bright band ends."
     }

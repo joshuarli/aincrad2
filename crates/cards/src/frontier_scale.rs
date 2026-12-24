@@ -137,7 +137,7 @@ fn ladder_bounds(floor: u8) -> Option<Bounds> {
         making_uncommon: (560, 710),
         let_rent: span(prices.let_rent),
         lease_rent: span(prices.lease_rent),
-        first_stair: (470, 620),
+        first_stair: (470, 900),
         deep_band: (rung.new_levels.least, rung.new_levels.most),
         new_from: 1,
         fresh_from: 2,

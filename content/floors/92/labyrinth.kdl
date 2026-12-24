@@ -49,6 +49,7 @@ edge "floor-92-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1897
 }
 
 edge "floor-92-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-92-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1937
 }
 
 edge "floor-92-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-92-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1977
 }
 
 encounter-table "The Apple Room" {
@@ -84,15 +87,15 @@ encounter-table "The Seed Room" {
 
 labyrinth "The Apple Room" {
     entrance "floor-92-labyrinth-door"
-    level "The Apple Room" stair="floor-92-level-1-stair" difficulty=570 barred-by="The Prize Marrow" {
+    level "The Apple Room" stair="floor-92-level-1-stair" difficulty=897 barred-by="The Prize Marrow" {
         describe "Slatted racks hold apples apart, with painted boards naming the kind and year at the end of each rack. The aisle whose stair newel carries no board is the way up."
         holds "The newel with no board marks the stair that leads up."
     }
-    level "The Salting Room" stair="floor-92-level-2-stair" difficulty=610 {
+    level "The Salting Room" stair="floor-92-level-2-stair" difficulty=937 {
         describe "Tubs and casks stand below hams, netted cheeses and flitches hung from the joists. Cord roofs all but one aisle, where each store hangs from an iron chain and the stair rises beyond them."
         holds "The aisle whose stores hang on chain leads to the stair."
     }
-    level "The Seed Room" stair="floor-92-level-3-stair" difficulty=650 {
+    level "The Seed Room" stair="floor-92-level-3-stair" difficulty=977 {
         describe "Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall."
         holds "The door at the end of the finger-wide snow ridge opens to the Store Hall; bare thresholds lead to cupboards."
     }

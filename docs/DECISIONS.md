@@ -2463,3 +2463,23 @@ Outcomes stay unwritten: no clear on a date, no named death. Worlds are judged w
 
 The success asked for is not lowered: 18 of 20 fresh worlds, those that never clear kept in the count.
 *Reversed by* an owner decision.
+
+## D258 — An opening that has to be learned
+
+Canon's first floor took a month and killed a fifth of those in it. Here it fell on day 3, and on days 1 to 4 a thousand people fought 2,354 times and won every one. Both came
+of the same fault: nothing about the opening had to be learned. Three things now do, and none of them knows a date
+([the trials](../experiments/opening/README.md)).
+
+**The way up a labyrinth is found, and finding it is a skill.** Every storey's way on is hidden and asks for a searching skill that rises by floor. How good the best searchers are depends on
+the hours they have put in and hardly on how many they are, so the opening lasts as long in a small world as in a large one. A labyrinth somebody has walked without finding its way on
+goes on drawing them back; it used to count as learned.
+
+**Practice slows as skill rises, and luck opens nothing that is shut.** An hour's searching was rounded up to a whole point, so the best learned as fast as beginners.
+And karma gave everyone a chance in a thousand or so at a way far beyond them, which hundreds of people searching by the hour turn into a certainty within a week.
+
+**Whoever is new to fighting fights like it.** They enter a fight six points of experience short and make them up by using the weapon they hold. Nothing else in the first month needed to be made more
+dangerous: the same creatures kill beginners and not those who have fought.
+
+What this trades away: a labyrinth's stair is no longer in plain sight, which BALANCE used to promise, and floor 1 no longer wounds rather than kills.
+What each floor above 6 asks is drawn as a curve and has been played in no world. What it costs to run has not been compared with the engine before it.
+*Reversed by* a world in which floors fall late because nobody can find the way, while people strong enough to clear them stand waiting.

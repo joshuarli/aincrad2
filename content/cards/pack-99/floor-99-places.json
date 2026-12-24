@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 99,
       "level_max": 100,
-      "stair_difficulty": 590,
+      "stair_difficulty": 900,
       "barred_by": "the-roof-runner",
       "describe": "The long ground floor of the Mews, with perches down both walls and a hood on a peg beneath each. Four aisles have white floors under the perches; the fifth is clean where cold air comes down from the stair.",
       "ground": [
@@ -38,7 +38,7 @@
       "order": 2,
       "level_min": 99,
       "level_max": 100,
-      "stair_difficulty": 630,
+      "stair_difficulty": 940,
       "barred_by": null,
       "describe": "A garret hung with cadges, the frames on which falcons were carried to the field. Four flights climb from it; three servant's bells hang green and still, while the bright bell on the draught-struck flight gives four small strokes and stops.",
       "ground": [
@@ -59,7 +59,7 @@
       "order": 3,
       "level_min": 99,
       "level_max": 100,
-      "stair_difficulty": 670,
+      "stair_difficulty": 980,
       "barred_by": null,
       "describe": "The narrow stair in the Mews gable, climbed in the dark. A red lantern hangs on the wall above the hatch to the Nest Leads, where the air comes down cold and clean.",
       "ground": [

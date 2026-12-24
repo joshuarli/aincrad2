@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 73,
       "level_max": 74,
-      "stair_difficulty": 540,
+      "stair_difficulty": 871,
       "barred_by": "roof-serpent",
       "describe": "An iron-railed gallery round the flooded Long Room of the Custom House, with the water below black and still and the old counters standing awash in it. A line of bright, scored iron runs across the gallery floor from the window to the stair that goes on, and a hedge of box fills the stair with a path cut through it the width of one body.",
       "ground": [
@@ -58,7 +58,7 @@
       "order": 2,
       "level_min": 73,
       "level_max": 74,
-      "stair_difficulty": 580,
+      "stair_difficulty": 911,
       "barred_by": null,
       "describe": "The store where goods lay under seal: lattice cages in tiers hung with lead seals, and casks gone to staves. Split sacks of seed beads have drifted against the walls, and clipped leaves lie in the angles of the cages.",
       "ground": [
@@ -106,7 +106,7 @@
       "order": 3,
       "level_min": 73,
       "level_max": 74,
-      "stair_difficulty": 620,
+      "stair_difficulty": 951,
       "barred_by": null,
       "describe": "The stair from the Loft to the Tide Room, winding up inside the wall of the tower in turns that the customs searchers climbed with a lamp, its treads worn dished in the middle. A web hangs across the second turn, and the clipped leaves lie thicker on every step.",
       "ground": [

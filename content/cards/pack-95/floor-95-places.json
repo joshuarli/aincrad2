@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 97,
       "level_max": 98,
-      "stair_difficulty": 600,
+      "stair_difficulty": 898,
       "barred_by": "the-pot-bound-nepent",
       "describe": "A round hall around the Stack's foot, with a ring of iron slides on rods in the wall. All but one damper rod is pushed home and furred with rust; the bright one stands drawn a hand's breadth.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 97,
       "level_max": 98,
-      "stair_difficulty": 640,
+      "stair_difficulty": 938,
       "barred_by": null,
       "describe": "A steep stair inside the brick shell, where damp from the pit condenses on the walls. Small panes at each landing look into the flue; the clear one is on the side of the dry warm draw.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 3,
       "level_min": 97,
       "level_max": 98,
-      "stair_difficulty": 680,
+      "stair_difficulty": 978,
       "barred_by": null,
       "describe": "The Stack opens above the roof ridge into the cold under the ice house, where frost rims the iron racks and straw covers the landing. Four doors stand around it; only one spy-pane shows grey light.",
       "ground": [

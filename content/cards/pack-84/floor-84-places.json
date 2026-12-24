@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 92,
       "level_max": 93,
-      "stair_difficulty": 540,
+      "stair_difficulty": 894,
       "barred_by": "the-buried-adder",
       "describe": "The lowest storey of the Net House, a hall of four aisles with every aisle hung from the rafters with the dead nets of the hamlet, some sixty of them, so that it is a hall of curtains. The oldest are grey and stiff as boards, the hall smells of cord and salt, and the dry cord ticks as the draught moves it.",
       "ground": [
@@ -40,7 +40,7 @@
       "order": 2,
       "level_min": 92,
       "level_max": 93,
-      "stair_difficulty": 580,
+      "stair_difficulty": 934,
       "barred_by": null,
       "describe": "The second storey, a stair built into the thickness of the walls that climbs the four sides in turn. Every flight is furred white with salt from the fog that has come in at the west arches, and the stone is cold to the hand.",
       "ground": [
@@ -62,7 +62,7 @@
       "order": 3,
       "level_min": 92,
       "level_max": 93,
-      "stair_difficulty": 620,
+      "stair_difficulty": 974,
       "barred_by": null,
       "describe": "The third storey, a gallery along the west wall open to the fog in a row of arches, its floor drifted sand to the ankle with coral needles in it by the thousand, stuck point-up where the draught from above has blown them in.",
       "ground": [

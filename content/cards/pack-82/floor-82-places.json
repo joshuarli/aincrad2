@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 91,
       "level_max": 92,
-      "stair_difficulty": 560,
+      "stair_difficulty": 893,
       "barred_by": "waterhole-monitor",
       "describe": "Fallen blocks lie between red walls at the mouth of the Chine. Five clefts open from the lane: four smell of old dung and stay warm, while the fifth is clean red grit and breathes cold air out of the Tor.",
       "ground": [
@@ -46,7 +46,7 @@
       "order": 2,
       "level_min": 91,
       "level_max": 92,
-      "stair_difficulty": 600,
+      "stair_difficulty": 933,
       "barred_by": null,
       "describe": "The Col is the horseshoe's crest, a floor of bare red rock under the low roof, with five stairs down among the boulders. Four treads are red with dust; one carries a bloom of white salt in its angles.",
       "ground": [
@@ -82,7 +82,7 @@
       "order": 3,
       "level_min": 91,
       "level_max": 92,
-      "stair_difficulty": 640,
+      "stair_difficulty": 973,
       "barred_by": null,
       "describe": "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the great mound where the Long Hatch comes up.",
       "ground": [

@@ -49,6 +49,7 @@ edge "floor-86-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1894
 }
 
 edge "floor-86-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-86-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1934
 }
 
 edge "floor-86-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-86-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1974
 }
 
 encounter-table "The Gorge Foot" {
@@ -90,15 +93,15 @@ encounter-table "The Root Walls" {
 
 labyrinth "The Gorge Foot" {
     entrance "floor-86-labyrinth-door"
-    level "The Gorge Foot" stair="floor-86-level-1-stair" difficulty=540 barred-by="The Keening Raven" {
+    level "The Gorge Foot" stair="floor-86-level-1-stair" difficulty=894 barred-by="The Keening Raven" {
         describe "The floor of the gorge behind the Cleft Pool, a bay of fallen white stone with five cracks leading off it, all furred with moss at the mouth but one. The walls go up hung with roots from lip to floor like a curtain, and the roots are wet."
         holds "The way on is the stair that begins in the one crack with no moss at its mouth, where a cold damp air comes out along the floor and fans the dust."
     }
-    level "The Turning Well" stair="floor-86-level-2-stair" difficulty=580 {
+    level "The Turning Well" stair="floor-86-level-2-stair" difficulty=934 {
         describe "A well in the rock where the stair turns on itself under a roof of roots, the cliff hung with the swiftlets' niches and the air full of their clicking and of a drip that falls from the roof. Three flights leave the well, and two of them end in blind niches."
         holds "The way on is the flight that has a cup worn in each tread under the drip, where the water has fallen on the same place for longer than the stair has been cut."
     }
-    level "The Root Walls" stair="floor-86-level-3-stair" difficulty=620 {
+    level "The Root Walls" stair="floor-86-level-3-stair" difficulty=974 {
         describe "The last flight of the Cleft, a path between two walls of root so thick that the stair has no room but its own width, wet and grey, with a bead of resin at the end of each root. At the head of the path, behind the roots, a faint green glow shows from above."
         holds "The way on is the path toward the faint green glow behind the roots, which is the only light in the gorge that is not a lamp's or the white stone's."
     }

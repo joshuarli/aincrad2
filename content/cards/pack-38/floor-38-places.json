@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 43,
       "level_max": 44,
-      "stair_difficulty": 520,
+      "stair_difficulty": 788,
       "barred_by": "old-stump",
       "describe": "Eleven rooms with plank floors laid over the black water at the feet of the drum, every door like the next, each hung with grey moss and cold from a draught that comes through the heart of the stair; the sills are wet and the water slaps under the boards with the throats' run.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 43,
       "level_max": 44,
-      "stair_difficulty": 560,
+      "stair_difficulty": 828,
       "barred_by": null,
       "describe": "Galleries that circle the drum lined with cypress boards the yards put up against the wet, a pace wide and still, the draught from the heart of the stair coming and going along them, and a knuckle on the boards ringing in one place and going dull in the next.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 43,
       "level_max": 44,
-      "stair_difficulty": 600,
+      "stair_difficulty": 868,
       "barred_by": null,
       "describe": "Stacked landings at the top of the drum with mud in their wet corners and the floor strewn with cast tines and the grey twigs of a lopped tree, the mud between them printed with the slots of deer; from the last of them the Long Ramp goes down inside the drum, plank-floored, wet and cold, to the Low Hall.",
       "ground": [

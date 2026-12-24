@@ -49,6 +49,7 @@ edge "floor-29-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1689
 }
 
 edge "floor-29-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-29-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1729
 }
 
 edge "floor-29-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-29-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1769
 }
 
 encounter-table "Tick Stair" {
@@ -96,15 +99,15 @@ encounter-table "Ice Stair" {
 
 labyrinth "Tick Stair" {
     entrance "floor-29-labyrinth-door"
-    level "Tick Stair" stair="floor-29-level-1-stair" difficulty=520 barred-by="Black Pool Leech" {
+    level "Tick Stair" stair="floor-29-level-1-stair" difficulty=689 barred-by="Black Pool Leech" {
         describe "The flooded first stair of the tower, black water to the ankle with spruce needles afloat on it and, over every doorway, a lintel hung with ticks swollen to the size of a pea; one lintel is bare, with a draught coming down it colder than the rest."
         holds "The way on is the bare lintel with the cold draught, and the doorway under it goes up."
     }
-    level "Plank Gallery" stair="floor-29-level-2-stair" difficulty=560 {
+    level "Plank Gallery" stair="floor-29-level-2-stair" difficulty=729 {
         describe "A long gallery floored with planks over standing water, red-brown tamarack and grey rotted spruce laid together, with a pitcher clump in a wet corner; the red planks hold and the grey ones do not."
         holds "The way on is the line of red planks, which leads to the stair at the far end of the gallery."
     }
-    level "Ice Stair" stair="floor-29-level-3-stair" difficulty=600 {
+    level "Ice Stair" stair="floor-29-level-3-stair" difficulty=769 {
         describe "A dry cold stair with ice on the landings in the middle of summer, hoof prints in the rime and a skin of snow in every corner, and in one corner drift a small white animal that has come down a stair it does not know."
         holds "The way on is the flight that carries the hoof prints end to end, and the way up is the way they came down."
     }

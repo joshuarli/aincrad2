@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 55,
       "level_max": 56,
-      "stair_difficulty": 540,
+      "stair_difficulty": 842,
       "barred_by": "hatch-caller",
       "describe": "The vault under the Great Mill, flooded to the ankle, where a horizontal wheel as wide as a threshing floor stands in the tail race with its paddles black with weed. The walls are green to the line of the spray except in one bay, rubbed bare to shoulder height by sacks, and the porters' door is where the green stops.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 55,
       "level_max": 56,
-      "stair_difficulty": 580,
+      "stair_difficulty": 882,
       "barred_by": null,
       "describe": "Three floors of runner stones and bins, the meal dust a finger deep and even on every one, except on one where a rope's end hangs a hand above the boards and has swept a clean arc through it. The centre of the arc is the hoist trap, and the stair is under its lid.",
       "ground": [
@@ -100,7 +100,7 @@
       "order": 3,
       "level_min": 55,
       "level_max": 56,
-      "stair_difficulty": 620,
+      "stair_difficulty": 922,
       "barred_by": null,
       "describe": "A ramp of broad shallow tiers, each deep enough for two paces, made for hauling sacks on a sledge, with the walls run brown from the roof's seep and a mist in them that drifts up the stairs. On the edge of the tiers stand twigs, and the mist leans one way.",
       "ground": [

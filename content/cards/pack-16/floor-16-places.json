@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 17,
       "level_max": 18,
-      "stair_difficulty": 500,
+      "stair_difficulty": 555,
       "barred_by": "the-rat-year",
       "describe": "Long halls of slatted bins stand in rows on the first lofts of the Great Granary, empty and crusted with chaff, with a hatch in the boards between every two rows and every hatch looking the same as the next.",
       "ground": [
@@ -44,7 +44,7 @@
       "order": 2,
       "level_min": 17,
       "level_max": 18,
-      "stair_difficulty": 535,
+      "stair_difficulty": 595,
       "barred_by": null,
       "describe": "Sacks stand in stacks to the rafters on bare boards, their hemp gone grey and split along the seams, with the dust that lies between the stacks as soft as flour and a draught that moves it.",
       "ground": [
@@ -86,7 +86,7 @@
       "order": 3,
       "level_min": 17,
       "level_max": 18,
-      "stair_difficulty": 575,
+      "stair_difficulty": 635,
       "barred_by": null,
       "describe": "The roof boards are crusted white and hung with lime rods the length of a finger, water falls from them a drop at a time into crusted pans, and the air is cold and does not move; bats hang in the rafters over the stair.",
       "ground": [

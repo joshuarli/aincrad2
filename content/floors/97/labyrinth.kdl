@@ -47,6 +47,7 @@ edge "floor-97-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1899
 }
 
 edge "floor-97-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-97-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1939
 }
 
 edge "floor-97-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-97-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1979
 }
 
 encounter-table "Lantern Stair" {
@@ -71,15 +74,15 @@ encounter-table "Lantern Stair" {
 
 labyrinth "Hall of Reigns" {
     entrance "floor-97-labyrinth-door"
-    level "Hall of Reigns" stair="floor-97-level-1-stair" difficulty=520 barred-by="Pointing Frame" {
+    level "Hall of Reigns" stair="floor-97-level-1-stair" difficulty=899 barred-by="Pointing Frame" {
         describe "Round sarcophagi bear the names of kings. The way on is the unfinished door, with point marks across its jamb and its leaf left ajar."
         holds "The unfinished jamb still carries the point marks, and its door is the only leaf left ajar."
     }
-    level "Sleepers' Gallery" stair="floor-97-level-2-stair" difficulty=560 {
+    level "Sleepers' Gallery" stair="floor-97-level-2-stair" difficulty=939 {
         describe "A spiral gallery branches at each turn. In blind branches the niche figures sleep with shut eyes; the ones on the rising path look up the stair."
         holds "The figures on the way upward have their eyes open and look toward the stair."
     }
-    level "Lantern Stair" stair="floor-97-level-3-stair" difficulty=600 {
+    level "Lantern Stair" stair="floor-97-level-3-stair" difficulty=979 {
         describe "The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk."
         holds "Only one flight is blackened by a carried lamp; it leads to the Warden's Chamber."
     }

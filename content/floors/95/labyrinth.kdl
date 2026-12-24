@@ -47,6 +47,7 @@ edge "floor-95-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1898
 }
 
 edge "floor-95-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-95-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1938
 }
 
 edge "floor-95-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-95-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1978
 }
 
 encounter-table "The Cold Stage" {
@@ -73,15 +76,15 @@ encounter-table "The Cold Stage" {
 
 labyrinth "The Dampers" {
     entrance "floor-95-labyrinth-door"
-    level "The Dampers" stair="floor-95-level-1-stair" difficulty=600 barred-by="The Pot-Bound Nepent" {
+    level "The Dampers" stair="floor-95-level-1-stair" difficulty=898 barred-by="The Pot-Bound Nepent" {
         describe "A round hall around the Stack's foot, with a ring of iron slides on rods in the wall. All but one damper rod is pushed home and furred with rust; the bright one stands drawn a hand's breadth."
         holds "The stair rises beside the one damper rod that stands drawn and bright at the grip."
     }
-    level "The Sweating Flight" stair="floor-95-level-2-stair" difficulty=640 {
+    level "The Sweating Flight" stair="floor-95-level-2-stair" difficulty=938 {
         describe "A steep stair inside the brick shell, where damp from the pit condenses on the walls. Small panes at each landing look into the flue; the clear one is on the side of the dry warm draw."
         holds "Take the landing with a clear pane into the flue; the other panes are fogged and their flights turn back."
     }
-    level "The Cold Stage" stair="floor-95-level-3-stair" difficulty=680 {
+    level "The Cold Stage" stair="floor-95-level-3-stair" difficulty=978 {
         describe "The Stack opens above the roof ridge into the cold under the ice house, where frost rims the iron racks and straw covers the landing. Four doors stand around it; only one spy-pane shows grey light."
         holds "Go through the iron door whose spy-pane shows grey light; it opens to the Glass Gallery."
     }

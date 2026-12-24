@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 70,
       "level_max": 71,
-      "stair_difficulty": 560,
+      "stair_difficulty": 866,
       "barred_by": "sinter-bear",
       "describe": "The foot of the Boiler Stair, a damp white cave hung with stone drips and open to passages on every side. The false passages have a mat on the floor, orange or green, because mat grows where steam stands still.",
       "ground": [
@@ -56,7 +56,7 @@
       "order": 2,
       "level_min": 70,
       "level_max": 71,
-      "stair_difficulty": 600,
+      "stair_difficulty": 906,
       "barred_by": null,
       "describe": "The middle of the tower, a spiral up a stack of narrow flues into which the small play of the Boiler surges with a hiss. A niche deep enough to stand in is cut into the wall at every turn of the true stair, and the rock knocks a count before each surge.",
       "ground": [
@@ -102,7 +102,7 @@
       "order": 3,
       "level_min": 70,
       "level_max": 71,
-      "stair_difficulty": 640,
+      "stair_difficulty": 946,
       "barred_by": null,
       "describe": "The last steps coiling up to the Throat Court from the landing under it, where the drip of the roof runs in runnels across the sinter and the first lime blossom comes down the stair in thin drifts. The air is warm and wet, and the cold of the flight above comes down it in a steady draught.",
       "ground": [

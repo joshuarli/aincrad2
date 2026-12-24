@@ -49,6 +49,7 @@ edge "floor-33-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1733
 }
 
 edge "floor-33-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-33-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1773
 }
 
 edge "floor-33-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-33-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1813
 }
 
 encounter-table "Buttress Vaults" {
@@ -95,15 +98,15 @@ encounter-table "The Bell" {
 
 labyrinth "Buttress Vaults" {
     entrance "floor-33-labyrinth-door"
-    level "Buttress Vaults" stair="floor-33-level-1-stair" difficulty=540 barred-by="Great Fern Leech" {
+    level "Buttress Vaults" stair="floor-33-level-1-stair" difficulty=733 barred-by="Great Fern Leech" {
         describe "A ring of alcoves between the roots of the Stump, each floored with an inch of amber water and hung with pale fern, and every one a dead end but the one the way goes on from; the roots overhead are as thick as a house and drip, and the cold of the rot breathes out of the dry vaults."
         holds "The way on is the one vault from which a thread of water runs out across the flags, since the stair above is wet and the rest are dry."
     }
-    level "Borer Galleries" stair="floor-33-level-2-stair" difficulty=580 {
+    level "Borer Galleries" stair="floor-33-level-2-stair" difficulty=773 {
         describe "The outer wood of the Stump, honeycombed with round tunnels that end in punk and soft beams that crumble under a thumb, with pale sawdust drifted along every floor; the rot is not the stump's own, and a Beam Conk grows on every third beam."
         holds "The way on is the one passage that is square, since a borer bores round and a stair is cut."
     }
-    level "The Bell" stair="floor-33-level-3-stair" difficulty=620 {
+    level "The Bell" stair="floor-33-level-3-stair" difficulty=813 {
         describe "A great hollow where the heart of the Stump rotted, shaped like a bell and as high, with a door on every side of it; along the walls of one stair grey-brown brackets a hand wide stand out in rows, and brown dust lies on its treads and hangs in the air above them."
         holds "The way on is the door whose stair has brackets of fungus along its walls and brown dust on its treads, since the draught that feeds the brackets and carries the dust comes down that stair alone."
     }

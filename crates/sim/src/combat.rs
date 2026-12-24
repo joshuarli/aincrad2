@@ -662,10 +662,32 @@ pub(crate) mod tests {
         }
     }
 
-    /// The compiled Floor 1 battle rules, built once: encounters in these tests are real fights.
+    /// The compiled Floor 1 battle rules, built once: encounters in these tests are real fights. The people in them have no practice written down
+    /// and are not meant for beginners, so what being new to fighting costs is left out; `someone_new_to_fighting_...` is where it is tried.
     pub(crate) fn battle_pack()->&'static a2_battle::BattlePack {
         static PACK:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
-        PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).expect("the battle rules compile").0)
+        PACK.get_or_init(|| {let mut pack=shipped_battle_pack();pack.bridge.as_mut().expect("the shipped rules have a bridge").untried=None;pack})
+    }
+    fn shipped_battle_pack()->a2_battle::BattlePack {
+        a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).expect("the battle rules compile").0
+    }
+
+    #[test]
+    fn someone_new_to_fighting_enters_a_fight_short_and_makes_it_up_by_practice_alone() {
+        let content=fixture_content(1);let pack=shipped_battle_pack();
+        let untried=pack.bridge.as_ref().unwrap().untried.expect("the shipped rules say what being new costs");
+        let mut world=World::new(&content,&pack,71);
+        let mut enters=|known:i32,level:u8| {
+            world.players[0].body.level=level;world.players[0].proficiency.insert(world.content.runtime.skill(SkillName::Combat).unwrap(),Permille::new(known));
+            let setup=world.combatant(PlayerId(0),a2_battle::ActorId(0),false,&[]);
+            setup.attributes.iter().find(|(attribute,_)|*attribute==untried.attribute).unwrap().1
+        };
+        let practised=enters(untried.until,1);
+        assert_eq!(enters(1000,1),practised,"there is nothing more to make up past that");
+        assert_eq!(enters(0,1),practised-untried.points);
+        assert_eq!(enters(untried.until-1,1),practised-1,"the last of it goes with the last of the practice");
+        assert_eq!(enters(untried.until/2,1),practised-(untried.points+1)/2);
+        assert!(enters(0,2)>enters(0,1)&&enters(0,2)<enters(untried.until,2),"a level is worth what it was, and practises nobody");
     }
 
     #[test]

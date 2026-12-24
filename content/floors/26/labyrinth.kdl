@@ -49,6 +49,7 @@ edge "floor-26-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1656
 }
 
 edge "floor-26-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-26-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1696
 }
 
 edge "floor-26-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-26-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1736
 }
 
 encounter-table "The Rope Ledges" {
@@ -99,15 +102,15 @@ encounter-table "The Shut Holes" {
 
 labyrinth "The Rope Ledges" {
     entrance "floor-26-labyrinth-door"
-    level "The Rope Ledges" stair="floor-26-level-1-stair" difficulty=520 barred-by="Bonedropper" {
+    level "The Rope Ledges" stair="floor-26-level-1-stair" difficulty=656 barred-by="Bonedropper" {
         describe "A shelf a body wide that climbs the open face of the cliff with the drop on one hand and iron rings let into the rock beside it every few paces, forking again and again into ledges the goats have made that end in air; a goat-hair rope still hangs from the first ring, black and hard as wood."
         holds "The way on is the ledge whose rings are worn bright on the inner edge, where a rope has run."
     }
-    level "The Slit Gallery" stair="floor-26-level-2-stair" difficulty=560 {
+    level "The Slit Gallery" stair="floor-26-level-2-stair" difficulty=696 {
         describe "A passage cut into the rock and lit by windows no longer than a hand, where the choughs roost, with every sill white with their droppings but one, which is clean because it is a doorway cut to the floor."
         holds "The way on is out through the one sill that is clean, which is a doorway cut to the floor."
     }
-    level "The Shut Holes" stair="floor-26-level-3-stair" difficulty=600 {
+    level "The Shut Holes" stair="floor-26-level-3-stair" difficulty=736 {
         describe "A hall whose walls are pocked with round holes a body wide and a few paces deep, each with a groove across its mouth for a round stone that rolls to close it; some stones lie shut and most lie to one side, and the air is full of the cooing of grey doves that live badly here, with a moth at the lip of one hole that comes to a lamp."
         holds "The way on is behind the one stone whose groove is polished by rolling."
     }

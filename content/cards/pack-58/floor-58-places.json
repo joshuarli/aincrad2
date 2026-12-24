@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 67,
       "level_max": 68,
-      "stair_difficulty": 540,
+      "stair_difficulty": 863,
       "barred_by": "the-rack-bull",
       "describe": "Rows of stone salting vats cut in the floor by the first salters, every rim thick with white salt and the aisles between them as narrow as a plank. The salt on the rims is unbroken in every aisle but one, where it has been trodden to bright stone by the feet of those who come, and the crabs rattle in the vats on both sides.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 67,
       "level_max": 68,
-      "stair_difficulty": 580,
+      "stair_difficulty": 903,
       "barred_by": null,
       "describe": "A long hall hung with hundreds of dry sealskin floats on cords, split and rattling, left from nets that have rotted off them, with the lanterns of the fish-men stood along the floor. The floats swing and knock at every step, and the hall is a maze of aisles of which most end against a wall.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 67,
       "level_max": 68,
-      "stair_difficulty": 620,
+      "stair_difficulty": 943,
       "barred_by": null,
       "describe": "A row of arches cut in the wall of the Arm, looking out on the thread of water that falls through the crack in its roof, with grass growing in the cracks of the sills and the only grey light in the stair. The spray wets the nearest arch to bare rock and the others stay dry and dusty.",
       "ground": [

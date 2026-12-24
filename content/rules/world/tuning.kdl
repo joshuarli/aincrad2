@@ -43,7 +43,7 @@ tuning {
     // Larger encounter XP shares buy levels, not faster mastery: combat and search
     // learning bases compensate for their shared danger weighting. Smithing has its own work policy.
     combat-skill-gain 8
-    searching-skill-gain 4
+    searching-skill-gain 1
     smithing-skill-gain 8
     // Successful upgrades multiply the ordinary proficiency gain by this factor.
     smithing-success-gain-multiplier 2

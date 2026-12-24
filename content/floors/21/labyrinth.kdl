@@ -49,6 +49,7 @@ edge "floor-21-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1605
 }
 
 edge "floor-21-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-21-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1645
 }
 
 edge "floor-21-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-21-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1685
 }
 
 encounter-table "The Char Floor" {
@@ -94,15 +97,15 @@ encounter-table "The Mouth" {
 
 labyrinth "The Char Floor" {
     entrance "floor-21-labyrinth-door"
-    level "The Char Floor" stair="floor-21-level-1-stair" difficulty=540 barred-by="The Lodge Mother" {
+    level "The Char Floor" stair="floor-21-level-1-stair" difficulty=605 barred-by="The Lodge Mother" {
         describe "The bottom of the charge of the Tall Kiln, a hand deep in char, opens out of the door in the beavers' mound; a ring of low doors stands in the round wall, each plugged with clay, and every plug is black and slick with seep but one, which is dry and pale where hands have been at it."
         holds "The way on is the one clay plug that is dry and pale."
     }
-    level "The Post Ring" stair="floor-21-level-2-stair" difficulty=575 {
+    level "The Post Ring" stair="floor-21-level-2-stair" difficulty=645 {
         describe "A gallery on a ring of birch posts as thick as a man, black with tar and still sound, round the hollow of the charge; sheets of bark lie on the boards where they have blown, and one of the posts is rowan, which the burners hang over a kiln for luck."
         holds "The way on is the door the rowan post hangs over."
     }
-    level "The Mouth" stair="floor-21-level-3-stair" difficulty=610 {
+    level "The Mouth" stair="floor-21-level-3-stair" difficulty=685 {
         describe "The open top of the charge, young birch grown out of the char round a bare floor, with a stair of rough steps going out through the roof on the far side; the steps are littered with long brown needles in pairs, and the hollows in them hold black water that has stood."
         holds "The way on is the bare floor, and the rough steps on its far side."
     }

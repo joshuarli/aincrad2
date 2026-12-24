@@ -79,6 +79,8 @@ pub(crate) fn way(levels: &[&LevelCard], a: &str, b: &str, barred: bool) -> Opti
 /// The names the door of a floor's labyrinth and the stair on from each of its levels are declared under.
 pub(crate) fn door(number: u8) -> String { format!("floor-{number}-labyrinth-door") }
 pub(crate) fn stair(number: u8, order: usize) -> String { format!("floor-{number}-level-{order}-stair") }
+/// What a stair is looked for at: nobody finds it whose searching is not past what the card says, and past it the chance is a thousandth for each point.
+fn looked_for(level: &frontier::LevelCard) -> u16 { 1000 + level.stair_difficulty }
 
 /// Weapon types with a haft: making one asks for a haft as well as a grip.
 const HAFTED: [&str; 8] = ["spear", "mace", "hammer", "staff", "hand-axe", "greataxe", "halberd", "war-pick"];
@@ -178,9 +180,9 @@ fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u
             match joining(&here, &next) {
                 Some(name) => {
                     stairs[order] = name;
-                    if whole { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n}}\n", stairs[order]); }
+                    if whole { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n    difficulty {}\n}}\n", stairs[order], looked_for(level)); }
                 }
-                None => { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n}}\n", stairs[order]); }
+                None => { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n    difficulty {}\n}}\n", stairs[order], looked_for(level)); }
             }
         }
         if !whole {
@@ -446,8 +448,8 @@ mod tests {
             assert_eq!((world.bars(boss(field_boss)), world.bars(boss(lord))), (Some(tower.entrance), None));
             assert_eq!((world.bosses[boss(field_boss).index()].location, world.bosses[boss(lord).index()].location), (place(den), place(room)));
             assert_eq!(world.floors[usize::from(floor) - 1].boss, Some(boss(lord)));
-            // The way up is visible all the way, each stair found harder than the one before; the last ends in the boss room.
-            assert!(tower.levels.iter().all(|level| !world.edges[level.stair.index()].hidden) && !world.edges[tower.entrance.index()].hidden);
+            // The door is in plain sight and each stair has to be found, harder than the one before; the last ends in the boss room.
+            assert!(tower.levels.iter().all(|level| world.edges[level.stair.index()].hidden && world.edges[level.stair.index()].difficulty == 1000 + level.stair_difficulty) && !world.edges[tower.entrance.index()].hidden);
             assert!(tower.levels.windows(2).all(|pair| pair[1].stair_difficulty > pair[0].stair_difficulty));
             let top = &world.edges[tower.levels[2].stair.index()];
             assert!([top.from, top.to].contains(&place(room)));

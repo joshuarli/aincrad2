@@ -476,6 +476,11 @@ impl World {
                 }
             }
         }
+        // Someone who has hardly fought is slower to see a blow coming and surer to miss. Taken off last, so that no gift multiplies it.
+        if let Some(untried)=bridge.untried {
+            let short=untried.short(self.hand_proficiency(id).map_or(0,|(_,known)|known));
+            if short>0 {match attributes.iter_mut().find(|(known,_)|*known==untried.attribute) {Some(entry)=>entry.1-=short,None=>attributes.push((untried.attribute,species.attributes[untried.attribute.index()]-short))}}
+        }
         let mut equipment=Vec::new();let mut proficiency=player.fighting.build.proficiency.clone();
         let mut weapons:Vec<_>=player.weapon.into_iter().chain(player.fighting.equipment.iter().filter_map(|(item,_)|matches!(self.content.items[self.items[item.index()].kind.index()].kind,a2_content::ItemKind::Weapon).then_some(*item))).collect();
         weapons.sort();weapons.dedup();
@@ -552,7 +557,7 @@ impl World {
         let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
         let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id),&[monster])).collect();
         let enraged=self.countryside_enrages(party,monster);
-        // Variants start on floor 2: floor 1 keeps its injury-over-death calibration.
+        // Variants start on floor 2: what is dangerous on floor 1 is being new to fighting.
         let floor = party.first().map(|id| self.content.runtime.floor_of(self.players[id.index()].body.location)).unwrap_or(0);
         for extra in 0..usize::from(count) {
             let mut creature=self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits")));

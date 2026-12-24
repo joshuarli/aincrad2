@@ -47,6 +47,7 @@ edge "floor-99-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1900
 }
 
 edge "floor-99-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-99-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1940
 }
 
 edge "floor-99-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-99-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1980
 }
 
 encounter-table "The Perch Hall" {
@@ -71,15 +74,15 @@ encounter-table "The Perch Hall" {
 
 labyrinth "The Perch Hall" {
     entrance "floor-99-labyrinth-door"
-    level "The Perch Hall" stair="floor-99-level-1-stair" difficulty=590 barred-by="The Roof Runner" {
+    level "The Perch Hall" stair="floor-99-level-1-stair" difficulty=900 barred-by="The Roof Runner" {
         describe "The long ground floor of the Mews, with perches down both walls and a hood on a peg beneath each. Four aisles have white floors under the perches; the fifth is clean where cold air comes down from the stair."
         holds "The way on is the clean fifth aisle, where the cold air comes down from the stair."
     }
-    level "The Cadge Room" stair="floor-99-level-2-stair" difficulty=630 {
+    level "The Cadge Room" stair="floor-99-level-2-stair" difficulty=940 {
         describe "A garret hung with cadges, the frames on which falcons were carried to the field. Four flights climb from it; three servant's bells hang green and still, while the bright bell on the draught-struck flight gives four small strokes and stops."
         holds "The bright bell flight gives four small strokes and then nothing, again and again; it is the flight that climbs."
     }
-    level "The Leads Stair" stair="floor-99-level-3-stair" difficulty=670 {
+    level "The Leads Stair" stair="floor-99-level-3-stair" difficulty=980 {
         describe "The narrow stair in the Mews gable, climbed in the dark. A red lantern hangs on the wall above the hatch to the Nest Leads, where the air comes down cold and clean."
         holds "The red lantern hangs above the hatch at the head of the stair."
     }

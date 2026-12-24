@@ -13,6 +13,9 @@ bridge {
     use-gain 2
     // A fully trained searcher sees as if four points keener.
     searching attribute="perception" points=4
+    // Someone who has never fought enters a fight this much experience short of what their
+    // level gives, and has made it up by the time they know the weapon in their hand this well.
+    untried attribute="experience" points=6 until=300
     // Between fights a person turns back at their retreat threshold; in the middle of
     // one they hold on until half of that is left.
     flee-share 1000

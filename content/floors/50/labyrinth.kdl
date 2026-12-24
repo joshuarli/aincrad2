@@ -49,6 +49,7 @@ edge "floor-50-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1850
 }
 
 edge "floor-50-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-50-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1890
 }
 
 edge "floor-50-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-50-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1930
 }
 
 encounter-table "Vault" {
@@ -93,15 +96,15 @@ encounter-table "Weighing Room" {
 
 labyrinth "Vault" {
     entrance "floor-50-labyrinth-door"
-    level "Vault" stair="floor-50-level-1-stair" difficulty=540 barred-by="The Hired Langur" {
+    level "Vault" stair="floor-50-level-1-stair" difficulty=850 barred-by="The Hired Langur" {
         describe "The cellar and ground floor of the Counting Tower, a ring of strong cells with iron doors, every one banded and numbered in the same hand, and the damp of the drains coming in at the grates in the floor. The doors stand open on empty rooms or are rusted shut, and the lamp of anyone who comes in shows the cell numbers running round the wall."
         holds "The way on is the one door that does not ring when it is rapped, since it is plank behind its iron."
     }
-    level "Ledger Floor" stair="floor-50-level-2-stair" difficulty=580 {
+    level "Ledger Floor" stair="floor-50-level-2-stair" difficulty=890 {
         describe "A hall of shelves of rotted ledgers in bays the height of the room, every bay gnawed to ribbons and the floor deep in the paper of them, and a lamp shows a track worn through the shreds by many small feet. The rats have not left one bay unspoiled but one, and the draught that comes through the shelving smells of old ink."
         holds "The way on is the one bay that is whole, since the rats do not go near the stair behind it, which breathes the smell of a furnace."
     }
-    level "Weighing Room" stair="floor-50-level-3-stair" difficulty=620 {
+    level "Weighing Room" stair="floor-50-level-3-stair" difficulty=930 {
         describe "The hall at the top of the Tower under the old cote, a long room with a counter across the far end of it and a hundred balances hanging from the beams, every beam tilted by the damp, and the treads of the last flight patched with lumps of green-black slag. A crow sits on a beam, a kobold's basket stands on a landing, and the crane beam goes out through the wall over the lane."
         holds "The way on is the one balance whose pans hang level though both are empty, since its beam is the counterweight of the door."
     }

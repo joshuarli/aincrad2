@@ -49,6 +49,7 @@ edge "floor-17-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1565
 }
 
 edge "floor-17-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-17-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1605
 }
 
 edge "floor-17-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-17-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1645
 }
 
 encounter-table "Vinegar Cellars" {
@@ -96,15 +99,15 @@ encounter-table "The Bloom Stair" {
 
 labyrinth "Vinegar Cellars" {
     entrance "floor-17-labyrinth-door"
-    level "Vinegar Cellars" stair="floor-17-level-1-stair" difficulty=500 barred-by="The Great Olm" {
+    level "Vinegar Cellars" stair="floor-17-level-1-stair" difficulty=565 barred-by="The Great Olm" {
         describe "The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose."
         holds "The way on is behind the one rack that is empty and daubed grey to pass for the rest, which rings hollow under a knuckle."
     }
-    level "The Long Vault" stair="floor-17-level-2-stair" difficulty=535 {
+    level "The Long Vault" stair="floor-17-level-2-stair" difficulty=605 {
         describe "Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones."
         holds "The way on is the arch whose count is lower than the one before it, because the drip stops where that vault opens on a dry stair."
     }
-    level "The Bloom Stair" stair="floor-17-level-3-stair" difficulty=570 {
+    level "The Bloom Stair" stair="floor-17-level-3-stair" difficulty=645 {
         describe "The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it."
         holds "The way on is a patch of bare stone swept clean at the foot of one wall, where a draught has not let the hoar settle."
     }

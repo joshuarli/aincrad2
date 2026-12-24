@@ -46,6 +46,7 @@ edge "floor-87-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1895
 }
 
 edge "floor-87-level-2-stair" {
@@ -54,6 +55,7 @@ edge "floor-87-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1935
 }
 
 edge "floor-87-level-3-stair" {
@@ -62,19 +64,20 @@ edge "floor-87-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1975
 }
 
 labyrinth "The Pegged Wall" {
     entrance "floor-87-labyrinth-door"
-    level "The Pegged Wall" stair="floor-87-level-1-stair" difficulty=560 barred-by="The Bell Frog" {
+    level "The Pegged Wall" stair="floor-87-level-1-stair" difficulty=895 barred-by="The Bell Frog" {
         describe "The open east wall of the Doline rises from the Plunge Basin ledge to the Chimney mouth. Two bristlecone peg lines end at the swiftlet ledges; the clean iron line continues into the shaft."
         holds "The iron pegs climb into the shaft while the pale bristlecone lines end among the droppings."
     }
-    level "The Seven Ladders" stair="floor-87-level-2-stair" difficulty=600 {
+    level "The Seven Ladders" stair="floor-87-level-2-stair" difficulty=935 {
         describe "Seven bristlecone ladders are lashed to the iron pegs inside the shaft. Each reaches a landing with fissures where a held lamp flame either lays over into the true climb or stands still in a blind cleft."
         holds "At the true fissure, the cold from above bends the flame down the passage."
     }
-    level "The Crust Flight" stair="floor-87-level-3-stair" difficulty=650 {
+    level "The Crust Flight" stair="floor-87-level-3-stair" difficulty=975 {
         describe "Sixty steps cut into the shaft split into three flights. A thin white salt skin lies on the true treads, while the other two are wet and black; the stair ends at the Chimney Head."
         holds "The white crust follows the stair whose draught comes down from the floor above."
     }

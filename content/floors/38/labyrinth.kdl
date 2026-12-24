@@ -49,6 +49,7 @@ edge "floor-38-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1788
 }
 
 edge "floor-38-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-38-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1828
 }
 
 edge "floor-38-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-38-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1868
 }
 
 encounter-table "Pile Rooms" {
@@ -93,15 +96,15 @@ encounter-table "Antler Landings" {
 
 labyrinth "Pile Rooms" {
     entrance "floor-38-labyrinth-door"
-    level "Pile Rooms" stair="floor-38-level-1-stair" difficulty=520 barred-by="Old Stump" {
+    level "Pile Rooms" stair="floor-38-level-1-stair" difficulty=788 barred-by="Old Stump" {
         describe "Eleven rooms with plank floors laid over the black water at the feet of the drum, every door like the next, each hung with grey moss and cold from a draught that comes through the heart of the stair; the sills are wet and the water slaps under the boards with the throats' run."
         holds "The way on is the door with a frog on its sill, since the Black Bullfrogs sit where the cool draught from the drum's heart comes through."
     }
-    level "Draught Galleries" stair="floor-38-level-2-stair" difficulty=560 {
+    level "Draught Galleries" stair="floor-38-level-2-stair" difficulty=828 {
         describe "Galleries that circle the drum lined with cypress boards the yards put up against the wet, a pace wide and still, the draught from the heart of the stair coming and going along them, and a knuckle on the boards ringing in one place and going dull in the next."
         holds "The way on is the gallery whose wall answers a knock, for boards over solid stone say nothing and boards over the hollow of the stair ring back."
     }
-    level "Antler Landings" stair="floor-38-level-3-stair" difficulty=600 {
+    level "Antler Landings" stair="floor-38-level-3-stair" difficulty=868 {
         describe "Stacked landings at the top of the drum with mud in their wet corners and the floor strewn with cast tines and the grey twigs of a lopped tree, the mud between them printed with the slots of deer; from the last of them the Long Ramp goes down inside the drum, plank-floored, wet and cold, to the Low Hall."
         holds "The way on is the slot trail, since the deer come down to the hall to drink and their slots go one way."
     }

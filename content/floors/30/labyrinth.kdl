@@ -49,6 +49,7 @@ edge "floor-30-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1700
 }
 
 edge "floor-30-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-30-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1740
 }
 
 edge "floor-30-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-30-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1780
 }
 
 encounter-table "Cutthrough" {
@@ -95,15 +98,15 @@ encounter-table "Gravel Stair" {
 
 labyrinth "Cutthrough" {
     entrance "floor-30-labyrinth-door"
-    level "Cutthrough" stair="floor-30-level-1-stair" difficulty=540 barred-by="The Fell Wolverine" {
+    level "Cutthrough" stair="floor-30-level-1-stair" difficulty=700 barred-by="The Fell Wolverine" {
         describe "A low arch in the windward face of a tooth of black rock, with the drift filling the porch to the lintel and the stair's mouth shut by a frozen reindeer cached across it; beyond the cut a steep spiral climbs, drifted level on every landing with scraps cached by foxes under a skin of snow: bones, a boot, a mitten, a hank of wool."
         holds "The way on is the flight whose treads are bare, because a draught comes down it from above and the foxes will not cache in a draught."
     }
-    level "Crust Hall" stair="floor-30-level-2-stair" difficulty=580 {
+    level "Crust Hall" stair="floor-30-level-2-stair" difficulty=740 {
         describe "A round hall half filled by a drift that blew in through a shutter broken since before the tor was found, with the stair climbing under the drift; the weasels' runs honeycomb it, and a boot rings on the crust over a step and sinks over a run."
         holds "The way on is where the boot rings."
     }
-    level "Gravel Stair" stair="floor-30-level-3-stair" difficulty=620 {
+    level "Gravel Stair" stair="floor-30-level-3-stair" difficulty=780 {
         describe "A flight strewn with wet gravel and pale willow roots, with a trickle that crosses it from one wall to the other and is in a different place every hour; a landing is split by a root and the steps are loose with gravel."
         holds "The stair that goes on is the one the roots have bound, since the trickle cannot shift gravel there."
     }

@@ -49,6 +49,7 @@ edge "floor-76-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1890
 }
 
 edge "floor-76-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-76-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1930
 }
 
 edge "floor-76-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-76-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1970
 }
 
 encounter-table "Weeping Flight" {
@@ -89,15 +92,15 @@ encounter-table "Cloud Chimney" {
 
 labyrinth "Weeping Flight" {
     entrance "floor-76-labyrinth-door"
-    level "Weeping Flight" stair="floor-76-level-1-stair" difficulty=540 barred-by="The Great Cairn" {
+    level "Weeping Flight" stair="floor-76-level-1-stair" difficulty=890 barred-by="The Great Cairn" {
         describe "The lowest flight, a stair in a gutter on the lee face of the Needle where the cloud condenses and runs, with a door to a blind recess on nearly every landing. The treads of one flight are worn to hollows by feet and each holds a cupful of black water ringed by drips; the treads of the other flights are flat and shed theirs."
         holds "The way on is the flight whose treads are worn into hollows that each hold a cup of black water ringed by drips; the flights with flat treads shed theirs and lead to blind recesses."
     }
-    level "Spine Flight" stair="floor-76-level-2-stair" difficulty=580 {
+    level "Spine Flight" stair="floor-76-level-2-stair" difficulty=930 {
         describe "The second flight, a stair in a slit of the rock, cold and dim, where the pale spines of the floor above lie in the corners of the treads. Among them lie brown husks the size of a fist, and a boot that lands on the wrong one cracks it."
         holds "The way on is the flight where the pale spines lie thick in the tread corners, as in a loft where a sack has been shaken out; the flights that are clean of them lead nowhere."
     }
-    level "Cloud Chimney" stair="floor-76-level-3-stair" difficulty=620 {
+    level "Cloud Chimney" stair="floor-76-level-3-stair" difficulty=970 {
         describe "The top flight, a stair up the inside of the Needle's head with the cloud pouring down it from the open top as a cold white stream that lies on the treads like flour. The air is still and clear on every flight but one, and the sound of the frogs comes down the shaft from the Round."
         holds "The way on is the flight the cloud comes down, white on the treads like flour; the flights that are still and clear of it lead nowhere."
     }

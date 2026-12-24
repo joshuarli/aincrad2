@@ -1053,7 +1053,15 @@ mod tests {
 
     #[test]
     fn a_plan_whose_goal_was_taken_up_for_temperament_alone_is_told_by_the_goal_not_by_the_temperament() {
-        let (content,world)=twelve_days();
+        let (content,world)=twelve_days();let mut world=world.clone();
+        // The goal stands in for a plan that records no consideration of its own, which twelve days need not hold: some of theirs are left with none.
+        let bare:std::collections::BTreeSet<_>={
+            let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(&world,content),Reckoning::new(&world,content));
+            let index=CauseIndex::new(&world);let motive=Motive::new(&world,&decisions,&ties,&notable,&index);
+            plans_of_temperament_alone(content,&world,&motive).into_iter().step_by(2).map(|(event,_)|event.id).collect()
+        };
+        for event in world.chronicle.iter_mut().filter(|event|bare.contains(&event.id)) {event.reasons.retain(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));}
+        let world=&world;
         let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
         let index=CauseIndex::new(world);let motive=Motive::new(world,&decisions,&ties,&notable,&index);
         let plans=plans_of_temperament_alone(content,world,&motive);

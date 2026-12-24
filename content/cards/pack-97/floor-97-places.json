@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 520,
+      "stair_difficulty": 899,
       "barred_by": "pointing-frame",
       "describe": "Round sarcophagi bear the names of kings. The way on is the unfinished door, with point marks across its jamb and its leaf left ajar.",
       "ground": [
@@ -31,7 +31,7 @@
       "order": 2,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 560,
+      "stair_difficulty": 939,
       "barred_by": null,
       "describe": "A spiral gallery branches at each turn. In blind branches the niche figures sleep with shut eyes; the ones on the rising path look up the stair.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 3,
       "level_min": 98,
       "level_max": 99,
-      "stair_difficulty": 600,
+      "stair_difficulty": 979,
       "barred_by": null,
       "describe": "The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk.",
       "ground": [

@@ -240,24 +240,27 @@ edge "floor-4-level-1-stair" {
     from "Floodgate Labyrinth"
     to "Floodgate Labyrinth Level 2"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1420
 }
 
 edge "floor-4-level-2-stair" {
     from "Floodgate Labyrinth Level 2"
     to "Floodgate Labyrinth Level 3"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1460
 }
 
 edge "floor-4-level-3-stair" {
     from "Floodgate Labyrinth Level 3"
     to "Hippocampus Basin"
     minutes 5
-    hidden #false
+    hidden #true
     encounter-rate 0
+    difficulty 1500
 }
 
 edge "floor-4-stair" {

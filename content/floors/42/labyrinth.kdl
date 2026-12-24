@@ -49,6 +49,7 @@ edge "floor-42-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1818
 }
 
 edge "floor-42-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-42-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1858
 }
 
 edge "floor-42-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-42-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1898
 }
 
 encounter-table "Skirt Galleries" {
@@ -95,15 +98,15 @@ encounter-table "Brood Floors" {
 
 labyrinth "Skirt Galleries" {
     entrance "floor-42-labyrinth-door"
-    level "Skirt Galleries" stair="floor-42-level-1-stair" difficulty=540 barred-by="The Ochre Warden" {
+    level "Skirt Galleries" stair="floor-42-level-1-stair" difficulty=818 barred-by="The Ochre Warden" {
         describe "Low galleries of clay round the foot of the Cathedral, floored in loose pellets and warm as a kitchen, ringing with the rustle of the nation in the walls; the old brick stair shows through where the plaster has fallen."
         holds "The way on is behind the one length of wall that is warm to the palm at any hour; the rest are as cool as a cellar."
     }
-    level "Flute Hall" stair="floor-42-level-2-stair" difficulty=580 {
+    level "Flute Hall" stair="floor-42-level-2-stair" difficulty=858 {
         describe "The buttress ridges of the Cathedral seen from inside, pipes of clay as tall as trees that hum on the draught from the vent, each on its own note, with the stair climbing between them."
         holds "The way on is the one flute that hums lower than the rest, stopped at its foot by a plug of fresh clay."
     }
-    level "Brood Floors" stair="floor-42-level-3-stair" difficulty=620 {
+    level "Brood Floors" stair="floor-42-level-3-stair" difficulty=898 {
         describe "Nursery galleries in tiers of small round chambers with the old stair bare in the middle, the brick dry where everything below is plaster and the floors littered with long white thorns drifted by the draught from above."
         holds "The way on is where the white thorns lie thickest, drifted against the foot of the door at the top."
     }

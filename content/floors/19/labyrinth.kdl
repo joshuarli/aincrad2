@@ -49,6 +49,7 @@ edge "floor-19-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1585
 }
 
 edge "floor-19-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-19-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1625
 }
 
 edge "floor-19-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-19-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1665
 }
 
 encounter-table "The Sexton's Vaults" {
@@ -97,15 +100,15 @@ encounter-table "The Keeners' Gallery" {
 
 labyrinth "The Sexton's Vaults" {
     entrance "floor-19-labyrinth-door"
-    level "The Sexton's Vaults" stair="floor-19-level-1-stair" difficulty=520 barred-by="The Dusk Wolf" {
+    level "The Sexton's Vaults" stair="floor-19-level-1-stair" difficulty=585 barred-by="The Dusk Wolf" {
         describe "Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates."
         holds "One niche has been scraped down to the bare stone, and its slab slides."
     }
-    level "The Bearers' Stair" stair="floor-19-level-2-stair" difficulty=560 {
+    level "The Bearers' Stair" stair="floor-19-level-2-stair" difficulty=625 {
         describe "A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder."
         holds "At one landing the rope of the handrail runs into the wall where no wall should take it, and the wall is a door."
     }
-    level "The Keeners' Gallery" stair="floor-19-level-3-stair" difficulty=600 {
+    level "The Keeners' Gallery" stair="floor-19-level-3-stair" difficulty=665 {
         describe "The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day."
         holds "The stair to the nave is under the open window, and a door beside it opens from the gallery into the nave itself."
     }

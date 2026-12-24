@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 90,
       "level_max": 91,
-      "stair_difficulty": 560,
+      "stair_difficulty": 892,
       "barred_by": "the-heavy-gull",
       "describe": "The lowest hall of the First Stack, round, with a floor of shingle and its roof lost in dark, entered by the door that faces the Foot Pools. Six stair-mouths open round the wall and all of them breathe the same cold air of fish and oil; the treads of five are slick and yellow.",
       "ground": [
@@ -52,7 +52,7 @@
       "order": 2,
       "level_min": 90,
       "level_max": 91,
-      "stair_difficulty": 600,
+      "stair_difficulty": 932,
       "barred_by": null,
       "describe": "A gallery cut round the hollow of the pillar at the height of the Wall's lip, grey with the light of the Bridge Door, where the fowlers' bridge is made fast to a stump of dead wood. Four of its stair-mouths end in ledges on the pillar's face, and the white of a colony is on each.",
       "ground": [
@@ -94,7 +94,7 @@
       "order": 3,
       "level_min": 90,
       "level_max": 91,
-      "stair_difficulty": 640,
+      "stair_difficulty": 972,
       "barred_by": null,
       "describe": "The last stair of the First Stack, which forks at its foot: one flight breathes the bowl's wet air and ends at a ledge over the drop, and the other is warm and dry as an oven with its steps drifted in fine grey scale-dust. The Cry falls away behind a party on the warm flight.",
       "ground": [

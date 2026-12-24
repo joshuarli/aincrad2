@@ -46,6 +46,7 @@ edge "floor-88-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1895
 }
 
 edge "floor-88-level-2-stair" {
@@ -54,6 +55,7 @@ edge "floor-88-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1935
 }
 
 edge "floor-88-level-3-stair" {
@@ -62,19 +64,20 @@ edge "floor-88-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1975
 }
 
 labyrinth "The Hollows" {
     entrance "floor-88-labyrinth-door"
-    level "The Hollows" stair="floor-88-level-1-stair" difficulty=500 barred-by="The Salt Puma" {
+    level "The Hollows" stair="floor-88-level-1-stair" difficulty=895 barred-by="The Salt Puma" {
         describe "A round hall in the Isle's base, full of holes and five passages. Fine ripples in the salt dust point up the one passage beside the stair."
         holds "Follow the passage where dust ripples uphill."
     }
-    level "The Rime Gallery" stair="floor-88-level-2-stair" difficulty=540 {
+    level "The Rime Gallery" stair="floor-88-level-2-stair" difficulty=935 {
         describe "A long gallery across a fault, with roof-high cracks full of finger-thick ice. One crack is clear as glass, beside the stair."
         holds "The clear crack marks the stair upward."
     }
-    level "The Open Stair" stair="floor-88-level-3-stair" difficulty=580 {
+    level "The Open Stair" stair="floor-88-level-3-stair" difficulty=975 {
         describe "A broad flight cut in the Isle's windward face, open over a drop. A dark pebble lies in the lee of each riser; the last marks the way toward the Collar."
         holds "Follow the pebble in the lee of the last riser."
     }

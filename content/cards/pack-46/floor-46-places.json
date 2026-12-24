@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 53,
       "level_max": 54,
-      "stair_difficulty": 540,
+      "stair_difficulty": 834,
       "barred_by": "ant-bridge",
       "describe": "Rows of round chambers in tiers cut into the soft stone, with the brood laid out white in them and the nurses between, climbing on the castle's own cut stair with galleries of the ants opening off every side. One gallery has no brood in it, and its floor is black, soft underfoot and sweet with rot.",
       "ground": [
@@ -58,7 +58,7 @@
       "order": 2,
       "level_min": 53,
       "level_max": 54,
-      "stair_difficulty": 580,
+      "stair_difficulty": 874,
       "barred_by": null,
       "describe": "Halls hung with grey-white combs of fungus, with galleries opening off them on every side and the castle's own stair cutting across between them, black beams set in it where the rock failed. One hall is shut by a plug of fresh clay, and no ant goes near it.",
       "ground": [
@@ -106,7 +106,7 @@
       "order": 3,
       "level_min": 53,
       "level_max": 54,
-      "stair_difficulty": 620,
+      "stair_difficulty": 914,
       "barred_by": null,
       "describe": "The last flights between the Gardens and the Chamber, black beams set in the stair where the rock failed, the one wood in the Hill, with a draught coming down the shaft yellow with pollen and petals drifted in the angles of the treads. Pale flowers no bigger than a thumb grow out of the cracks of the wall wherever seep from above reaches it.",
       "ground": [

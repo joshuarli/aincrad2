@@ -827,3 +827,31 @@ fn the_resolved_recipe_tables_answer_as_the_shipped_pack_reads_live() {
 }
 
 mod synthetic_late;
+
+#[test]
+fn practice_at_searching_counts_whatever_part_of_a_point_it_comes_to_and_teaches_the_skilled_less() {
+    let mut c=fixture();c.tuning.searching_skill_gain=1;
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].slots[1]=Some(SkillId(2));
+    let mut learned=|before:i32| {
+        let mut gained=0;
+        for hour in 1..=2000 {
+            w.players[0].proficiency.insert(SkillId(2),Permille::new(before));w.time=SimTime(hour*60);
+            w.grow_searching_for_episode(PlayerId(0),60,1000,crate::tuning_trace::SkillLearningSource::Exploration);
+            gained+=i32::from(w.players[0].proficiency[&SkillId(2)].get())-before;
+        }
+        gained
+    };
+    let (new,able,master)=(learned(0),learned(500),learned(950));
+    assert_eq!(new,2000,"an hour is worth a point to someone who knows nothing");
+    assert!((900..1100).contains(&able),"and half of one to someone halfway: {able}");
+    assert!((60..140).contains(&master),"a master still learns, and little: {master}");
+}
+
+#[test]
+fn luck_finds_no_way_that_is_beyond_the_searcher() {
+    let mut c=fixture();c.renown.karma_limit=1000;c.edges[0].hidden=true;c.edges[0].difficulty=1200;
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].renown.karma=1000;w.players[0].body.location=LocationId(1);
+    let mut finds=|reach:u16| (0..4000).filter(|episode|!w.search_ways(PlayerId(0),EpisodeId(*episode),crate::rng::RngTag::Encounter,reach,1000).is_empty()).count();
+    assert_eq!(finds(200),0,"nobody finds what is out of their reach, however lucky and however long they look");
+    assert!(finds(201)>0,"and luck helps whoever has any chance at all");
+}

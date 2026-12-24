@@ -10,7 +10,7 @@
       "order": 1,
       "level_min": 62,
       "level_max": 63,
-      "stair_difficulty": 520,
+      "stair_difficulty": 856,
       "barred_by": "the-long-lid",
       "describe": "A lattice of narrow slots where the dead ice that the Pillar holds meets the fall, with the stair doubling back on itself between them, the treads worn hollow in the middle as a stair is by boots. The walls of every slot but one are dirt bands folded and slanting, because that ice flows; in the one the bands run level.",
       "ground": [
@@ -58,7 +58,7 @@
       "order": 2,
       "level_min": 62,
       "level_max": 63,
-      "stair_difficulty": 560,
+      "stair_difficulty": 896,
       "barred_by": null,
       "describe": "Tunnels bored by the Grit Worms in the dead ice and joined, round in section with a floor of fine grit, the ice of their walls the clear blue of the Wall. On the last flights the walls are set with glints, needles standing in the ice at every angle like frozen sparks, the treads are streaked orange, and the iron rail along the second flight is eaten to bright stumps with a fine grey grit under them.",
       "ground": [
@@ -100,7 +100,7 @@
       "order": 3,
       "level_min": 62,
       "level_max": 63,
-      "stair_difficulty": 600,
+      "stair_difficulty": 936,
       "barred_by": null,
       "describe": "The lanes between the towers of dead ice in the wide hall below the Court, open to the roof by a shaft, with glints standing in every tower and a draught coming down the shaft with a few flakes of dry snow in it. A ring of the roof is rimed white and the marks of a claw made for rock are scored in the ice.",
       "ground": [

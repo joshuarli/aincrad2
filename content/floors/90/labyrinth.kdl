@@ -49,6 +49,7 @@ edge "floor-90-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1896
 }
 
 edge "floor-90-level-2-stair" {
@@ -57,6 +58,7 @@ edge "floor-90-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1936
 }
 
 edge "floor-90-level-3-stair" {
@@ -65,6 +67,7 @@ edge "floor-90-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1976
 }
 
 encounter-table "The Whistling Hall" {
@@ -83,15 +86,15 @@ encounter-table "The Straw Gallery" {
 
 labyrinth "The Whistling Hall" {
     entrance "floor-90-labyrinth-door"
-    level "The Whistling Hall" stair="floor-90-level-1-stair" difficulty=550 barred-by="The Ridge Worm" {
+    level "The Whistling Hall" stair="floor-90-level-1-stair" difficulty=896 barred-by="The Ridge Worm" {
         describe "The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit."
         holds "The only slit that hums low as a jug blown across hides the stair behind it."
     }
-    level "The Passing Niches" stair="floor-90-level-2-stair" difficulty=590 {
+    level "The Passing Niches" stair="floor-90-level-2-stair" difficulty=936 {
         describe "A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another."
         holds "The worn niche, rounded at the height of a hip by passing loads, marks the branch that goes on."
     }
-    level "The Straw Gallery" stair="floor-90-level-3-stair" difficulty=630 {
+    level "The Straw Gallery" stair="floor-90-level-3-stair" difficulty=976 {
         describe "The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it."
         holds "The wisps of hay point downwind; the way on is the branch they came from."
     }

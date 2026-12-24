@@ -137,14 +137,14 @@ mod tests {
         assert_eq!(tiers.iter().map(|location|pack.locations[location.index()].name.as_str()).collect::<Vec<_>>(),["Town Watch Beat","Burrow Depths"]);
         let first_boss=pack.bosses[first.boss.unwrap().index()].location;
         for pair in tiers.windows(2).chain(std::slice::from_ref(&[tiers[1],first_boss]).iter().map(|pair|&pair[..])) {
-            assert_eq!(pack.edges.iter().filter(|edge|(edge.from==pair[0]&&edge.to==pair[1])||(edge.from==pair[1]&&edge.to==pair[0])).count(),1);
+            let ways:Vec<_>=pack.edges.iter().filter(|edge|(edge.from==pair[0]&&edge.to==pair[1])||(edge.from==pair[1]&&edge.to==pair[0])).collect();
+            assert_eq!(ways.len(),1);
+            assert!(ways[0].hidden&&(1001..2000).contains(&ways[0].difficulty),"the first floor's ways have to be found too");
         }
         for floor in &pack.floors[1..] {
             let labyrinth=pack.labyrinth(floor.number).unwrap();
             assert_eq!(labyrinth.levels.len(),3,"floor {}",floor.number);
             assert_eq!(floor.locations.iter().filter(|location|pack.locations[location.index()].kind==LocationKind::Labyrinth).count(),3);
-            let expected=match floor.number {2=>[300,375,485],3=>[330,405,510],_=>[0,0,0]};
-            assert_eq!(labyrinth.levels.iter().map(|level|level.stair_difficulty).collect::<Vec<_>>(),expected);
             let guard=labyrinth.levels[0].barred_by.unwrap();
             assert!(pack.bosses[guard.index()].field);
             assert_eq!(pack.edges[labyrinth.entrance.index()].opens,a2_content::Opens::Fallen(guard));
@@ -153,7 +153,9 @@ mod tests {
                 let destination=labyrinth.levels.get(order+1).map_or(pack.bosses[floor.boss.unwrap().index()].location,|next|next.location);
                 let stair=&pack.edges[level.stair.index()];
                 assert!((stair.from==level.location&&stair.to==destination)||(stair.to==level.location&&stair.from==destination),"floor {} stair {}",floor.number,order+1);
-                assert!(!stair.hidden,"the shipped public route remains public");
+                assert!(stair.hidden,"the way up a labyrinth has to be found");
+                assert_eq!(stair.difficulty,1000+level.stair_difficulty,"floor {} stair {} takes the searching the chain says it does",floor.number,order+1);
+                assert!((1001..2000).contains(&stair.difficulty),"and nobody finds it who has never searched, nor is it past finding");
             }
         }
         let battle=crate::battle::compile_battle(&root).unwrap();

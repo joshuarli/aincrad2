@@ -47,6 +47,7 @@ edge "floor-96-level-1-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1898
 }
 
 edge "floor-96-level-2-stair" {
@@ -55,6 +56,7 @@ edge "floor-96-level-2-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1938
 }
 
 edge "floor-96-level-3-stair" {
@@ -63,6 +65,7 @@ edge "floor-96-level-3-stair" {
     minutes 30
     hidden #true
     encounter-rate 0
+    difficulty 1978
 }
 
 encounter-table "The Pike Hall" {
@@ -73,15 +76,15 @@ encounter-table "The Pike Hall" {
 
 labyrinth "The Doors" {
     entrance "floor-96-labyrinth-door"
-    level "The Doors" stair="floor-96-level-1-stair" difficulty=620 barred-by="The Straw Bear" {
+    level "The Doors" stair="floor-96-level-1-stair" difficulty=898 barred-by="The Straw Bear" {
         describe "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair."
         holds "The true door is the one whose leather flap stands out flat from its sill in the draught."
     }
-    level "The Pike Hall" stair="floor-96-level-2-stair" difficulty=660 {
+    level "The Pike Hall" stair="floor-96-level-2-stair" difficulty=938 {
         describe "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat."
         holds "Take the aisle where the pole-arms are all returned to their slots and their butts line up on the mats."
     }
-    level "The Sword Gallery" stair="floor-96-level-3-stair" difficulty=700 {
+    level "The Sword Gallery" stair="floor-96-level-3-stair" difficulty=978 {
         describe "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery."
         holds "Climb the stair whose blades are furred white with frost; the others are bare."
     }
