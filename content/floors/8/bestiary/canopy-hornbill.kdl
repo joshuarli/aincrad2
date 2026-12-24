@@ -68,7 +68,7 @@ battle {
         attribute "agility" 14
         attribute "endurance" 11
         attribute "perception" 13
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "canopy-hornbill-weapon-1"

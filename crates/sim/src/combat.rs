@@ -1366,8 +1366,11 @@ pub(crate) mod tests {
         for monster in &content.monsters {
             let species=links.monsters[monster.id.index()].expect("monster has a battle counterpart");
             // The mason lowers its authored experience so a disabled one remains
-            // hittable by the level-six reference. Other creatures use the common scale.
-            let expected=if monster.id==mason {18}else{base+i32::try_from(a2_base::fixed::mul_div(i64::from(monster.level)-1,i64::from(growth),1000)).unwrap()};
+            // hittable by the level-six reference. Other creatures use the common scale as
+            // far as floor 7; those of floors 8 to 10 stay at the twenty-five most of that floor has.
+            let seventh=root.join(format!("floors/7/bestiary/{}.kdl",monster.name.to_lowercase().replace(' ',"-"))).exists();
+            let level=if seventh {monster.level}else{monster.level.min(7)};
+            let expected=if monster.id==mason {18}else{base+i32::try_from(a2_base::fixed::mul_div(i64::from(level)-1,i64::from(growth),1000)).unwrap()};
             assert_eq!(battle.species[species.index()].attributes[experience.index()],expected,"{}",monster.name);
         }
         assert_eq!(content.floors.len(),10);

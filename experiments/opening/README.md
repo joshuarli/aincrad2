@@ -72,3 +72,237 @@ people have a best searcher who learns faster, and the company that goes for a b
 
 **Answer: it holds.** Floor 1 fell on day 27.5, where canon has 28, and 223 of 1,000 were dead by day 30, 171 of them by day 10. Of 7,769 living that day 2,401 were ready for the next boss.
 The run took 54 minutes of a machine that was also building and testing, 35 days. Floor 2 still stood on day 35, seven and a half days on; nothing here says what happens after.
+
+## Question 4: what keeps the risk from falling after the first month?
+
+Written before the runs. **What was seen first** (looking only): in the worlds of seeds 765 and 767, 29 and 37 people die between days 30 and 60, and of 1,000 living the daily risk goes 1.0, 0.8, 1.9 and 1.0, 1.4, 2.3 in
+the tens of days, where canon has 0.2 to 0.4 after its first month. Of the 19 who died at level 8 to 10, 17 were alone, all 17 of those killed by creatures met them on the road, and in 16 of the 17 it was two to four of them, two to four levels
+below the person. Eleven of the 19 meant to scout a boss's room. People weigh a pack by its creatures' level, plus one when there are more than two; they run at a share of their health that follows their boldness alone.
+Neither changes with anything they live through.
+
+**Selection.** Seeds 765 and 767 from their saved day 30 to 60, reference profile, against the same days unchanged. Candidates, all of them numbers that exist:
+
+- `count`: each creature beyond the first counts as a level when a pack is judged, up to five (`encounter-group-danger-after` 1, `-cap` 5; it was `crowds-hard` in [the front trials](../front/README.md), dropped there for
+  not adding a floor, which is another question).
+- `run`: people break off at 400 to 800 permille of their health, by boldness, and not 150 to 600. (The pack refuses to load when people drink later than they run, so they drink at 400 to 800 too, and not 250 to 600.)
+- `two`: being alone in a labyrinth counts as three levels of danger and not one.
+
+A candidate goes on when deaths over the two worlds are at least a third fewer and no more than one floor fewer falls in all. The smallest change of those that pass goes on. These are screens of a cause: a rule that goes on main
+should come from what somebody has lived through or been told, so what passes here says which judgement to make learnable. Budget: 1 CPU-hour.
+
+**Result: none goes on.** Deaths in the thirty days, seeds 767 and 765, and floors cleared in them:
+
+| | 767 | 765 | Both | Floors |
+|---|---:|---:|---:|---|
+| unchanged | 39 | 38 | 77 | 6 + 4 |
+| `count` | 46 | not run | | 6 |
+| `run` | 38 | not run | | 5 |
+| `two` | 25 | 30 | 55 | 4 + 5 |
+
+The two not run could no longer have passed. (The unchanged days are run again under the same fork as the others, so they are not the 37 and 29 of the worlds themselves; two runs of the same days differ by that much.)
+`two` saves 29 percent where a third was asked, for one floor. It is the only one that moves anything, and it works through what is already there: whoever fears a labyrinth alone looks for company first.
+
+## Question 5: do people who have lost somebody, and search in company, die less and climb as well?
+
+Written before the runs. Two mechanics, each a number that is 0 as D258 left it:
+
+- `lone-caution-after-loss` 2: a labyrinth entered alone counts two levels more dangerous to whoever knows somebody who has died. Nobody is told to be careful, and on the first day nobody is. It makes `two` above something people come to by what
+  happens around them. The way out of the fear exists already: whoever will not go in alone looks for others who want to go.
+- `searching-company-share` 50: when people explore together, each of the five best companions adds 5 percent of their own searching to what everyone there can find. So a floor's hidden way can be found sooner by scouts who organize than by one who
+  practises longer. Without it a floor waits for a single person's skill: in the world of seed 767 floor 1 waited 23 days for a way and floor 2 eight, and neither a day for people strong enough (`waits`, an example of `worldlab`).
+
+- `lone-field-caution-after-loss` 1: the same for a field, one level, and whoever feels it looks for company to go there as others do for a labyrinth. Added before any run, after the unchanged world of seed 767 was carried on from day 60 to 170 under
+  D258: it cleared floors 6 to 22, the last on day 158, without stopping, and **625 of its 1,000 people were dead by day 170**, where canon has little more than 200. So this is the first fault of the world now, and most of those killed between days 30 and 60 in seeds 765 and 767 die in fields.
+
+**Look first:** seed 769, day 0 to 60: neither; `labyrinth` (the first two); `everywhere` (all three). (Worlds saved before these numbers existed cannot be read by an engine that has them, so nothing is carried on from an older one.)
+**The test:** the better of the two on fresh seeds 770 to 772 against neither, 1,000 people, reference profile, day 0 to 60. It passes when over the three worlds deaths between days 30 and 60 are at least a third fewer, no more than one floor fewer
+falls in all, and the medians of floor 1, floor 5 and the dead by day 30 stay in canon's bands (23 to 35, 48 to 65, 150 to 250). Budget: 1.2 CPU-hours.
+
+**Look, seed 769.** Floors by day: neither 23.5, 32.6, 40.8, 45.7, 50.2, 55.7, 60.0; `labyrinth` 19.4, 30.7, 43.1, 52.3, 58.4; `everywhere` 23.0, 32.7, 40.7, 48.0, 54.2.
+
+| | Dead by day 30, in 1,000 | Dead from day 30 to 60 | Of 1,000 living a day, days 30 to 40, 40 to 50, 50 to 60 |
+|---|---:|---:|---|
+| neither | 177 | 49 | 1.3, 0.9, 3.9 |
+| `labyrinth` | 179 | 23 | 1.6, 0.7, 0.5 |
+| `everywhere` | 165 | 42 | 1.2, 1.7, 2.2 |
+
+`labyrinth` goes to the test. One world is no measure of either, and the world with neither met floor 7's creatures ten days before it would have.
+
+**The test: it does not pass.** It saves the lives it should and is slower than allowed. Stopped after two of the three worlds, because the rule could no longer be met on floors.
+
+| | Floor 1 | Floor 5 | Floors by day 60 | Dead by day 30 | Dead from day 30 to 60 |
+|---|---:|---:|---:|---:|---:|
+| 770, neither | 28.3 | 53.6 | 6 | 204 | 55 |
+| 770, `labyrinth` | 23.9 | 54.0 | 5 | 202 | 32 |
+| 771, neither | 24.2 | 52.1 | 6 | 162 | 48 |
+| 771, `labyrinth` | 25.3 | 57.2 | 5 | 173 | 24 |
+
+Deaths after the first month fall by 46 percent, and by 53 in the world that was looked at. Each time the sixth floor falls after day 60 and not before it. That is still canon's pace (floor 6 on day 59), but the climb of seed 767 was already too slow for floor 25 by day 170.
+
+## Question 6: does searching in company make up for the time that caution costs?
+
+Written before the runs. `eyes`: as `labyrinth`, with each companion adding 10 percent of their searching and not 5, and floor 1's hidden way asking 445 and not 420, because a pair would otherwise open it before canon's band.
+**Look first:** seeds 770 and 771 beside the runs above. **The test:** fresh seeds 773 to 775 against neither, and the same rule as question 5, with one part put better: what is asked of the pace is canon's band for floor 5 in the median and no more
+than two floors fewer over the three worlds, because a world where fewer die need not climb as fast in its second month as one that spends its people. Budget: 1.2 CPU-hours.
+
+**The look says no, and why.** Seed 770, `eyes`: floors on days 24.4, 36.3, 44.0, 54.4 and no fifth by day 60, 25 dead from day 30 to 60. `waits` on that world: floors 3, 4 and 5 waited 6, 7 and 6 days or more for a way while the best searcher stood at
+516, 555 and 608 against ways asking 480, 500 and 515. So past floor 2 nobody is short of skill. Somebody 55 points over what a way asks finds it in one hour's search of eighteen, three times a floor, and only the few who have
+come through the storeys below can look. More skill, or more eyes, hardly shortens that. The test was not run.
+
+## Question 7: is a scout who is well able to find a way let down by the odds?
+
+Written before the runs. `sure`: as `labyrinth` (5 percent from each companion, floor 1 asking 420), and each point a searcher stands over what a way asks is worth 3 permille of chance an hour and not 1 (`searching-certainty` 3). What a way asks still
+stops whoever has not learned enough, and whoever has is not held at the same wall for a week. That is what the owner asked of the higher floors too: experienced scouts find ways soon, and no floor is a grind.
+**Look first:** seed 771 from day 0 to 170 in one run, its first 60 days beside the runs above and all of it for the pace of the floors and the dead. **The test:** fresh seeds 773 to 775 against neither, rule of question 6. Budget: 1.8 CPU-hours.
+
+**The look: seed 771 to day 170.** Floors 1 to 6 on days 24, 36, 40, 48, 53 and 61, 10 on 88, 15 on 117, 20 on 150 and 22 on 170: the pace of the world without it. **585 dead.** So neither caution in labyrinths nor surer scouts touch what kills after
+day 60, and the test of question 7 waits for what does. Of 1,000 living 2 a day die to day 60, then 2.9, **8.7, 12.2**, 3.8, 2.2, 2.4 and 4 to 8.
+
+**What does.** `wild_hazard` counts the people found out of doors at each day's end and how many of them are dead a day later. Days 60 to 99, by floor, everybody together: floors 1 to 5 almost nobody of 5,000, floors 6 and 7 between 0 and 1 percent, then of those standing one or
+two levels over the floor, alone:
+
+| Floor | Seen | Dead a day later |
+|---|---:|---:|
+| 7 | 290 | 2 (0.7%) |
+| 8 | 143 | 3 (2.1%) |
+| 9 | 178 | 9 (5.1%) |
+| 10 | 120 | 11 (9.2%) |
+
+Floors 12 to 18 on days 105 to 135: 1 of 316. The creatures say why. `experience` on their sheets is 4 for each of their levels on floors 1 to 10, as it is for people: 22 in the mean on floor 6, 26 on 7, 30, 34 and **38 on floor 10**. The cards of
+floors 11 to 100 give 11 on floor 11, rising to 20 and no further. So a creature of floor 10 fights with twice the experience of one of floor 100, and everyone who would come up behind the front has to live among them from level 8 to 13. 160 of the 297 who were
+ready for the next boss on day 60 were dead by day 90, most of them there.
+
+## Question 8: does a wild without that spike let people come up?
+
+Written before the runs. `level`: as `sure`, with the experience of floor 8 to 10's creatures scaled so that each floor's mean is 25, about floor 7's. Nothing else of theirs changes and no other floor's do.
+**Look:** seed 771, day 0 to 170, beside the run above. **The test:** fresh seeds 773 and 774 to day 120, `level` against the engine and content of D258. It passes when deaths between days 30 and 120 are at least 40 percent fewer over both, no more than one floor fewer
+falls in all, floor 1, floor 5 and the dead by day 30 stay in canon's bands in both, and more people are ready for the next boss on day 120. Budget: 2.5 CPU-hours.
+
+**The look: seed 771 to day 170.** Floors fall on 61 (6), 82 (10), 109 (15), 137 (20) and 161 (24), where without it 22 fell on day 170 and none after. 306 are dead on day 120 where 440 were, and 166 people are ready for the next boss on day 90 and 162 on day 120, where it was 72 and 62. Then it happens
+again on floors 18 to 25: 176 die between days 120 and 170, 106 of the 162 ready ones by day 150, and 22 ready ones are left at the end. 482 dead.
+
+**Fought again.** `relive` takes the fatal fights a saved day still keeps (day 60 on, 38 of them at level 18 and up) and fights each again with 60 other rolls of the dice, once as it was and once with one thing about it changed:
+
+| | Of those in it, die |
+|---|---:|
+| as it was | 53% |
+| breaking off at 600 permille of health | 53% |
+| without the wounds they went in with | 41% |
+| one creature fewer | 14% |
+| met from the front and not from behind | 13% |
+| with full vitality, or full stamina | 51%, 53% |
+| **with all their blood** | **3%** |
+
+(Fatal fights are worse than others, so 53 percent is no measure of a fight.) And blood was never made again. A fight's end writes down how much is left, the next fight begins from it, and nothing in the world adds to it: no night's sleep, no healer, no month in bed. So whoever fights for a living
+empties by the year (`blood`, of 1,000 on day 150): above level 25 the middle climber has 425 left of 1,000 and 61 percent have under half, below level 6 nobody does. This has been so since blood came to be carried from fight to fight on 2026-10-09,
+and every finding about the front since then was made in a world where experience kills. It is why the risk rises with learning, why the ready die, and why nobody replaces them.
+
+## Question 9: what does the climb look like when rest makes blood again?
+
+Written before the runs. Rest makes all of it again in 1,920 minutes, four nights (`rest-full-blood-minutes`). It is a repair and not a proposal; what is asked is what else is still needed beside it. Seed 771, reference profile:
+`all`, everything above and the repair, day 0 to 170; `blood`, the content of D258 and the repair alone, day 0 to 130. Whatever `blood` does as well as `all` does is left out of what lands. Budget: 1 CPU-hour.
+
+
+Both worlds, seed 771, against the same seed before the repair (`level`, Question 8):
+
+| | `level` to day 170 | `all` to day 170 | `level` to day 130 | `all` to day 130 | `blood` to day 130 |
+|---|---|---|---|---|---|
+| Floors cleared | 24 (day 161) | 27 (day 165) | | 20 (day 129) | 18 (day 126) |
+| Dead, of 1,000 | 482 | 391 | 325 | 275 | 386 |
+| Dead from day 30 | | 219 | | 103 | 210 |
+| Ready for the next boss, day 120 | 162 | 173 | | | 121 |
+
+The repair alone brings back the pace and not the safety: twice as many die between days 30 and 130 as with the rest beside
+it, 117 of them between days 60 and 90. So all of it stays. Floor 25 falls on day 153, inside its band. What is left is a second
+rise, from 1.8 a day in a thousand on days 120 to 130 to 5.6 on days 140 to 150, almost all of it people of level 14 and up on
+floors 21 to 26. `relive` on forty of those fights, days 110 to 170:
+
+| Fought again | Die |
+|---|---|
+| as it was | 44% |
+| with full blood | 30% |
+| with every wound that mends mended | 29% |
+| met from the front | 28% |
+| with one creature fewer | 25% |
+| without any wounds | 9% |
+| fresh | 5% |
+
+`blood` shows why: on day 150 the people of levels 31 to 35 carry six wounds in the middle and sixteen at most, nearly all of them
+light and due to mend within days. They go back out before that, because nothing they weigh before going anywhere asks how they are.
+
+## Question 10: do people who weigh their own wounds live longer without climbing slower?
+
+Someone hurt now sees every unsafe place as worse, by up to `hurt-caution` 6 levels: by the share of their blood that is gone, and by
+`wound-burden` 60 permille for each step of severity of each wound still mending. What never mends does not count. They are told
+their own blood for this (`medicine.blood_lost`), as they would feel it. How the experience of floor 8 to 10's creatures was lowered
+is also made plain here: the common scale stops at floor 7's 25 instead of being scaled floor by floor, which moves no creature by more than three points.
+
+*Written before the run.* Seed 771, 1,000 people, reference, to day 170, against `all`. Passes if fewer than 175 die after day 30
+(a fifth fewer than 219), floor 25 falls by day 170, and at least as many are ready on days 120 and 170. If it passes, `all` with
+this goes to two fresh seeds beside D258 to day 130 under Question 8's rule. If deaths fall and the climb is late, half the
+caution (3) is tried once; if deaths do not fall by a tenth, it is dropped and what `all` holds goes to the fresh seeds.
+
+**The run.** Floor 5 falls on day 60, floor 10 on 88, floor 20 on 139 and floor 25 on 165.
+
+| Seed 771, to day 170 | Before the repair (`level`) | `all` | `all` and weighing wounds (`hurt`) |
+|---|---:|---:|---:|
+| Dead | 482 | 391 | 333 |
+| Dead after day 30 | | 219 | 178 |
+| Dead between days 30 and 130 | | 103 | 76 |
+| Ready for the next boss, days 120 and 170 | 162, 22 | 173, 62 | 197, 91 |
+| Floors, and the day floor 25 fell | 24, never | 27, 153 | 25, 165 |
+
+By the rule as written it does **not** pass: 178 is not under 175. It is not dropped either, since deaths fell by 19 percent and the climb is not late, a case the rule did not provide for. One world
+cannot tell 178 from 174, so it goes to the fresh seeds as an arm of its own.
+
+What still kills, days 130 to 170: 92 people of level 14 and up, 42 of whose fights are kept, and in all 42 the dead stood alone, 33 of them met on the road. 39 died on floor 23, whose creatures
+hit harder than those of any floor near it.
+
+## Question 11: does all this hold in worlds that did not choose it?
+
+*Written before the runs.* Fresh seeds 773 and 774, 1,000 people, reference, to day 120, three arms: D258's engine and content; `all`; `hurt`. `all` and `hurt` are one binary and differ in `hurt-caution` 0 and 6.
+
+- **`hurt` against D258** passes when deaths between days 30 and 120 are at least 40 percent fewer over both seeds, no more than one floor fewer falls in all, floor 1, floor 5 and the dead by day 30 stay in
+  canon's bands in both, and more people are ready on day 120. This is Question 8's rule unchanged.
+- **`hurt` against `all`**: weighing wounds is kept when it has fewer deaths between days 30 and 120 over both seeds and no more than two floors fewer. Otherwise it lands at 0 and is recorded as not shown.
+
+**The runs.** Both seeds, 1,000 people, reference, to day 120:
+
+| | D258 | `all` | `hurt` |
+|---|---:|---:|---:|
+| Dead between days 30 and 120, seeds 773 and 774 | 289, 261 | **88, 79** | 104, 89 |
+| Of 1,000 living, a day, days 110 to 120 | 4.9, 4.2 | 0.8, 0.8 | 1.1, 0.9 |
+| Floors cleared by day 120 | 16, 16 | 16, 16 | 16, 16 |
+| Ready for the next boss on day 120 | 59, 84 | 213, 184 | 215, 202 |
+| Dead by day 30 | 203, 197 | 199, 189 | 179, 176 |
+| Day floor 1 fell | 27.0, 26.6 | **21.1, 22.7** | 25.0, 22.3 |
+| Day floor 5 fell | 53, 52 | 57.3, 56.0 | 49, 58 |
+| CPU | 895 s for seed 773 | 1,048 s | 1,073 s |
+
+- **Against D258**: `hurt` has 65 percent fewer deaths, `all` 70 percent, for the same floors and nearly three times as many people ready. The risk now falls after the first month and stays down to day 120. One clause fails for both: floor 1 falls before day 23.
+- **`hurt` against `all`: weighing wounds is not kept.** 193 died with it and 167 without. What looked like a gain on seed 771 (178 against 219 after day 30) was one world. It is taken out of the engine and not left at 0.
+- The same days cost more because more people live them: about 11 ms for each person's day either way.
+
+**What paces a floor now.** `waits` on `hurt`, seed 773 (the same floors as `all`): from floor 2 to 17 the days between one boss and the next are three to six, and in nearly all of them there are people strong enough and no known way up. The day a way
+is found the boss falls, or the day after. 210 to 240 people are ready for each boss from floor 8 on. So the climb is paced by exploring, at about canon's 4.5 days a floor, and no longer by who is left alive. The best searcher
+goes from 469 on floor 2 to 857 on floor 17, over the ask of each floor by some tens, where floor 25 asks 725 and floor 100 asks 980.
+
+## Question 12: does floor 1 want a harder way up, now that searching pays more?
+
+*Written before the runs.* Searching that counts three times as much brings floor 1 forward, to days 21.1 and 22.7, before canon's band. `first`: `all`, and the two ways of floor 1 ask 395 and 435 in place of 380 and 420, the second a little under
+floor 2's 455. Seeds 773 to 776 to day 40, and `all` on 775 and 776 beside them. It lands if floor 1 falls on day 23 to 35 in at least three of the four with their median inside, and the dead by day 30 stay between 150 and 250. Budget: 0.4 CPU-hours.
+(Begun once on `hurt` and stopped within the first world, when Question 11 dropped it.)
+
+**The runs.** Floor 1 falls on days 25.0, 23.8, 25.4 and 24.2, and 200, 184, 158 and 192 are dead by day 30. It **passes** and lands. (`all` on seeds 775 and 776 ran beside them and is not needed for the rule.)
+
+## Question 13: do climbers live longer when going alone looks worse still?
+
+*Written before the runs.* On day 150 of `hurt` 28 of the 30 people of levels 26 to 30 who were out in the wild had nobody of their party with them (`company`), one in ten was in a party at all, and all 42 kept fatal fights of days 130 to 170 were fought alone.
+Whoever has lost somebody finds a labyrinth two levels worse alone (`lone-caution-after-loss`). `four` and `six` make it 4 and 6. Forks of seed 771 on what lands from Question 12, from day 120 to 170, beside the same days unchanged.
+A look, and no verdict: an arm goes to fresh seeds if at least a quarter fewer die and no more than one floor fewer falls. If neither does, the next thing to ask is why those who want company do not find it. Budget: 0.5 CPU-hours.
+
+## Question 14: the first natural world of 10,000 people to day 170
+
+*Written before the run.* Everything that landed, production profile, one worker, seed 779, `--day-cap 170`, some two CPU-hours. Snapshots are pruned as they come to the last two and every thirtieth.
+**It passes** if floor 1 falls on day 23 to 35, floor 5 on 48 to 65 and floor 25 on 125 to 170, 150 to 250 of 1,000 are dead by day 30, fewer die in each of the 30-day spans after that than in the first, and at least 100 people are ready for the next boss on day 170.
+**It is stopped early** if no floor falls for 15 days, or if by day 90 fewer than 8 floors have fallen, or memory passes 12 GB. One world says whether the shape holds at this size; the bands ask for the median of several.

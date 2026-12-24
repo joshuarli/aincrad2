@@ -459,7 +459,7 @@ mod tests {
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
             world.players[0].sheet.traits=held.into_iter().collect();world.players[0].body.location=LocationId(1);
             world.players[0].slots[1]=Some(SkillId(2));world.players[0].proficiency.insert(SkillId(2),Permille::new(proficiency));
-            (0..40).filter(|episode|{world.locations[2].discovered=false;world.explore(P,EpisodeId(*episode));world.locations[2].discovered}).count()
+            (0..40).filter(|episode|{world.locations[2].discovered=false;world.explore(P,&[P],EpisodeId(*episode));world.locations[2].discovered}).count()
         };
         assert_eq!((found(0,Some((keen,5))),found(1000,None),found(900,Some((keen,5)))),(0,40,40));
         let plain=found(500,None);assert!((8..32).contains(&plain),"an even chance without it: {plain}");

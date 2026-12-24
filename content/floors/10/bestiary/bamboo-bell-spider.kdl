@@ -69,7 +69,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 13
         attribute "perception" 7
-        attribute "experience" 41
+        attribute "experience" 25
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "bamboo-bell-spider-weapon-1"

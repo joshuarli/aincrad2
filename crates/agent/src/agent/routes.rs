@@ -412,6 +412,11 @@ pub(super) fn dungeon_companions(view: &AgentView<'_>) -> usize {
         .filter(|seen| seen.player != view.me.id && !known_dead(view, seen.player) && willing_to_party_view(view, seen.player)).count()
 }
 
+/// Someone they knew is dead: how many levels worse a labyrinth now seems to them with nobody beside them.
+fn lone_caution(view: &AgentView<'_>, content: &Content) -> i32 {
+    if content.tuning.lone_caution_after_loss > 0 && view.relationships.iter().any(|known| known.dead) { i32::from(content.tuning.lone_caution_after_loss) } else { 0 }
+}
+
 // Hypothetical company is used only to decide whether to recruit. Every actual
 // route and wilderness choice calls risk with the companions actually perceived.
 fn risk_with_companions(view: &Deliberation, content: &Content, location: LocationId, companions: usize) -> i32 {
@@ -432,6 +437,7 @@ fn risk_with_companions(view: &Deliberation, content: &Content, location: Locati
     let solitude = if content.locations[location.index()].kind == a2_content::LocationKind::Labyrinth {
         content.curves[content.runtime.curve(CurveName::DungeonCautionByCompanions).expect("dungeon company caution curve exists").index()]
             .curve.eval(i32::try_from(companions).expect("bounded perceived companions"))
+        + if companions == 0 { lone_caution(view, content) } else { 0 }
     } else { 0 };
     let company = i32::from(u16::try_from(companions + 1).expect("bounded perceived companions")
         .saturating_sub(content.tuning.encounter_group_danger_after).min(content.tuning.encounter_group_danger_cap));
@@ -1254,6 +1260,27 @@ mod tests {
         actor.me.level = 14;
         actor.me.raid = None;
         assert!(danger(&actor, &mut content, LocationId(2)) <= 0, "overleveled solo exploration remains possible");
+    }
+
+    #[test]
+    fn someone_who_has_lost_a_person_goes_into_a_labyrinth_alone_less_lightly_and_in_company_as_before() {
+        let mut content = pack();
+        content.locations[2].kind = LocationKind::Labyrinth;
+        content.curves.iter_mut().find(|curve| curve.name == "dungeon-caution-by-companions").unwrap().curve = a2_base::Curve::new(&[(0, 1), (1, 0)]).unwrap();
+        content.tuning.lone_caution_after_loss = 2;
+        let mut actor = view();
+        let danger = |actor: &Observation, content: &mut Content, location| {
+            let scene = subjective(actor, content);
+            risk(&Deliberation::new(&scene, content), content, location)
+        };
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(3), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
+        let (alone, field) = (danger(&actor, &mut content, LocationId(2)), danger(&actor, &mut content, LocationId(1)));
+        actor.relationships[0].dead = true;
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), alone + 2000);
+        assert_eq!(danger(&actor, &mut content, LocationId(1)), field, "a field is no labyrinth");
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1)], next_action: None });
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), alone - 1000, "with somebody beside them they go as anyone would");
     }
 
     #[test]

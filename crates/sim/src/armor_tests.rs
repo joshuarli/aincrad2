@@ -562,6 +562,8 @@ fn executed_positive_blood_and_stabilized_downed_bodies_keep_their_life_on_reent
 fn world_with_an_actually_rescued_person()->World {
     static CONTENT:std::sync::OnceLock<a2_content::Content>=std::sync::OnceLock::new();let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let mut content=CONTENT.get_or_init(||a2_cardinal::compile(&root).unwrap()).clone();content.population.count=2;content.population.friend_count=0;content.cast.clear();
+    // What sleep gives back of the blood has a test of its own; here it stays as the rescue left it.
+    content.tuning.rest_full_blood_minutes=0;
     let mut world=World::new(&content,crate::combat::tests::battle_pack(),1);let town=world.content.locations.iter().find(|place|place.safe&&place.kind==a2_content::LocationKind::Town).expect("a safe town for recovery").id;
     for person in &mut world.players {person.body.location=town;person.conditions.clear();person.nerve.stress=0;person.body.hp=person.body.hp_max;}
     let mut setup=world.encounter_setup(&[PlayerId(0),PlayerId(1)],MonsterId(0),1,EpisodeId(0),0);let idle=a2_battle::DoctrineId(world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap() as u16);for actor in &mut setup.combatants {actor.doctrine=idle;}
@@ -755,4 +757,25 @@ fn persisted_wound_identity_and_origin_registry_reject_malformed_state() {
     assert!(a2_battle::Battle::try_restore(&world.battle,&frame).err().expect("altered source association must reject").contains("invalid state damage source"));
     let mut malformed=setup.clone();malformed.combatants[0].origins.push((a2_battle::DamageOriginId(u32::MAX),Some(a2_battle::ActorId(u16::MAX))));
     assert!(malformed.validate(&world.battle).unwrap_err().contains("damage origin names an absent actor"));
+}
+
+#[test]
+fn rest_makes_blood_again_as_far_as_whole_and_never_for_a_pack_that_says_nothing_of_it() {
+    let mut world=world_with_an_actually_rescued_person();let me=PlayerId(0);
+    world.players[0].fighting.blood=Some(20);
+    world.make_blood(me,480,1000);
+    assert_eq!(world.players[0].fighting.blood,Some(20),"nothing said, nothing made");
+    std::sync::Arc::make_mut(&mut world.content).tuning.rest_full_blood_minutes=1920;
+    world.make_blood(me,480,1000);
+    assert_eq!(world.players[0].fighting.blood,Some(70),"a night is a quarter of it");
+    world.make_blood(me,480,2000);
+    assert_eq!(world.players[0].fighting.blood,Some(170),"and half for whoever recovers twice as fast");
+    world.make_blood(me,480,1000);
+    assert_eq!(world.players[0].fighting.blood,Some(200),"but nobody holds more than they can");
+    std::sync::Arc::make_mut(&mut world.content).tuning.rest_full_blood_minutes=0;
+    let saved=World::restore(&world.content,&world.battle,&world.snapshot());
+    assert!(saved.is_ok(),"and it is a world that can be saved: {:?}",saved.err());
+    std::sync::Arc::make_mut(&mut world.content).tuning.rest_full_blood_minutes=1920;
+    world.players[0].fighting.blood=None;world.make_blood(me,480,1000);
+    assert_eq!(world.players[0].fighting.blood,None,"whoever was never hurt has nothing to make");
 }

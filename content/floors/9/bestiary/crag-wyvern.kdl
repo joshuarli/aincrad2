@@ -67,7 +67,7 @@ battle {
         attribute "agility" 15
         attribute "endurance" 12
         attribute "perception" 9
-        attribute "experience" 33
+        attribute "experience" 25
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "crag-wyvern-weapon-1"

@@ -67,7 +67,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 11
-        attribute "experience" 33
+        attribute "experience" 25
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "ridge-vulture-weapon-1"

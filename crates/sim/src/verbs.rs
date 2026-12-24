@@ -599,7 +599,21 @@ impl World {
             let heal=mul_div_wide(work,recovery,divisor);
             p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
             self.awaken_after_vitality_recovery(member,before);
+            self.make_blood(member,minutes,recovery);
         }
+    }
+    /// Rest makes again what has bled away, at the pace the person recovers. The dead make none, nor does a pack that says nothing of it.
+    pub(crate) fn make_blood(&mut self,id:PlayerId,minutes:u32,recovery:i64) {
+        let divisor=i64::from(self.content.tuning.rest_full_blood_minutes)*1000;
+        let (Some(held),Some(whole))=(self.players[id.index()].fighting.blood,self.whole_blood()) else {return;};
+        if divisor==0 {return;}
+        let made=i32::try_from(mul_div_wide(i64::from(whole)*i64::from(minutes),recovery,divisor).min(i64::from(whole))).expect("a body's blood fits");
+        if held<whole {self.players[id.index()].fighting.blood=Some((held+made).min(whole));}
+    }
+    /// All the blood a person's body holds, in a pack whose bodies bleed.
+    fn whole_blood(&self)->Option<i32> {
+        let (gauge,bridge)=(self.battle.core.blood?,self.battle.bridge.as_ref()?);
+        Some(a2_battle::num::pm(self.battle.gauges[gauge.index()].max_base,self.battle.species[bridge.player_species.index()].gauge_scale(gauge)).max(0))
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
     /// Returns how many wounds it helped.
@@ -685,7 +699,7 @@ impl World {
                 if let Some(party)=hunting_party {self.parties[party.index()].hunts+=1;self.record_with_decision(Receipt::PartyHunt {members:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}
                 for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share,SkillLearningSource::HuntingSearch);self.observe_facts(member);}}
                 if hunting_party.is_none() {self.record_with_decision(Receipt::HuntEpisode {hunters:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}},
-            Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
+            Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,&members,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
                 self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000},SkillLearningSource::Exploration);self.observe_facts(member);}
                 // A place searched without being driven off gives up its traps and its hidden rooms to those with the eye for them.
@@ -783,13 +797,21 @@ impl World {
     fn discover(&mut self,id:PlayerId,location:LocationId){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;
         if !self.players[id.index()].rewarded_discoveries.contains(&location){self.players[id.index()].rewarded_discoveries.push(location);self.players[id.index()].rewarded_discoveries.sort();self.gain_xp(id,u32::from(self.content.tuning.discovery_xp));}
         if first {self.record(Receipt::Discovery {explorer:id},location);}}
-    pub(crate) fn explore(&mut self,id:PlayerId,episode:EpisodeId){let searching=self.reach(id,SkillName::Searching);self.search_ways(id,episode,RngTag::Encounter,searching,1000);}
+    /// Looks for hidden ways among `company`, who look too: each of the five best of them adds a share of their own searching to this person's.
+    pub(crate) fn explore(&mut self,id:PlayerId,company:&[PlayerId],episode:EpisodeId){
+        let mut eyes:Vec<_>=company.iter().filter(|&&other|other!=id&&self.players[other.index()].is_alive()).map(|&other|u32::from(self.reach(other,SkillName::Searching))).collect();
+        eyes.sort_unstable_by_key(|&eye|std::cmp::Reverse(eye));
+        let helped=eyes.iter().take(5).sum::<u32>()*u32::from(self.content.tuning.searching_company_share)/1000;
+        let searching=u16::try_from((u32::from(self.reach(id,SkillName::Searching))+helped).min(1000)).expect("clamped");
+        self.search_ways(id,episode,RngTag::Encounter,searching,1000);}
     /// Looks for each hidden way out of where `id` stands, with `reach` of whatever skill
     /// finds it and `share` permille of what an explorer's chance would be. Returns the
     /// places it led to whose way this person did not know.
     pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);
         // Luck turns a chance their way and makes none: a way beyond their skill stays unfound, however many look and however often.
         if chance<=0 {continue;}
+        // Whoever is well over what a way asks finds it soon, and does not come back to the same wall for a week.
+        let chance=if difficulty>1000 {chance.saturating_mul(i32::from(self.content.tuning.searching_certainty.max(1)))} else {chance};
         let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if self.chance(match tag {RngTag::Encounter=>DrawKind::Route,RngTag::Forage=>DrawKind::ForageRoute,_=>panic!("unsupported route search stream")},id,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0),Odds::roll(chance)).happened(){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
     // Awards are scaled once, then spent against the cost of each crossed level. The
     // wide intermediate also permits an award larger than the remaining XP slot.

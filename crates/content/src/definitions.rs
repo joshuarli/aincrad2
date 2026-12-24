@@ -115,7 +115,15 @@ definition!(#[derive(Default)] TuningDef {
     player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16,
     belief_capacity_step:u16, haggle_step:u16, persuasion_weight:u16,
     // How much more attack, permille, a weapon of another type must have before a person takes it over one of their own.
-    weapon_type_margin:u16
+    weapon_type_margin:u16,
+    // Minutes of rest in which a body makes all its blood again. Zero is a kernel pack where what is bled stays lost.
+    rest_full_blood_minutes:u16,
+    // Of each companion's searching, the permille that adds to what everyone they explore with can find: more eyes, and somebody to compare notes with.
+    searching_company_share:u16,
+    // How many permille of chance an hour's search has at a way asking for skill, for each point the searcher stands over what it asks.
+    searching_certainty:u16,
+    // How many more levels of danger a labyrinth holds, entered alone, to somebody who knows a person that has died.
+    lone_caution_after_loss:u16
 });
 impl TuningDef {
     /// Labyrinth exploration has its own pace. Other places retain the general

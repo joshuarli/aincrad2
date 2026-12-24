@@ -132,7 +132,9 @@ pub(crate) mod tests {
         // Days of ordinary life go by in the town, so others may come to hold impressions of other people: only this one lapses.
         let _=other;
         world.run_until(SimTime((day+13)*1440));assert_eq!(held(&world,holder).into_iter().filter(|(about,_)|*about==them).collect::<Vec<_>>(),[(them,"let-me-down")]);
-        world.run_until(SimTime((day+16)*1440));assert!(held(&world,holder).into_iter().filter(|(about,_)|*about==them).collect::<Vec<_>>().is_empty(),"a fortnight and more on, the failures have aged out");
+        world.run_until(SimTime((day+16)*1440));
+        // Those days may also give the holder something new to hold against the same person; it rests on none of this.
+        assert!(!world.players[holder.index()].impressions.iter().any(|kept|kept.about==them&&kept.supporting().any(|key|key.day<=day)),"a fortnight and more on, the failures have aged out");
         world.validate_invariants().unwrap();
     }
 

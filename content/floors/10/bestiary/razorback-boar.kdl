@@ -76,7 +76,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 13
         attribute "perception" 12
-        attribute "experience" 37
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "razorback-boar-weapon-1"

@@ -198,7 +198,7 @@ edge "route-8" {
     minutes 6
     hidden #true
     encounter-rate 1
-    difficulty 1380
+    difficulty 1395
 }
 
 edge "route-11" {
@@ -207,7 +207,7 @@ edge "route-11" {
     minutes 6
     hidden #true
     encounter-rate 1
-    difficulty 1420
+    difficulty 1435
 }
 
 vendor "tob-general" {

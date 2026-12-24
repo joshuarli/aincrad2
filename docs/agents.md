@@ -373,6 +373,7 @@ Subjective-risk rules the inputs share:
   floor past the one above that, or the player's own level if none, plus the
   `uncertainty-danger-by-travel-minutes` curve at the known route's duration. A safe origin's zero danger never becomes the baseline, and no remote encounter truth enters.
 - Labyrinth risk adds `dungeon-caution-by-companions`, counting only companions actually perceived alongside.
+  Whoever knows somebody who has died adds `lone-caution-after-loss` levels to a labyrinth they would enter alone.
 - A company counts for those in it as a pack counts against them: each person beyond
   `encounter-group-danger-after`, the person included, takes a level off, up to `encounter-group-danger-cap`,
   counting the same perceived companions.

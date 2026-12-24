@@ -855,3 +855,34 @@ fn luck_finds_no_way_that_is_beyond_the_searcher() {
     assert_eq!(finds(200),0,"nobody finds what is out of their reach, however lucky and however long they look");
     assert!(finds(201)>0,"and luck helps whoever has any chance at all");
 }
+
+#[test]
+fn people_who_look_together_find_what_none_of_them_would_alone() {
+    let mut c=fixture();c.edges[0].hidden=true;c.edges[0].difficulty=1210;c.tuning.searching_company_share=100;
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);
+    for player in 0..2 {w.players[player].slots[1]=Some(SkillId(2));w.players[player].proficiency.insert(SkillId(2),Permille::new(200));w.players[player].body.location=LocationId(1);}
+    let has=|w:&World|w.players[0].map.has_way(c.edges[0].id);
+    for episode in 0..4000 {w.explore(PlayerId(0),&[PlayerId(0)],EpisodeId(episode));}
+    assert!(!has(&w),"a way asking 210 is beyond one searcher of 200");
+    w.players[1].life=crate::Life::Dead {at:SimTime(0),event:EventId(0)};
+    for episode in 0..4000 {w.explore(PlayerId(0),&[PlayerId(0),PlayerId(1)],EpisodeId(episode));}
+    assert!(!has(&w),"the dead see nothing");
+    w.players[1].life=crate::Life::Alive;
+    for episode in 0..4000 {w.explore(PlayerId(0),&[PlayerId(0),PlayerId(1)],EpisodeId(episode));}
+    assert!(has(&w),"and two of them reach 220");
+}
+
+#[test]
+fn each_point_over_what_a_way_asks_counts_as_often_as_the_rules_say_and_a_way_that_asks_nothing_is_as_it_was() {
+    let mut c=fixture();c.edges[0].hidden=true;c.edges[0].difficulty=1200;
+    let finds=|c:&Content| {
+        let mut w=World::new(c,&a2_battle::BattlePack::default(),3);w.players[0].body.location=LocationId(1);
+        (0..10_000).filter(|episode|!w.search_ways(PlayerId(0),EpisodeId(*episode),crate::rng::RngTag::Encounter,250,1000).is_empty()).count()
+    };
+    // A way is news once, so each search asks a world that has not heard of it.
+    let rate=|c:&Content|(0..400).filter(|seed|{let mut w=World::new(c,&a2_battle::BattlePack::default(),*seed);w.players[0].body.location=LocationId(1);!w.search_ways(PlayerId(0),EpisodeId(1),crate::rng::RngTag::Encounter,250,1000).is_empty()}).count();
+    let once=rate(&c);c.tuning.searching_certainty=3;let thrice=rate(&c);
+    assert!((8..36).contains(&once)&&(40..82).contains(&thrice),"50 permille, then 150: {once} and {thrice} of 400");
+    c.tuning.searching_certainty=1000;c.edges[0].difficulty=1250;
+    assert_eq!(finds(&c),0,"no certainty helps whoever is not over it");
+}

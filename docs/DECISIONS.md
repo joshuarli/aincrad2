@@ -2483,3 +2483,26 @@ dangerous: the same creatures kill beginners and not those who have fought.
 What this trades away: a labyrinth's stair is no longer in plain sight, which BALANCE used to promise, and floor 1 no longer wounds rather than kills.
 What each floor above 6 asks is drawn as a curve and has been played in no world. What it costs to run has not been compared with the engine before it.
 *Reversed by* a world in which floors fall late because nobody can find the way, while people strong enough to clear them stand waiting.
+
+## D259 — Blood lost in a fight comes back with rest
+
+After day 30 the risk rose as people learned, where canon's fell. The cause was a fault and not a balance. Blood is carried from fight to fight since 2026-10-09, and nothing in the
+world ever made it again: no night's sleep, no healer, no month in bed. Whoever fought for a living emptied, so experience killed. By day 150 three in five climbers above
+level 25 had under half their blood, and the fatal fights of that time, fought again with all of it, killed 3 in 100 and not 53
+([trials](../experiments/opening/README.md#question-9-what-does-the-climb-look-like-when-rest-makes-blood-again)).
+
+**Rest makes blood again,** all of it in four nights, sooner for whoever recovers sooner.
+
+**Losing somebody teaches.** Whoever knows a person who has died no longer goes lightly into a labyrinth alone: it looks two levels worse to them. Nothing forbids it, and the bold still go.
+
+**Knowing how to search is worth more than an hour's luck.** Each point a searcher stands over what a hidden way asks counts three times what it did, and those who search together lend each other a
+twentieth of their skill. A scout well able to find a way was finding it in one hour of eighteen, and the higher the floor the longer they walked past it.
+
+**The creatures of floors 8 to 10 do not know more than those above them.** Their combat experience ran on up the common scale to 41 while floors 11 to 100 have 11 to 20, a wall exactly where people grow into the
+front. It stays at floor 7's 25.
+
+What this trades away: findings about the front made between 2026-10-09 and this decision, D256's among them, were made where fighting used people up for good. Those that were kept
+stand until something reads them again; those that were dropped may be worth asking once more.
+In two fresh worlds of 1,000 people 167 die between days 30 and 120 where 550 did, the same 32 floors fall, and 397 people are ready for the next boss on day 120 where 143 were. Between days 110 and 120 one
+in 1,250 dies a day where one in 220 did. Making people weigh their own wounds before they go was tried beside it and dropped: it helped the world it was made in and not the fresh ones.
+*Reversed by* a world in which the first month kills fewer than canon's, or in which floors wait for people to get out of bed.

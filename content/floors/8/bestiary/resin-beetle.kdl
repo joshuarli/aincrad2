@@ -68,7 +68,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 11
         attribute "perception" 10
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "resin-beetle-weapon-1"

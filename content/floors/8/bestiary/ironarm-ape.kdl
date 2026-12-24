@@ -77,7 +77,7 @@ battle {
         attribute "agility" 14
         attribute "endurance" 14
         attribute "perception" 9
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "ironarm-ape-weapon-1"

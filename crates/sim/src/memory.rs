@@ -602,7 +602,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         knowledge_sales_week_target: _,
         player_upgrade_success_base: _, player_upgrade_skill_divisor: _, smithing_success_gain_multiplier: _,
         conflicting_evidence_divisor: _, misinformation_trust_divisor: _, encounter_group_danger_after: _, encounter_group_danger_cap: _,
-        belief_capacity_step: _, haggle_step: _, persuasion_weight: _, weapon_type_margin: _,
+        belief_capacity_step: _, haggle_step: _, persuasion_weight: _, weapon_type_margin: _, rest_full_blood_minutes: _, searching_company_share: _, searching_certainty: _, lone_caution_after_loss: _,
     } = value;
     vec_backing(xp_danger)
         + vec_backing(party_xp)

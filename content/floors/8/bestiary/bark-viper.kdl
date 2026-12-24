@@ -71,7 +71,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 8
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "bark-viper-weapon-1"

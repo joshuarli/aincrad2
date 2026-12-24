@@ -68,7 +68,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 13
         attribute "perception" 15
-        attribute "experience" 37
+        attribute "experience" 25
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "basalt-web-spider-weapon-1"

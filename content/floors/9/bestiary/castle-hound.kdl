@@ -67,7 +67,7 @@ battle {
         attribute "agility" 6
         attribute "endurance" 13
         attribute "perception" 10
-        attribute "experience" 33
+        attribute "experience" 25
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "castle-hound-weapon-1"

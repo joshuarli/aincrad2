@@ -71,7 +71,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 13
         attribute "perception" 14
-        attribute "experience" 37
+        attribute "experience" 25
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
         natural "red-ring-serpent-weapon-1"

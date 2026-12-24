@@ -73,7 +73,7 @@ battle {
         attribute "agility" 15
         attribute "endurance" 12
         attribute "perception" 15
-        attribute "experience" 33
+        attribute "experience" 25
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "silk-spool-spider-weapon-1"

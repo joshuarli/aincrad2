@@ -76,7 +76,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 13
         attribute "perception" 7
-        attribute "experience" 37
+        attribute "experience" 25
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "castle-constrictor-weapon-1"

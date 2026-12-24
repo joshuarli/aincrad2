@@ -73,7 +73,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 12
         attribute "perception" 13
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "saw-wing-cicada-weapon-1"

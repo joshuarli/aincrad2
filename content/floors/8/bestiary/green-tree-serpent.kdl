@@ -71,7 +71,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 11
         attribute "perception" 7
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "green-tree-serpent-weapon-1"

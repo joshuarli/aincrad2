@@ -67,7 +67,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 12
-        attribute "experience" 33
+        attribute "experience" 25
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "iron-jaw-hound-weapon-1"

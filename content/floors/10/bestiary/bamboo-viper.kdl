@@ -71,7 +71,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 10
-        attribute "experience" 37
+        attribute "experience" 25
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "bamboo-viper-weapon-1"

@@ -660,14 +660,16 @@ engine concerns.
   credits the original attacker (absent or dead), never whoever occupies the old slot in a
   later fight, and a delayed death is blamed on the original encounter's authorization and
   witnesses. A battle event id never becomes a causal parent in a later fight's log.
-- Reentry keeps remaining blood and life state. An executed body stays dead; a downed body
+- Reentry keeps remaining blood and life state. Between fights only rest makes blood again, all of it in `rest-full-blood-minutes`
+  of sleep or bed (four nights; faster for whoever recovers faster;
+  [D259](DECISIONS.md#d259--blood-lost-in-a-fight-comes-back-with-rest)). An executed body stays dead; a downed body
   stays downed while its stabilization window runs (elapsed world time consumes it); fled
   or surrendered bodies enter the next fight active.
 - A downed person wakes only through an explicit world act (bed rest, convalescence, a
   draught) that actually raises vitality while blood, head function and body controls
   permit consciousness (`World::awaken_after_vitality_recovery`). Loading a save, raising
   maximum vitality or entering a fight never wakes anyone. Waking spends the stabilization
-  window and restores no blood.
+  window and by itself restores no blood; the rest that led to it may have.
 - Unique gear keeps its mount, visor state and integrity by provenance; transfer, drop and
   destruction retire the previous owner's mount.
 

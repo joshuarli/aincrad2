@@ -64,10 +64,16 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
 - **Release speed** misses its budget (about 24,000,000 µs against 5,000,000); [PERF](PERF.md) owns the
   measurement. Speed is the current priority ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)).
 
+- **A good named inside a promise's terms may stand unlinked.** `bundle_words` writes "1 Barley Porridge of grade 1" into a broken promise's line,
+  and the report's sheet of a person can carry the name without a link to the kind's own sheet. `no_sheet_names_a_followed_item_kind_without_linking_it`
+  caught it on 2026-12-24 in a world of an unlanded change and passes on the worlds it follows today.
+
 ## Player-contract questions from the retired prototype
 
 Settle these in the headless player contract; verify the current protocol first:
 
+- **An act can be offered to someone the world still holds busy.** `what_is_offered_freely_can_be_done` met one on day 20 of an unlanded world (2026-12-24): every shop purchase
+  was offered and then refused as `InvalidParams`, on the turn's one-minute wait and not on the purchase. It passes on today's world of that seed.
 - An external controller's Mind view does not expose the native plan; the prototype
   substitutes a native twin. Define the view of a standing plan without borrowing
   another controller's private state.

@@ -16,6 +16,12 @@ tuning {
     // Additional encounter danger in levels: enemies beyond this count add one level each, up to the cap.
     encounter-group-danger-after 2
     encounter-group-danger-cap 1
+    // More eyes find more: each companion adds this permille of their own searching to what everyone exploring with them can find.
+    searching-company-share 50
+    // Permille of chance an hour's search has at a way that asks for skill, for each point the searcher stands over what it asks.
+    searching-certainty 3
+    // Levels of danger added to a labyrinth entered alone, for whoever knows somebody who has died.
+    lone-caution-after-loss 2
     // Fatigue: points per hour; penalty threshold is permille.
     hunt-fatigue 200
     explore-fatigue 120
@@ -24,6 +30,8 @@ tuning {
     // Recovery and activity durations: fatigue points per hour; durations in simulation minutes.
     rest-fatigue-per-hour 450
     rest-full-hp-minutes 120
+    // What a fight has bled out of someone is made again by rest: all of it in four nights of eight hours.
+    rest-full-blood-minutes 1920
     explore-minutes 120
     dungeon-explore-minutes 60
     repair-minutes 20

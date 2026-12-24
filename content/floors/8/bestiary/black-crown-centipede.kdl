@@ -68,7 +68,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 12
         attribute "perception" 10
-        attribute "experience" 33
+        attribute "experience" 25
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "black-crown-centipede-weapon-1"

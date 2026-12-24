@@ -112,6 +112,9 @@ would mend the first and worsen the third.
 **Since [D258](DECISIONS.md#d258--an-opening-that-has-to-be-learned)** the first two faults are mostly mended in worlds of 1,000 people: floor 1 falls on days 25 to 26 and floor 5 on days 48 to 55, about 210 of 1,000 are
 dead by day 30, nearly all of them at level 1, and 240 to 290 of 750 living are ready for the next boss on day 60 ([trials](../experiments/opening/README.md)). The table above is from before it.
 
+**Since [D259](DECISIONS.md#d259--blood-lost-in-a-fight-comes-back-with-rest)** so is the third, in worlds of 1,000 people: the risk falls after the first month and stays down, 0.8 of 1,000 living a day between days 110 and 120, floors
+2 to 25 take four to six days each, and floor 25 fell on day 153 in the one world run so far. It rises again on floors 20 to 26, where climbers go about alone. No world of 10,000 has been run on it.
+
 ## Sources
 
 - <https://www.swordart-onlineusa.com/chronology/>, <https://www.swordart-onlineusa.com/aincrad/story/?no=02>, <https://www.swordart-onlineusa.com/aincrad/story/?no=14>

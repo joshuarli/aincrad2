@@ -73,7 +73,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 12
         attribute "perception" 11
-        attribute "experience" 29
+        attribute "experience" 25
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "bridge-mantis-weapon-1"
