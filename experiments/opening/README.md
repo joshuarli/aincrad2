@@ -357,3 +357,12 @@ On day 50 of the same large world, with floor 4 waiting for a way up that nobody
 | `together`, `guide` | 97 | -34% | 25 | 102 |
 
 **Result.** `guide` goes on, alone. `together` does not pass by itself and adds nothing to `guide` in this one world. `heard` without the guidebook falls just short of the quarter asked.
+
+**Result: `guide` is dropped.** In the first fresh world, seed 781, 384 of 1,000 are dead by day 30 where 182 are without it, and 350 of them in ten days. 190 people die hunting for a living (`hunt-and-sell`) where 17 do: whoever reads that a field is bearable goes, and at level 1 it is not. It also climbs slowly, floor 17 on day 140
+and floor 20 on day 157, though those who are left grow as never before: on day 170 the middle of the living is at level 16. The second fresh world was not run.
+
+## Question 18: a guidebook that leaves the first floor and the labyrinths alone
+
+*Written before its runs, after the first fresh world of Question 17.* Two things were wrong with the book. It came out on the first day, before anybody could have known enough to write it, and sent beginners out. And it told of labyrinths as well as fields: somebody who thought a storey might be bearable and now knows it is not stays away, and so nobody finds the way up (this second is a reading, not measured).
+**Selection.** `fields`: the guidebook begins with the second floor, and tells of fields only. How dangerous a labyrinth is, one learns as before, by standing in it or from somebody who has.
+**First check**: that of Question 16, seed 771 from day 120 to 170: at least 25% fewer than 147 dead and no more than one floor lost. **Then** the two fresh worlds and rule of Question 17, against unchanged ones, the opening included.
