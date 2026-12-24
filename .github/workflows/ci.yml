@@ -17,9 +17,13 @@ defaults:
 
 jobs:
   ci:
-    name: ci
+    name: ci (${{ matrix.shard }})
     runs-on: ubuntu-26.04-arm
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [worldlab-lib, worldlab-bin, sim, rest]
     permissions:
       contents: read
     steps:
@@ -30,4 +34,6 @@ jobs:
       - name: setup
         run: scripts/setup-dev
       - name: test
-        run: make test
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: make test-shard

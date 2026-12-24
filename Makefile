@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 BENCH_ARGS ?=
 
 # A static musl target requires Cargo to build proc macros separately for the host.
-ifneq ($(filter check lint lint-floats lint-banned quick mechanisms microcosm test ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
+ifneq ($(filter check lint lint-floats lint-banned quick mechanisms microcosm test test-shard ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
 MUSL_HOST := $(shell rustc -vV | awk '/^host: .*linux-musl$$/{print $$2}')
 ifneq ($(MUSL_HOST),)
 export CARGO_BUILD_TARGET ?= $(MUSL_HOST)
@@ -20,7 +20,7 @@ endif
 endif
 ITERATION_BIN = $(or $(CARGO_TARGET_DIR),target)$(if $(CARGO_BUILD_TARGET),/$(CARGO_BUILD_TARGET))/iteration
 
-.PHONY: help setup check lint lint-floats lint-banned test quick mechanisms microcosm \
+.PHONY: help setup check lint lint-floats lint-banned test test-shard quick mechanisms microcosm \
         content battle-content battle-check determinism release run history probe exercise refs checkpoints ci clean clean-runs clean-incremental
 .PHONY: bench bench-list bench-check bench-plan bench-edit
 
@@ -61,6 +61,19 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features --no-fail-fast
+
+# Together the shards run what `make test` runs: `rest` is every crate the others do not name, and
+# the two worldlab shards split its targets.
+SIM_CRATES := a2-agent a2-analysis a2-model a2-protocol a2-runtime a2-sim
+SHARD_worldlab-lib := -p a2-worldlab --lib
+SHARD_worldlab-bin := -p a2-worldlab --bins --examples --test '*'
+SHARD_sim := $(addprefix -p ,$(SIM_CRATES))
+SHARD_rest := --workspace $(addprefix --exclude ,a2-worldlab $(SIM_CRATES))
+
+test-shard: ## One CI share of `make test` (SHARD=worldlab-lib, worldlab-bin, sim or rest)
+	$(if $(SHARD_$(SHARD)),,$(error SHARD must be worldlab-lib, worldlab-bin, sim or rest))
+	cargo test --profile iteration-test $(SHARD_$(SHARD)) --all-features --no-fail-fast
+	$(if $(filter worldlab-bin,$(SHARD)),cargo test --profile iteration-test -p a2-worldlab --doc --all-features --no-fail-fast)
 
 QUICK_TESTS := \
 	agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged \

@@ -170,8 +170,9 @@ a `LedgerDelta`; its `items()` contains sorted, nonzero item deltas.
 
 ## 6. Makefile
 
-`make help` lists every target. There is no CI service: `make ci` (the lints, `test`,
-`determinism`, `battle-check`) is the gate. It runs `cargo xtask ci`: the determinism
+`make help` lists every target. GitHub Actions runs `make lint` and `make test`, the tests as
+four `make test-shard` jobs; `make ci` (the lints, `test`, `determinism`, `battle-check`) is
+the gate. It runs `cargo xtask ci`: the determinism
 bans, then one build of the test artifacts and release tools, then the test,
 determinism and battle gates overlapped. Every gate's failure is collected before the
 nonzero exit. `FULL=1 make ci` runs the full battle tier after the other gates finish

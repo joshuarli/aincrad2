@@ -80,6 +80,9 @@ lto = false
 incremental = true
 
 # Keep assertion-enabled test artifacts separate from iteration tool binaries.
+# Cargo builds test harnesses with unwinding, so the inherited `panic = "abort"` would compile
+# every library a second time for the binaries that tests run.
 [profile.iteration-test]
 inherits = "iteration"
+panic = "unwind"
 debug-assertions = true
