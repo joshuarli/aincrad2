@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 BENCH_ARGS ?=
 
 # A static musl target requires Cargo to build proc macros separately for the host.
-ifneq ($(filter check lint lint-floats lint-banned quick mechanisms microcosm test ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
+ifneq ($(filter check lint lint-floats lint-banned quick mechanisms microcosm test test-shard ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
 MUSL_HOST := $(shell rustc -vV | awk '/^host: .*linux-musl$$/{print $$2}')
 ifneq ($(MUSL_HOST),)
 export CARGO_BUILD_TARGET ?= $(MUSL_HOST)
@@ -20,7 +20,7 @@ endif
 endif
 ITERATION_BIN = $(or $(CARGO_TARGET_DIR),target)$(if $(CARGO_BUILD_TARGET),/$(CARGO_BUILD_TARGET))/iteration
 
-.PHONY: help setup check lint lint-floats lint-banned test quick mechanisms microcosm \
+.PHONY: help setup check lint lint-floats lint-banned test test-shard quick mechanisms microcosm \
         content battle-content battle-check determinism release run history probe exercise refs checkpoints ci clean clean-runs clean-incremental
 .PHONY: bench bench-list bench-check bench-plan bench-edit
 
@@ -61,6 +61,17 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features --no-fail-fast
+
+# `rest` is every crate the other shards do not name, so the shards together run what `make test` runs.
+SHARD_worldlab := a2-worldlab
+SHARD_sim := a2-agent a2-analysis a2-model a2-protocol a2-runtime a2-sim
+SHARD_PACKAGES_worldlab := $(addprefix -p ,$(SHARD_worldlab))
+SHARD_PACKAGES_sim := $(addprefix -p ,$(SHARD_sim))
+SHARD_PACKAGES_rest := --workspace $(addprefix --exclude ,$(SHARD_worldlab) $(SHARD_sim))
+
+test-shard: ## One CI share of `make test` (SHARD=worldlab, sim or rest)
+	$(if $(SHARD_PACKAGES_$(SHARD)),,$(error SHARD must be worldlab, sim or rest))
+	cargo test --profile iteration-test $(SHARD_PACKAGES_$(SHARD)) --all-features --no-fail-fast
 
 QUICK_TESTS := \
 	agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged \
