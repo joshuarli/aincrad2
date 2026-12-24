@@ -381,3 +381,21 @@ Nothing in that judgement knows that somebody new to a weapon fights six points 
 `able`: one level while anything is short. `able-2`: two levels while more than half is short, then one.
 **Look first**: seed 781, day 0 to 30, both, beside 182 dead without a book and 384 with it. An arm goes on if 150 to 250 are dead by day 30 and floor 1 falls on day 23 to 35 or has not fallen by day 30; of two, the one nearer to 200 dead.
 **Then** that arm to day 170 on seed 781 and on one fresh seed, 783, against unchanged worlds, with the rule of Question 18: deaths from day 120 to 170 down by a quarter, no more than one floor fewer in all, as many or more ready for the next boss, and the opening in its bands.
+
+**Look, seed 781, day 0 to 30.** The reader was the cause: the same book that had 384 dead by day 30 has 91 with `able` and 50 with `able-2`. Both fall outside the rule on the other side, because canon's opening kills a fifth.
+
+| | Dead by day 10 | Dead by day 30 | Floor 1 |
+|---|---:|---:|---:|
+| No book | 158 | 182 | 27.0 |
+| `guide` | - | 384 | - |
+| `able` | 81 | 91 | 24.5 |
+| `able-2` | 24 | 50 | 22.0 |
+
+## Question 20: a guidebook that has to be written first
+
+*Written after one look at its opening, and before anything later than day 30.* `able` still has two faults of its own. Its book is out as soon as the first person comes back to town, on the first day, with everybody's findings in it.
+And it makes beginners more careful of ground they know nothing about, though what a place takes can only be weighed by somebody who knows what is there.
+
+**Selection.** `weekly`: as `able`, but a new guidebook comes out once a week, with what had been searched when the week began; and want of practice counts only on ground whose danger one has heard of or seen. Unknown ground is judged by nerve alone, as ever. The first book is out on day 7 because that is when a week is over, whatever the world.
+**The look**: seed 781 has 149 dead by day 30 (137 by day 10) and floor 1 on day 24.0. That is one person under what Question 19 asked of a single world. It goes on all the same, because what decides is the average of the worlds below, where 150 stays the least.
+**The test**: seeds 781 and 783, day 0 to 170, against unchanged worlds, with the rule of Question 18: deaths from day 120 to 170 down by a quarter over both, no more than one floor fewer in all, as many or more ready for the next boss on day 170, floor 1 on day 23 to 35, and 150 to 250 of 1,000 dead by day 30 on average.
