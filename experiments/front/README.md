@@ -137,16 +137,31 @@ boss: then they go as they are, and from level 14 up it is on that errand that 8
 **Straight at the reference,** since question 7 showed that no cheaper profile can say who comes up. Two candidates against D256 as it stands: `watchful`, exploring counts as hunting does, and `whole`, scouting the way to the boss waits for a serious wound to mend as everything else does. The worlds of seeds 711 to 716 grown for question 6, day 40 to 80, whose runs with D256 are the
 unchanged arm. The measure is the scouts and brokers within six levels of the ask on day 40 who were below it and are alive on day 80 at that ask or above. Yes for a candidate whose paired difference has a 97.5 percent interval above zero (two are tried) and which clears no fewer floors in all. If both, the one with more floors. Budget: 0.8 CPU-hours.
 
+**Neither passes.** Reference throughout, seeds 711 to 716, days 40 to 80, paired differences a world with 97.5 percent intervals.
+
+| Over the window, six worlds | D256 | `watchful` | Difference | `whole` | Difference |
+|---|---|---|---|---|---|
+| Of 424 near the ask, came up to it | 45 | 61 | +2.7 (−2.4 to 7.8) | 56 | +1.8 (−2.6 to 6.3) |
+| Of them, dead by day 80 | 354 | 340 | −2.3 (−8.4 to 3.7) | 345 | −1.5 (−6.2 to 3.2) |
+| Floors cleared | 44 | 46 | +0.3 (−0.7 to 1.4) | **35** | −1.5 (−2.6 to −0.4) |
+| Levels gained | 7,601 | 7,927 | +54 (−56 to 165) | 7,686 | +14 (−53 to 82) |
+| Became ready for the next boss | 77 | 88 | +1.8 (−2.2 to 5.9) | 105 | +4.7 (−0.7 to 10.0) |
+| Ready on day 80 | 87 | 110 | +3.8 (−4.5 to 12.1) | 142 | +9.2 (1.7 to 16.6) |
+
+`watchful` is ahead in five worlds of six and may be a small gain; these six worlds cannot tell. `whole` shows why a larger stock of ready people is no success by itself: it holds nine more a world because they wait, the bosses wait with them, and the rising ask that disqualifies the rest rises more slowly.
+Both leave the main fact where it was: four in five of those near the ask on day 40 are dead forty days later. 0.83 CPU-hours.
+
 ## What the answers have cost (S4)
 
 | Questions | Verdicts | CPU-hours | Verdicts an hour |
 |---|---|---|---|
 | 1 to 5 | nine, all no | 2.54 | 3.5 |
 | 1 to 6, with the confirmation and the audit | eleven | 5.11, of them 1.80 at the reference | 2.2 |
-| 1 to 7 | eleven; three more gave no verdict | 5.65 | **1.9** |
+| 1 to 7 | eleven; three more gave no verdict | 5.65 | 1.9 |
+| 1 to 8 | thirteen, of them two at the reference from the start | 6.48 | **2.0** |
 
 The hours hold every arm, the unchanged ones, the small worlds grown, two runs that a mistake voided (0.25) and the large world's forty more days, twice (0.9). Not counted: growing the large world (0.74, done for S6) and looking at single days before asking (about 0.5).
-Two of the eleven verdicts have been checked at the reference, the one yes and the nearest no, and both held. `watchful` passed its screen and was never confirmed: it counts as a verdict and no more.
+Two of the eleven verdicts have been checked at the reference, the one yes and the nearest no, and both held. `watchful` passed question 6's screen and got no confirmation for itself; question 8 asked it something else, and beside D256 it shows no gain that six worlds can tell.
 
 ### An audit of the drops
 
