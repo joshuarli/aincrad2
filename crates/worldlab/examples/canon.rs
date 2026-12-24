@@ -23,7 +23,7 @@ fn main() -> Result<()> {
     let canon = |floor: u8| observed.iter().find(|row| row[0] == "floor-cleared-day" && row[1] == floor.to_string()).map_or("-", |row| &row[2]);
     let band = |quantity: &str, subject: u32| bands.iter().find(|row| row[0] == quantity && row[1] == subject.to_string()).map_or("-".to_owned(), |row| format!("{} to {}", row[2], row[3]));
     let last: u32 = last.parse()?;
-    let world = storage::restore_day_for_timing(Path::new(root), last)?;
+    let world = storage::restore_day_to_run(Path::new(root), last)?;
     let content = &world.content;
     let people = world.players.iter().count();
     let mut plans: BTreeMap<u32, String> = BTreeMap::new();
@@ -66,7 +66,7 @@ fn main() -> Result<()> {
     let mut earlier: Option<(u32, Census)> = None;
     for day in args.iter().skip(3) {
         let day: u32 = day.parse()?;
-        let then = storage::restore_day_for_timing(Path::new(root), day)?;
+        let then = storage::restore_day_to_run(Path::new(root), day)?;
         let mut levels: Vec<_> = then.players.iter().filter(|player| player.is_alive()).map(|player| player.body.level).collect();
         levels.sort_unstable();
         let at = |permille: usize| levels[(levels.len() - 1) * permille / 1000];

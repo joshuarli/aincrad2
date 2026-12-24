@@ -14,7 +14,7 @@ fn main() -> Result<()> {
     if args.len() < 3 { return Err("usage: company RUN_DIR DAY...".into()); }
     println!("| Day | Levels | Living | In a party of two or more | Out in the wild | Of them with nobody of their party there | What those alone are at |\n|---|---|---|---|---|---|---|");
     for day in &args[2..] {
-        let world = storage::restore_day_for_timing(Path::new(&args[1]), day.parse()?)?;
+        let world = storage::restore_day_to_run(Path::new(&args[1]), day.parse()?)?;
         let mut bands: BTreeMap<u8, ([usize; 4], BTreeMap<String, usize>)> = BTreeMap::new();
         for player in world.players.iter().filter(|player| player.is_alive()) {
             let (counts, plans) = bands.entry(player.body.level.saturating_sub(1) / 5).or_default();

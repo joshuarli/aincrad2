@@ -18,7 +18,7 @@ fn main() -> Result<()> {
     let least: u8 = args[2].parse()?;
     println!("| Day | Plan | Ground | People | Searched by somebody living | By how many, on average | Its danger is known to them | A friend of theirs has searched it |\n|---|---|---|---|---|---|---|---|");
     for day in &args[3..] {
-        let world = storage::restore_day_for_timing(Path::new(&args[1]), day.parse()?)?;
+        let world = storage::restore_day_to_run(Path::new(&args[1]), day.parse()?)?;
         let danger = world.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).ok_or("no such fact")?;
         let mut searched: BTreeMap<_, Vec<_>> = BTreeMap::new();
         for player in world.players.iter().filter(|player| player.is_alive()) {
