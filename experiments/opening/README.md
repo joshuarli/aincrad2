@@ -772,3 +772,21 @@ Only a frontliner ever takes the fall of a lord for an aim. A scout wants to fin
 **The test.** First the fork of seed 793 from day 200 with 10,000 people, with this change alone and then with Question 30's too, to the fall of floor 28 or day 220. A form is worth small worlds if floor 28 falls in under eight days. Then seeds 781 and 783 from day 0 to 170, with Question 29's bounds and the 44 floors, 179 late dead and 249 ready of Question 27. If the opening leaves its band because scouts join the first raids, that is a finding about the opening and not a reason to hold scouts back.
 
 **Result of the change alone, in the fork: it misses.** Floor 28 opened on day 207 and stood on day 220. On that day 354 of 491 strong enough wanted the lord dead, where 91 of 469 had. It did not help them: 74 people sounded 177 calls, 337 of 474 who asked were signed, and the fullest call had eleven. More hands without a way to see where they are wanted scatter over more calls. Two other things show in the same count: 223 of the 354 carry a serious wound, and 278 of the 491 were exploring that evening while 95 stood in the floor's town. Next, both changes together.
+
+**Result of both changes together, in the fork: the best so far, and it misses.** Floor 28 opened on day 207 and its lord fell to a company of twelve that set out on day 219.0, twelve days, where fifteen had been and under eight was asked. To then 32 people sounded 51 calls, 191 of 265 who asked were signed, and six calls bore twelve names or more, one of them sixteen, where scouts alone never got past eleven. A first company of fifteen set out on day 217.7 and came apart.
+
+## Question 32: where does a company go that is two short?
+
+*Written before any run of it.* With calls that show their names and scouts who answer them, the musters of days 212 to 217 brought 9, 8, 7, 8, 8, 10, 11, 10 and 10 of the twelve the lord asks. Then everyone went home. All 156 who kept the hour of a muster of four or more were followed (`tmp_short`):
+
+| the next call they stood on | people |
+|---|---|
+| set out within 14 hours | 32 |
+| within 38 hours | 47 |
+| later | 29 |
+| none before the lord fell | 48 |
+
+So four in five of a company that was nearly large enough are gone from the next, which begins again from one name. 27 gave up an aim in the half day after, since an hour kept with too few beside them counts as a failure of their own.
+**The change** (`hold`, with both of the others): **a company too small for its lord puts the hour off instead of going home.** When the caller and at least half as many as the lord asks have come, and no call beside theirs has more names to go to, the hour moves by the notice every call gives, half a day. Whoever came keeps their name on it, hears the new hour, and may take the name off again and be thought no worse of. Whoever stayed away has let the others down, as before. The lord asks what he asked, and nobody is signed who had not signed.
+**What I expect**: a company of twelve or more within two or three half days of the first muster of six; fewer calls again, perhaps thirty; floor 28 in under eight days. If companies then turn back or die more, preparation is what is short, and not hands.
+**The test** is the one above: the fork of seed 793 from day 200 to 220, under eight days for floor 28, and no more raiders dead for each lord felled than before. Then seeds 781 and 783 from day 0 to 170 within Question 29's bounds. What it does to the dates of floors 25 and 40 is reported and is no reason to drop it.
