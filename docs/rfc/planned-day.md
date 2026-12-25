@@ -90,6 +90,19 @@ Two things the count does not say. A plan that goes on still chooses within itse
 
 And going on is seldom silent. Of the 25,987 only 7,105 did nothing but take the next step. The others also did something in passing: 4,532 only asked somebody something, 1,998 only answered, 1,941 only bought, 816 only put their belt in order, 532 only ate, and most of the rest a mixture of these. So the ends of steps carry what makes the day a person's own, and an agenda that ran its steps in silence would be a settled day again. Buying, eating and the belt can be put on the agenda. Asking and answering cannot, and they are what the ends of steps have to stay awake for.
 
+**Few decisions fall in the middle of anything** (the same world and day, levels 1 to 10, 45,244 decisions). Each was set beside the same person's decision before it:
+
+| it comes in the middle of | decisions | of them with nothing done in passing |
+|---|---:|---:|
+| waiting, and waits on for the same plan or another | 6,977 | 2,075 |
+| a road of the same plan | 3,252 | 1,664 |
+| a road, and has no plan before or after | 2,316 | 2,328 of these two |
+| a road, and turns it to another plan | 785 | |
+| the same hunt | 1,739 | 24 |
+| the same work at the bench | 1,033 | 60 |
+
+So their days are already made of some nine stretches of one to eight hours, and the common decision stands where one ends and another begins. Letting a road or a stint run on without asking would change nothing about the person and save at most a seventh of the decisions, so there is no cheap exact form of this design, and what an agenda can win is the cost of a step's end and not their number. Waiting is the largest single piece. People seldom change their minds on the road: of the 785, 360 had a plan the day no longer allowed, mostly practice at a bench.
+
 **The step after it** is an agenda of one calling, townsfolk who keep a counter or a bench, whose days are the most regular, in 1,000-person worlds against the reference. Hunters come last, because their deaths are what the last try lost.
 
 ## What it could be worth
