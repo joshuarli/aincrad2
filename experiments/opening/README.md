@@ -522,13 +522,26 @@ Every continuation from a stored day in this file and in `experiments/front` and
 
 The last is nearest to what floors 2 and 6 ask. By the same recipe floor 16's lord is beaten by three 3 times in 8 with 0.50 dead and by six always, and floor 22's by three 5 times in 8 with 1.12 dead and by six always: they differ, as their techniques do.
 
-**Selection.** `lords`: every floor lord from floor 11 up has the experience of a person of his level, three times the force and three times the staying power, and asks a company of six, which is one party in canon, in place of three. What a failed attempt teaches stays as it is: the next company must be a level higher than the one turned back. Lords of open country and all other creatures are unchanged, and so is everything up to floor 10.
+That is still a party's fight, and canon sends seven parties, 44 people, to floor 1. The lords' own cards, which the floors were made from, recommend 18 to 24. Looking at how such a lord falls showed why more vitality does little against a company: he ends with seven tenths of it left, because his limbs are broken or his neck is. How sturdy his parts are (`bulk`) is what counts. With his level's experience, six times the force, six times the bulk and three times the staying power, 6 fights a size:
+
+| Lord of floor (day) | 6 people | 12 | 24 | 36 |
+| --- | --- | --- | --- | --- |
+| 11 (90) | 1, 4.50 | 6, 0.67 | 6, 0.33 | 6, 0.00 |
+| 16 (120) | 6, 0.00 | 6, 0.00 | 6, 0.00 | 6, 0.00 |
+| 25 (150, people of level 26 to 29 for his 29) | 5, 0.67 | 6, 0.00 | 6, 0.00 | 6, 0.00 |
+| 26 (170) | 1, 3.50 | 6, 0.67 | 6, 0.00 | not tried |
+| 25 with twice the force and bulk and four times the staying power of that | 0, 4.00 | 6, 1.83 | 6, 0.83 | 6, 0.50 |
+
+They differ as their techniques do: floor 16's scarecrow stays harmless, and that is for his own file to mend. Canon makes the bosses of floors 25, 50 and 75 far worse than their neighbours, and the last row does.
+
+**Selection.** `lords`: every floor lord from floor 11 up has the experience of a person of his level, six times the force, six times the bulk and three times the staying power, and asks twelve people, two parties, in place of three. Those of floors 25, 50 and 75 have twelve times each, and ask twelve as well. More may come than are asked for, and nothing tells them how many to be. What a failed attempt teaches stays as it is: the next company must be a level higher than the one turned back. Lords of open country and all other creatures are unchanged, and so is everything up to floor 10.
+*(This replaces a first form, one party of six and three times the force and staying power, before any world ran with either.)*
 
 **The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against their unchanged worlds (27 and 26 floors). It passes when, in both worlds together,
 
 - somebody dies in a lord's room above floor 10, or some company is turned back there, on at least a quarter of the floors cleared, so that a lord is a danger again;
 - the climb does not stall: at least 20 floors fall in each, and no floor above 10 stands for more than 25 days once its lord's room is known;
 - no more than a tenth more people die from day 120 to 170 than in the unchanged worlds, so that the danger is met by preparing and not paid in lives;
-- as many, or more, people are ready for the next lord on day 170.
+- as many, or more, people are ready for the next lord on day 170, and the lords do not kill faster than people grow up to them: over each thirty days from day 90, more become ready than die in lords' rooms.
 
 If it passes, the next is one new world of 10,000 people, which can say how far it slows the climb; two worlds of 1,000 can't, because they have a tenth of the people to choose a company from.
