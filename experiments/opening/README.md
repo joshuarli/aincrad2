@@ -437,12 +437,12 @@ Both unchanged worlds clear floor 25 in canon's band (days 156 and 159) with 182
 
 | Seed, arm | Dead by day 30 | Floor 1 | Floor 5 | Floor 25 | Floors by day 170 | Dead from day 120 to 170 | Ready on day 170 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 781, unchanged | 182 | 27.0 | 59.7 | 156.3 | 27 | 117 | - |
+| 781, unchanged | 182 | 27.0 | 59.7 | 156.3 | 27 | 117 | 84 |
 | 781, `mend` | 203 | 26.2 | 60.8 | 159.4 | 26 | 100 | 91 |
-| 783, unchanged | 187 | 24 | 56 | 159 | 26 | 126 | 84 |
+| 783, unchanged | 187 | 24 | 56 | 159 | 26 | 126 | 86 |
 | 783, `mend` | 178 | 24.2 | 55.0 | 158.8 | 27 | 86 | 122 |
 
-186 die late where 243 did, 23.5% fewer where 25% was asked, for the same 53 floors. It is the best result of any form so far, and it does not pass, so it is not in the game. The reason given for it was also too strong. The 31 fights fought again above are the ones the world happened to keep.
+186 die late where 243 did, 23.5% fewer where 25% was asked, for the same 53 floors, and 213 are ready for the next boss where 170 are. It is the best result of any form so far, and it does not pass, so it is not in the game. The reason given for it was also too strong. The 31 fights fought again above are the ones the world happened to keep.
 Of all 200 people of level 18 or more who died after day 125 in the two unchanged worlds, 181 had no mending wound older than their death.
 
 **What kills them instead.** Healthy people of the right level were sent, as days 150 and 170 of the unchanged worlds have them, against every group of creatures on floors 14 to 28 (16 people, six or eight meetings each), first without the way a meeting opens in the world, then with it.
