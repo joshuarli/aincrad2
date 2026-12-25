@@ -33,7 +33,7 @@ Next: 16
 
 - **Area:** Owned-tool CLI
 - **Where:** `crates/help/src/lib.rs`; `crates/help/src/contract.rs`; https://github.com/joshuarli/usr/blob/728d4a2b/dotfiles/base/.agents/standards/design-cli.md#owned-tools
-- **Problem:** `a2-cardinal`, `a2-cards`, `a2-gateway`, `a2-server`, `battlelab` and `worldlab` have no `--version`, so nothing on the command line says which build is installed. They share one help crate, so one change can cover all six.
+- **Problem:** `a2-cardinal`, `a2-cards`, `battlelab` and `worldlab` have no `--version`, so nothing on the command line says which build is installed. They share one help crate, so one change can cover all four.
 - **Recommendation:** Print the name, the version and the source revision embedded at build time for `--version`, and end it with the maintainer footer once when stdout is a terminal. Keep the redirected output one plain line. Test both on a PTY and redirected.
 - **Acceptance:** A PTY test and a redirected test cover the version output, and the next release prints it.
 - **Fix with:** none
