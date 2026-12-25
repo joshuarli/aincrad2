@@ -642,3 +642,16 @@ Next is a new world of 10,000 people, which has ten times the people to choose a
 
 523 people are ready for the next lord, where 375 were in seed 779. In the last twenty days 184 became ready, 51 of the ready died and 133 fell behind what the next lord asks. The risk of a day comes to its lowest, 0.25 in 1,000 living, on days 140 to 150, and is back at 0.70 on days 160 to 170: the second rise is there still, at some two thirds of the 1.1 of seed 779.
 The lords of floors 11 to 22 stood 14 attempts by companies of 6 to 15. Those of 11 and 18 each threw one back, and 16 people died in the twelve rooms, none to four a lord. Each floor from 11 to 22 took 4.9 to 8.0 days. Two seeds are not a twin pair, so none of this says how much is D261's and how much the seed's.
+
+**On day 270** (carried on from day 170 with `extend`, same engine and content): 33 floors down, where seed 779 had cleared its 42nd by day 257.
+
+| Floor | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fell on day | 191.7 | 199.1 | 204.6 | 219.5 | 226.6 | 235.5 | 244.8 | 253.3 | 258.4 |
+| Attempts | 2 | 1 | 1 | 1 | 1 | 2 | 1 | 3 | 1 |
+| Dead in the lord's room | 14 | 4 | 1 | 3 | 2 | 7 | 2 | 5 | 3 |
+
+Floor 25's lord threw back a first company of thirteen and fell to thirteen more the day after; its fourteen dead are the most of any lord so far.
+*The risk* of a day goes from 0.7 to 1.4 in 1,000 living over days 160 to 200, and stays between 0.7 and 1.2 from there to day 270. 320 of 1,000 are dead. Of 245 people of level 18 or above who died on days 170 to 210, 71 died on one ground, The Stand on floor 23, mostly exploring; 28 died to lords, and some 30 of wounds after the fight.
+*Those ready* for the next lord: 523 on day 170, 469 on 220, 374 on 240, 429 on 270. Over days 240 to 270, 156 became ready, 63 of the ready died and 38 fell behind; 13 people died in lords' rooms.
+*What held floor 28 up for fifteen days* was not strength. 424 to 469 people were ready for its lord, who asks twelve, and 162 calls went out, 35 of them on one day, most with 12 hours' notice. People join the earliest call they know of, so the willing were spread over many calls and hardly any reached twelve.
