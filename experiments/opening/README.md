@@ -418,3 +418,17 @@ So wounds that never mend are worth as much as the fresh ones, and lost parts li
 
 **Selection.** `mend`: the three mend in 30 days, as `tendon-damage` does. A lost eye and a lost limb stay lost, so a made part keeps its use. Content only, on the engine and content of main, with no guidebook.
 **The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against unchanged worlds. It passes when deaths from day 120 to 170 are down by a quarter over both, no more than one floor fewer falls in all, as many or more are ready for the next boss on day 170, floor 1 falls on day 23 to 35, and 150 to 250 of 1,000 are dead by day 30 on average.
+
+**Result of Question 20: `weekly` does not pass.**
+
+| Seed, arm | Dead by day 30 | Floor 1 | Floor 5 | Floor 25 | Floors by day 170 | Dead from day 120 to 170 |
+|---|---:|---:|---:|---:|---:|---:|
+| 781, unchanged | 182 | 27.0 | 59.7 | 156.3 | 27 | 117 |
+| 781, `weekly` | 149 | 24.0 | 52 | - | 24 | 103 |
+| 783, unchanged | 187 | 24 | 56 | 159 | 26 | 126 |
+| 783, `weekly` | 163 | 23.3 | 51.0 | 166.6 | 25 | 88 |
+
+191 die late where 243 did, 21% fewer and not 25%, and four floors fewer fall where one was allowed. The opening keeps its bands. So a reader who weighs what is written against their own practice is sound, and it is what the book was missing; what costs floors is still open. The likeliest cause is the other half of the arm, that ground others have
+searched is not searched again: fewer people walk where the hidden ways are. The two were never tried apart in a fresh world.
+
+Both unchanged worlds clear floor 25 in canon's band (days 156 and 159) with 182 and 187 of 1,000 dead by day 30, as the world of 10,000 people did.
