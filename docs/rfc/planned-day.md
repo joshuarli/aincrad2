@@ -88,6 +88,8 @@ It fails if friendships formed or promises kept among quiet people differ by mor
 Among the quiet 86 in 100 were foreseen, where 70 was asked. Their surprises, planless hours and failed acts come to 6,100, or 1.3 a day for each of the 4,752, where two was allowed, and more than half of all people had no surprise all day. The commonest is fishing at the best water, 658, whose hours the morning does not know, so an agenda has to hold what opens later in the day.
 Two things the count does not say. A plan that goes on still chooses within itself, such as whom to ask and when to turn for home, and an agenda has to choose that at the step. And some 6,500 of the decisions have an offer lying unanswered, so answering alone, well and cheaply, is worth as much care as the agenda.
 
+And going on is seldom silent. Of the 25,987 only 7,105 did nothing but take the next step. The others also did something in passing: 4,532 only asked somebody something, 1,998 only answered, 1,941 only bought, 816 only put their belt in order, 532 only ate, and most of the rest a mixture of these. So the ends of steps carry what makes the day a person's own, and an agenda that ran its steps in silence would be a settled day again. Buying, eating and the belt can be put on the agenda. Asking and answering cannot, and they are what the ends of steps have to stay awake for.
+
 **The step after it** is an agenda of one calling, townsfolk who keep a counter or a bench, whose days are the most regular, in 1,000-person worlds against the reference. Hunters come last, because their deaths are what the last try lost.
 
 ## What it could be worth
