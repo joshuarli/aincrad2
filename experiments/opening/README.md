@@ -712,7 +712,7 @@ They hunt half as long again, and twice was asked. The cause named above is real
 
 A company that gathers for the way to a boss's room is left as it is, since there the danger of the place says how many must come. The test is the same: the fork from day 200 to 220, the same people followed on day 220, and twice the hours hunted, 2.1 of them. Then seeds 781 and 783, within the bounds above. If the opening comes too early again, that is looked at as a question of its own: people who waste no days may need the first floors to be what canon says they were.
 
-**Result of the second form in the fork: better, and still short.** On day 220, 706 such people hunted 1.83 hours each and waited 8.75, where the world without it had 636 at 1.04 and 13.0. Together they hunted almost twice as many hours, but each of them 1.76 times and 2.1 hours was asked, so it does not land from this. 475 were strong enough for the next lord, against 469, and 7,115 were alive, against 7,143. Nearly half of the waiting that is left, 1,823 hours, is of people who hold no plan at all.
+**Result of the second form in the fork: better, and still short.** On day 220, 706 such people hunted 1.83 hours each and waited 8.75, where the world without it had 636 at 1.04 and 13.0. Together they hunted almost twice as many hours, but each of them 1.76 times and 2.1 hours was asked, so it does not land from this. 475 were strong enough for the next lord, against 469. 161 died in the twenty days, where 124 had without the change and 133 with its first form. Nearly half of the waiting that is left, 1,823 hours, is of people who hold no plan at all.
 
 **Why they hold none.** They gave up. A person who fails at an aim three times in a day drops it until the next morning's thinking. Of 552 aims to gain a level taken up that day, 532 were dropped after three failures and 25 were met. The failures were counted by the step they happened at (the commonest forty kinds, 1,066 for this aim):
 
@@ -726,6 +726,17 @@ A company that gathers for the way to a boss's room is left as it is, since ther
 So three people who are busy cost a hunter the day. That is not what a refusal costs anybody.
 
 **Third form, written before its run** (`undaunted`, on top of the second): **whoever wanted company for a hunt and is turned down goes without.** A no, or an invitation that cannot be made, costs them that companion and is no failure at the aim. Whether the ground suits one person alone is weighed as it always is, and the next round of the same plan asks somebody else. Nothing else about failing or giving up changes. **What I expect**: well over two hours hunted, most of the people without a plan gone, more invitations sent, and more people hunting alone, which may cost lives. **The test** is the one above: 2.1 hours in the fork from day 200 to 220, then seeds 781 and 783. It is dropped if deaths in the fork's twenty days rise by more than a tenth.
+
+**Result of the third form in the fork: the hours are there, and the lives they cost are too many.** 704 people hunted 2.11 hours each and waited 7.2, so the first half of the rule is met, just. A no is no longer the end: 306 aims to gain a level were dropped that day where 532 had been. But 147 died in the twenty days, against 124, a fifth more where a tenth was allowed. **It is dropped by its own rule.**
+
+| who died in the twenty days | without | third form |
+|---|---|---|
+| to level 7 | 4 | 12 |
+| level 8 to 10 | 10 | 22 |
+| level 11 to 17 | 1 | 5 |
+| level 18 and up | 109 | 108 |
+
+(`deaths`.) The front is no worse off. All of the difference is among people who hunt to grow, and for levels 8 to 12 an hour's hunting is as deadly as it was, about 0.75 dead for each 1,000 hours. They simply hunt more than twice as many. So people here sit in town for want of company, and that is also what keeps them alive. Nothing that only sends them out more can pass; an hour out has to become safer first, by wounds that heal, by warnings heard in the morning, or by company that comes. Should one of those land, this form may be asked again with it, as a question of its own, on worlds it has not seen.
 
 ## Question 30: why do 400 willing people answer 162 calls?
 
