@@ -481,6 +481,22 @@ Seed 783 is still to run, after Question 23.
 It is there since `6629d917f` (December 22) and mended with this commit; `extend` now goes on event for event as the unbroken run does.
 Every continuation from a stored day in this file and in `experiments/front` and `experiments/trust` ran with it. Where both sides were continuations, both had it alike. Where a continuation was set beside an unbroken run, a part of the difference may be this and not the change tried; the fresh worlds from day 0 (Questions 11, 14 and 17 to 22) do not have it.
 
+**Result: it goes on, and too fast.** Floor 40 fell on day 246.1, where the band is 300 to 390 and canon has 346. The run stopped as planned on day 257 with 42 floors down. One world, stored as `climb-779`; `canon` and the reader of lords' rooms gave the figures.
+
+| Floors | Days | Days a floor | Canon |
+| --- | --- | --- | --- |
+| 26 to 30 | 168 to 194 | 5.2 | floor 28 on day 184, here 184.3 |
+| 31 to 35 | 194 to 217 | 4.6 | - |
+| 36 to 40 | 217 to 246 | 5.8 | floor 38 on day 336, floor 40 on 346 |
+
+- **It keeps canon's pace to floor 28 and not after.** Canon takes 13 to 15 days a floor from there, this world five.
+- **No lord holds it up.** The lords of floors 26 to 38 fell to companies of 3 to 13, each at the first attempt, and nobody died in one of their rooms. Question 26 found why.
+- **The risk doesn't fall again.** From day 150 to 240 between 0.8 and 1.3 of 1,000 living people die each day, and 1.5 from 240 to 250, where days 110 to 150 had 0.35 to 0.53 and canon has 0.2 to 0.4. They die on the way and not in the lords' rooms, most by far while exploring the front or training for the next lord, at level 14 and up. 319 of 1,000 are dead by day 250.
+- **The front lives on**: on day 230, 61 healthy people were at level 42 to 45, enough for floor 36 and the next.
+- **Cost**: about 60 s a day, and 2.3 GB of memory at the most seen.
+
+The run broke off on day 216, when floor 35's field boss called creatures into a fight that nobody had planned for; it was mended (`b6099a863`) and taken up from day 210, and days 211 to 215 came out as before. How long a floor waits for its way up and how long for people was not read: the reader needs more memory than was free beside the next run.
+
 ## Question 24: do healed wounds save as many in worlds that did not suggest it?
 
 *Written before its runs.* Question 21's form, unchanged, missed its rule by four deaths in the two worlds it was tried in. Its rule stays as it is.
