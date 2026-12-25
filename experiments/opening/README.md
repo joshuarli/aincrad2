@@ -399,3 +399,22 @@ And it makes beginners more careful of ground they know nothing about, though wh
 **Selection.** `weekly`: as `able`, but a new guidebook comes out once a week, with what had been searched when the week began; and want of practice counts only on ground whose danger one has heard of or seen. Unknown ground is judged by nerve alone, as ever. The first book is out on day 7 because that is when a week is over, whatever the world.
 **The look**: seed 781 has 149 dead by day 30 (137 by day 10) and floor 1 on day 24.0. That is one person under what Question 19 asked of a single world. It goes on all the same, because what decides is the average of the worlds below, where 150 stays the least.
 **The test**: seeds 781 and 783, day 0 to 170, against unchanged worlds, with the rule of Question 18: deaths from day 120 to 170 down by a quarter over both, no more than one floor fewer in all, as many or more ready for the next boss on day 170, floor 1 on day 23 to 35, and 150 to 250 of 1,000 dead by day 30 on average.
+
+**Half of the test, seed 781.** 103 die between days 120 and 170 where 117 did (-12%), 24 floors fall and not 27, 149 are dead by day 30. The deaths are the same ones, in the same places and of the same plans, with the book as without: 24 of those above level 18 in one place, The Stand on floor 23, going alone. So a book is not what they lack.
+
+## Question 21: does a wound that never mends use climbers up, as lost blood did?
+
+*Written before its runs.* `odds` sends everybody of level 20 or above into The Stand alone, as day 150 of the world above has them. 157 of 165 win every meeting tried, and eight do not. Three of the five who lose most carry a wound that never mends (a scarred hand, a damaged nerve), and four have lost parts of the body.
+`relive` fights the 31 fatal fights kept from days 150 to 170 again, 60 times each:
+
+| Changed | Die |
+|---|---:|
+| Nothing | 40.5% |
+| Every lost part back | 38.6% |
+| What mends, mended | 27.8% |
+| No wounds at all | 11.6% |
+
+So wounds that never mend are worth as much as the fresh ones, and lost parts little. The three are `nerve-damage`, `scarred-hand` and `ruined-knee`. Nobody heals of them, so whoever fights for months collects them. In canon even a severed limb is back after three minutes ([Status Effect](https://swordartonline.fandom.com/wiki/Status_Effect), a wiki and not the books).
+
+**Selection.** `mend`: the three mend in 30 days, as `tendon-damage` does. A lost eye and a lost limb stay lost, so a made part keeps its use. Content only, on the engine and content of main, with no guidebook.
+**The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against unchanged worlds. It passes when deaths from day 120 to 170 are down by a quarter over both, no more than one floor fewer falls in all, as many or more are ready for the next boss on day 170, floor 1 falls on day 23 to 35, and 150 to 250 of 1,000 are dead by day 30 on average.
