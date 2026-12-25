@@ -825,7 +825,7 @@ All of the difference comes while both worlds stand before the same lord. Eleven
 
 Seed 783 was stopped on day 50. To meet the rule the two together needed 249 ready, so 180 in that world alone, and no world of 1,000 has had more than 136. **The form with all three does not land.**
 
-**Another form, written while seed 783 still ran** (`stay`): Question 30's calls that show their names, and companies that stay together, **and scouts left as they are**. It is the one pair of the three that was never tried; the text of the plan above had taken it for granted that scouts were needed. In the fork the lord fell to people who had stayed together, and scouts who want him dead look for his room, each alone, which is what kills them.
+**Another form, written while seed 783 still ran** (`stay`): Question 30's calls that show their names, and companies that stay together, **and scouts left as they are**. It is the one pair of the three that was never tried; the text of the plan above had taken it for granted that scouts were needed. In the fork the lord fell to people who had stayed together, and scouts who want him dead look for his room, each alone; that this is what killed the more of them is a guess, as in the large world the unchanged past had as many dead at it.
 **What I expect**: fewer names to a call than with the scouts, a company of twelve all the same, a day or two later; and front deaths back where they were. **The test** is the same: under eight days for floor 28 in the fork of seed 793, then seeds 781 and 783 from day 0 to 170, 44 floors, 179 late dead and 249 ready. If it takes longer than eight days it misses, and the choice between hands and lives is then a question of its own.
 
 **Result of `stay` in the fork: it misses, by a day.** Floor 28 opened on day 205.8 and its lord fell to fifteen people who set out on day 214.6, nearly nine days, where fifteen had been and under eight was asked. Fifteen calls were sounded by thirteen people; the one that won was put off twice and grew to 19 names. Floor 29 fell in the same way on day 219.6 to nineteen people, after seven calls, where the world's own past took until day 227 and 41 calls. Nobody was turned back. 135 died in the twenty days, against 124 without a change and 151 with the scouts.
@@ -841,3 +841,20 @@ Read from the past of seed 793 to day 330, floor 28 was not the worst. Floor 34 
 - no more raiders die for each lord felled, and no more than a tenth more people in all by day 300, where 229 died.
 
 If it passes, seeds 781 and 783 from day 0 to 170 decide whether it does harm, by Question 29's bounds, and then it lands. If it does not, the scattering has another cause above floor 30, and it is looked for there.
+
+**Result in the fork: it passes.** Seed 793 from day 270 to 300, 10,000 people, `production`, one worker.
+
+| | the past | `stay` |
+|---|---|---|
+| floor 34, conquerors set out on | 277.0 | 271.7, 17 people |
+| floor 35 | 286.5 | 277.2, 12 people |
+| floor 36 | 291.1 | 283.3, 23 people |
+| calls for the three from day 270 | 265 | 41 |
+| dead in a fight with a lord | 8, for three felled | 10, for four felled |
+| dead in the thirty days | 229 | 241 |
+
+Floor 34 fell in the second day of the fork, though it had stood for eleven. Floor 37 fell as well, on day 289.6, after 13 calls, where the past sounded 101 to day 302. The raiders dead for each lord are 2.5 against 2.7, which is no difference. The twelve dead more in all are within the rule, and none of them is at the front: of level 18 and up 200 died where 201 had, and below level 14, whom no raid touches, 41 where 28 had.
+
+What it does not mend: floor 34 fell to 17 people of the right strength who had been there all along. So the front above floor 30 waited for agreement and not for strength, and the lords from here on will meet companies sooner than this world's dates suggest. Those dates were bought with scattered calls and are not to be calibrated on.
+
+Seeds 781 and 783 follow, from day 0 to 170.
