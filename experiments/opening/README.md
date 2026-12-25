@@ -620,3 +620,15 @@ Next is a new world of 10,000 people, which has ten times the people to choose a
 **What is asked**, by canon's bands: floor 1 on day 23 to 35, floor 5 on day 48 to 65, 150 to 250 of 1,000 dead by day 30, floor 25 on day 125 to 170, floor 40 on day 300 to 390.
 **What I expect**: floor 40 later than day 246 and still before 300, because the lords of floors 11 to 22 cost the worlds of 1,000 people about two days each. Floor 25 may fall after day 170. That would not take D261 back: harmless lords can't be the way to keep a date. It would mean that floors 6 to 24 take too long for another reason, to be found in what their days are spent on.
 **What would take it back**: a stall below a lord, or more people dying in lords' rooms over thirty days than become ready.
+
+**As far as day 70** (main at 3781d82fd, seed 793, x86-64 cloud machine of 15 GB; the run goes on). The opening holds in a second world of 10,000 people, by canon's bands:
+
+| Floor | This world | Seed 779 | Canon | Band |
+|---|---|---|---|---|
+| 1 | 26.7 | 23 | 28 | 23 to 35 |
+| 2 | 39.1 | | 38 | |
+| 3 | 46.5 | | 45 | |
+| 4 | 55.9 | | 51 | |
+| 5 | 63.0 | 60 | 55 | 48 to 65 |
+
+178 of 1,000 are dead by day 30, where the band is 150 to 250, and 206 by day 70. The risk of a day falls from 16.2 in 1,000 living in the first ten days to 1.2 in the next ten and to between 0.65 and 1.2 after that. Floor 5 falls near the late edge of its band in both worlds, eight days after canon's.
