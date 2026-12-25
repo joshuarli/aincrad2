@@ -1,6 +1,6 @@
 # A quiet day as one decision
 
-**Status:** design, 2026-12-25. Nothing of it is built. It would be a profile of its own beside `production`, `reference`, `selective` and
+**Status:** design, 2026-12-25. Nothing of it is built; its first question is answered below. It would be a profile of its own beside `production`, `reference`, `selective` and
 `accelerated`, qualified alone, and no profile that exists changes.
 
 ## Why
@@ -71,10 +71,22 @@ It fails if friendships formed or promises kept among quiet people differ by mor
 
 ## The smallest first step
 
-**Ask whether a morning can foresee a day**, before any agenda is built. A reader takes the world of seed 793 on day 330, asks every quiet person at the morning review for the plans they would weigh and in what order, lets the day run as it does now, and counts for each later decision whether its plan was among the morning's best four, how many wakings the table above would have caused, and what was chosen when neither holds. It changes nothing, needs one simulated day, and takes about two minutes.
+**Ask whether a morning can foresee a day**, before any agenda is built. A reader takes the world of seed 793 on day 330, asks every quiet person at the morning review for the plans they would weigh and in what order, lets the day run as it does now, and counts for each later decision whether its plan was among the morning's best four, how many wakings the table above would have caused, and what was chosen when neither holds. It changes nothing, needs one simulated day, and takes a few minutes.
 
 - If at least seven in ten decisions were foreseen or follow a waking in the table, and wakings are at most two a day each, the agenda is worth building: 45,096 decisions become 15,000 or fewer.
 - If fewer than half were, people's days are made of what happens to them, this design is wrong, and the way to a phone is the second change in PERF: decisions that read only what changed.
+
+**Answered: a morning can foresee most of a day** (`foresee`, seed 793, day 330, main at `2b064a830` with the raid-call trial on top, 5,428 people followed from their first decision after six in the morning):
+
+| decisions after the first of the morning | levels 1 to 10 | level 11 and up |
+|---|---:|---:|
+| go on with the plan in hand | 25,987 (77%) | 12,711 (81%) |
+| turn to one of the morning's best four | 3,233 (10%) | 866 (6%) |
+| hold no plan | 2,305 (7%) | 1,154 (7%) |
+| turn to a plan the morning ranked lower or did not allow | 2,282 (7%) | 896 (6%) |
+
+Among the quiet 86 in 100 were foreseen, where 70 was asked. Their surprises, planless hours and failed acts come to 6,100, or 1.3 a day for each of the 4,752, where two was allowed, and more than half of all people had no surprise all day. The commonest is fishing at the best water, 658, whose hours the morning does not know, so an agenda has to hold what opens later in the day.
+Two things the count does not say. A plan that goes on still chooses within itself, such as whom to ask and when to turn for home, and an agenda has to choose that at the step. And some 6,500 of the decisions have an offer lying unanswered, so answering alone, well and cheaply, is worth as much care as the agenda.
 
 **The step after it** is an agenda of one calling, townsfolk who keep a counter or a bench, whose days are the most regular, in 1,000-person worlds against the reference. Hunters come last, because their deaths are what the last try lost.
 
