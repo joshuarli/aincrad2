@@ -464,6 +464,11 @@ No creature is made easier, and no floor is named.
 **The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against unchanged worlds, with the rule of Question 21: deaths from day 120 to 170 down by a quarter over both, no more than one floor fewer in all, as many or more ready for the next boss on day 170, floor 1 on day 23 to 35, and 150 to 250 of 1,000 dead by day 30 on average.
 If it passes, a third fresh seed is run with and without it before it goes into the game, because these two worlds have now judged four forms.
 
+**Half of the test, seed 781: `toll` does not look like passing.** 149 of 1,000 are dead by day 30, floor 1 falls on day 25.5, floor 5 on 59.3, floor 25 on 167.4, and 25 floors by day 170 where 27 fall without it. 111 die from day 120 to 170 where 117 did. 97 are ready for the next boss where 84 are.
+The book is right and it is late. By day 170 it had marked the places that kill: The Stand, 18 dead in 204 lone fights, six levels worse; The Head, 4 in 97; East Hills on floor 1, 128 in 5,407. But a floor at the front stands for three to six days, and a book that comes out once a week mostly comes out when the front has gone on.
+On floor 26 it had nothing to say on the last day, after 7 dead in 156 lone fights on The Larch Belt. And what still costs floors is not that people leave searched ground alone, since this form took that out. The likeliest left is that beginners who are told what a place takes grow more slowly: on day 120 the top tenth are at level 18 where they are at 21 without it.
+Seed 783 is still to run, after Question 23.
+
 ## Question 23: does the climb go on above floor 25?
 
 *Written before the run.* Josh put this ahead of more work on floors 20 to 26. The 10,000-person world of Question 14 (seed 779) goes on from its stored day 170, in place of a new world, because its first 170 days are known and three hours of computing are spared.
