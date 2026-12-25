@@ -55,6 +55,22 @@ fn the_services_the_halls_read_back_are_what_the_chronicle_holds_of_them() {
 }
 
 #[test]
+fn a_world_given_its_chronicle_in_pieces_holds_the_last_week_and_goes_on_the_same() {
+    let mut whole = world(12);
+    let mut taken = World::restore(&whole.content, &whole.battle, &whole.snapshot()).unwrap();
+    let events: Vec<_> = std::mem::take(&mut taken.chronicle).held(..).map(std::borrow::Cow::into_owned).collect();
+    // Many pieces lie wholly inside the last week, as they do in a long run.
+    let pieces: Vec<_> = events.chunks(events.len() / 40).map(|piece| Ok::<_, String>(piece.to_vec())).collect();
+    taken.take_sealed_chronicle(&whole.content, pieces).unwrap();
+    let week = SimTime(whole.time.0 - crate::service_log::REACH_MINUTES);
+    assert_eq!(taken.chronicle.first_recent(), whole.chronicle.partition_point(|event| event.time < week), "nothing of the last week is sealed");
+    let mut taken = World::restore_decoded(&whole.content.clone(), &whole.battle.clone(), taken).unwrap();
+    assert_eq!(taken.services, crate::service_log::ServiceLog::rebuilt(whole.chronicle.iter(), &whole.content.runtime, whole.time));
+    for world in [&mut whole, &mut taken] { world.run_until(SimTime(14 * MINUTES_PER_DAY)); }
+    assert_eq!(taken.hash(), whole.hash());
+}
+
+#[test]
 fn stopping_where_a_floor_falls_changes_nothing_and_stops_at_its_clear() {
     let whole = world(34);
     let mut stepped = kept(ChronicleKeeping::Seal {days: 2}, 0);

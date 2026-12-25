@@ -343,9 +343,10 @@ impl World {
             let stretch=stretch?;
             for event in &stretch {*seen.get_mut(event.kind.index()).ok_or_else(||format!("chronicle event {} is of no known kind",event.id.0))?+=1;}
             let bulk=self.bulk_kinds(content,&seen);
-            let upto=self.chronicle.len()+stretch.partition_point(|event|event.time<recent);
+            // Once a stretch reaches the last week, nothing after it is old, and what is recent already must not be sealed with it.
+            let old=if self.chronicle.last().is_some_and(|last|last.time>=recent) {0} else {self.chronicle.len()+stretch.partition_point(|event|event.time<recent)};
             for event in stretch {self.chronicle.push(event);}
-            if upto>self.chronicle.first_recent() {self.chronicle.seal(upto,|event|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok());}
+            if old>self.chronicle.first_recent() {self.chronicle.seal(old,|event|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok());}
         }
         self.chronicle_keeping=ChronicleKeeping::Seal {days:MIN_CHRONICLE_WINDOW_DAYS};
         Ok(())

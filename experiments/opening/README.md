@@ -477,6 +477,10 @@ Seed 783 is still to run, after Question 23.
 **How far**: to day 390, the last day canon's band allows for floor 40, or until floor 40 falls and ten days after it, whichever is first. It also stops at 12 GB of memory, or when no floor has fallen for 40 days, which is a stall.
 **What is asked**: floor 40 between day 300 and 390, as the band says. Besides that, for every thirty days: floors, deaths for each 1,000 living, how many are ready for the next boss, and what paces a floor (the way up, or people strong enough). A stall is a result, and what causes it is the next question.
 
+**A fault found before the start, and what it touched.** A world taken up from a saved day was meant to hold its last week of events and held only the last few thousand (4,451 where 29,116 belonged to the last day alone, in seed 781 on day 120). So on its first day it missed most kept and broken promises, and for a week what guild halls had served, and went another way than a run that never stopped.
+It is there since `6629d917f` (December 22) and mended with this commit; `extend` now goes on event for event as the unbroken run does.
+Every continuation from a stored day in this file and in `experiments/front` and `experiments/trust` ran with it. Where both sides were continuations, both had it alike. Where a continuation was set beside an unbroken run, a part of the difference may be this and not the change tried; the fresh worlds from day 0 (Questions 11, 14 and 17 to 22) do not have it.
+
 ## Question 24: do healed wounds save as many in worlds that did not suggest it?
 
 *Written before its runs.* Question 21's form, unchanged, missed its rule by four deaths in the two worlds it was tried in. Its rule stays as it is.
