@@ -233,7 +233,8 @@ impl World {
         self.bosses[boss.id.index()].gear=lord.equipment.clone();self.bosses[boss.id.index()].equipment_kept=true;
         let mut guards=Vec::new();
         for carry in outcome.carryover.iter().skip(party.len()+1).filter(|carry|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed)) {
-            let actor=self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.combatants.iter().chain(self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.script.iter().filter_map(|step|match &step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})).find(|actor|actor.id==carry.actor).expect("a carried guard came from the fight setup");
+            // Only those who came with the lord stay by him for the next attempt: what a technique called up in the fight goes its own way after it.
+            let Some(actor)=self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.combatants.iter().chain(self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.script.iter().filter_map(|step|match &step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})).find(|actor|actor.id==carry.actor) else {continue;};
             let mut guard=actor.clone();guard.initial_life=Some(carry.status);guard.injuries=carry.injuries.clone();guard.next_injury=carry.next_injury;guard.stabilized_ticks=carry.stabilized_ticks;guard.damage_origin=actor.damage_origin;guard.equipment=carry.equipment.clone();guard.start_shares=vec![(self.battle.core.vitality,a2_battle::num::share(carry.vitality,carry.vitality_max))];guard.start_gauges=carry.gauges.iter().copied().chain(self.battle.core.blood.map(|blood|(blood,carry.blood))).collect();guard.start_statuses=carry.statuses.iter().filter(|status|Some(**status)!=self.battle.core.stabilized).map(|status|(*status,1)).collect();guards.push(guard);
         }
         self.bosses[boss.id.index()].guards=guards;
@@ -1026,6 +1027,20 @@ pub(crate) mod tests {
         let mut world=chamber(3);world.bosses[0].hp=0;world.bosses[0].life=a2_battle::LifeState::Dead;world.bosses[0].equipment_kept=true;let guard=world.monster_combatant(MonsterId(1),ActorId(4));world.bosses[0].guards.push(guard);
         let setup=world.boss_setup(&[PlayerId(0),PlayerId(1),PlayerId(2)],LORD,EpisodeId(0),0);assert_eq!(setup.combatants.len(),5);assert!(setup.script.is_empty());let outcome=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Log);assert!(outcome.phases.is_empty());assert!(!outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::BossDefeated {..}|a2_battle::EventKind::Summoned {..})));
     }
+    /// A blow may call others into the fight. Nobody planned for them, and those left standing when it
+    /// ends are not kept as the lord's guards.
+    #[test]
+    fn whoever_is_called_up_in_a_fight_is_not_kept_for_the_next() {
+        let mut world=chamber(1);
+        let called=world.links.monster(MonsterId(0));
+        let pack=std::sync::Arc::make_mut(&mut world.battle);
+        for ability in pack.abilities.iter_mut().filter(|ability|ability.effects.iter().any(|effect|matches!(effect,a2_battle::pack::Effect::Damage {..}))) {ability.effects.push(a2_battle::pack::Effect::Summon {species:called,count:1});}
+        world.battle_fp=world.battle.fingerprint();
+        let after=attempt_where(&world,|world|!cleared(world)&&world.bosses[0].life==a2_battle::LifeState::Active);
+        assert!(after.bosses[0].guards.iter().all(|guard|guard.species!=called));
+        World::restore(&after.content,&after.battle,&after.snapshot()).unwrap();
+    }
+
     /// A lord who kept the guards an earlier attempt left standing meets the next attempt
     /// with them beside him; the record still names the lord alone, and is a fight like any other.
     #[test]
