@@ -486,3 +486,11 @@ Every continuation from a stored day in this file and in `experiments/front` and
 *Written before its runs.* Question 21's form, unchanged, missed its rule by four deaths in the two worlds it was tried in. Its rule stays as it is.
 
 **The test**: `mend` and unchanged on fresh seeds 787, 789 and 791, 1,000 people, reference, day 0 to 170. None of the three has been run before. It passes when, over the three alone, deaths from day 120 to 170 are down by a quarter, no more than one floor fewer falls in all, as many or more are ready for the next boss on day 170, floor 1 falls on day 23 to 35, and 150 to 250 of 1,000 are dead by day 30 on average. Seeds 781 and 783 are not counted.
+
+## Question 25: does a plain word of who died alone help, if it comes in time?
+
+*Written before its runs.* The books of Questions 20 and 22 were in the right and came late, and both made beginners grow more slowly.
+
+**Selection.** `warn`: no guidebook. Each morning a town or village tells of the places on its own floor where people fighting alone have died, by the measure of Question 22 (100 fights taken as read, 2 levels at 10 dead in 1,000, 4 at 20, 6 at 40), and it goes on by talk as any word does. It says nothing of how dangerous a place is otherwise, and want of practice does not count. A reader adds the levels only when nobody is with them.
+**What could go wrong**: the opening. In the unchanged worlds of seeds 781 and 783, 119 and 128 of 1,000 die in the first two days, before anybody could be warned, and 182 and 187 by day 30. Warned from the second morning on, fewer than 150 may die.
+**The test**: seeds 781 and 783, day 0 to 170, against unchanged worlds, by the rule of Question 21. If it passes, it goes on to seeds 787, 789 and 791, whose unchanged worlds Question 24 makes, by the same rule over those three alone, before it goes into the game.
