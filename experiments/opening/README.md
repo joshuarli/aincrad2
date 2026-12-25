@@ -463,3 +463,17 @@ Of all 200 people of level 18 or more who died after day 125 in the two unchange
 No creature is made easier, and no floor is named.
 **The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against unchanged worlds, with the rule of Question 21: deaths from day 120 to 170 down by a quarter over both, no more than one floor fewer in all, as many or more ready for the next boss on day 170, floor 1 on day 23 to 35, and 150 to 250 of 1,000 dead by day 30 on average.
 If it passes, a third fresh seed is run with and without it before it goes into the game, because these two worlds have now judged four forms.
+
+## Question 23: does the climb go on above floor 25?
+
+*Written before the run.* Josh put this ahead of more work on floors 20 to 26. The 10,000-person world of Question 14 (seed 779) goes on from its stored day 170, in place of a new world, because its first 170 days are known and three hours of computing are spared.
+
+**What runs**: production profile, one worker, the engine and content that world ran with (engine `998987432`). Main has changed since only by a hunt that no feast opens, so these are main's rules. No guidebook and no healing of old wounds. It is carried on with `extend`, which saves every day and can be stopped and taken up again.
+**How far**: to day 390, the last day canon's band allows for floor 40, or until floor 40 falls and ten days after it, whichever is first. It also stops at 12 GB of memory, or when no floor has fallen for 40 days, which is a stall.
+**What is asked**: floor 40 between day 300 and 390, as the band says. Besides that, for every thirty days: floors, deaths for each 1,000 living, how many are ready for the next boss, and what paces a floor (the way up, or people strong enough). A stall is a result, and what causes it is the next question.
+
+## Question 24: do healed wounds save as many in worlds that did not suggest it?
+
+*Written before its runs.* Question 21's form, unchanged, missed its rule by four deaths in the two worlds it was tried in. Its rule stays as it is.
+
+**The test**: `mend` and unchanged on fresh seeds 787, 789 and 791, 1,000 people, reference, day 0 to 170. None of the three has been run before. It passes when, over the three alone, deaths from day 120 to 170 are down by a quarter, no more than one floor fewer falls in all, as many or more are ready for the next boss on day 170, floor 1 falls on day 23 to 35, and 150 to 250 of 1,000 are dead by day 30 on average. Seeds 781 and 783 are not counted.
