@@ -682,6 +682,15 @@ Floors 26 to 40 take 8.6 days each on average; floor 28 (14.9) and floor 34 (19.
 **A first run stopped itself.** On day 79 seed 781 came to a minute that did not end: people left a company, were asked back, said yes, and left, 64,001 decisions in one minute. The long wait had kept that from happening. Now whoever came and went again is not asked back by the same person within the hour, and both worlds were begun again.
 **Added before its run**: worlds of 1,000 are too small to show a front that thins, which only the large world did, after day 170. So the same fork as in Question 30 is run here too, from day 200 to 220 of seed 793 with 10,000 people and this change alone, and read against its own past: how many hours the hunters of levels 8 to 12 wait and hunt, how many levels the middle ranks gain, how many are ready on day 220, and who dies. The change does what it was made for if those hunters hunt at least twice as long. If they do not, the cause is not the one named above.
 
+**Result in the two small worlds: it misses, narrowly.**
+
+| seed | floors by day 170 | floor 1 | floor 5 | dead by day 30 | dead days 120 to 170 | ready on day 170 |
+|---|---|---|---|---|---|---|
+| 781 | 21 (was 22) | 23.0 | 53.3 | 188 | 68 (was 99) | 96 (was 113) |
+| 783 | 24 (was 22) | 22.6 | 46.7 | 184 | 107 (was 80) | 94 (was 136) |
+
+Together 45 floors against 44, 175 late dead against 179, and 190 ready against 249. In 783 floors 1 and 5 fall just before their bands open, and fewer are ready, so by its own rule it does not land from this. The fork in the large world is still to say whether it does what it was made for.
+
 ## Question 30: why do 400 willing people answer 162 calls?
 
 *Written before any run of it, and tried apart from Question 29.* Floor 28 stood for fifteen days with 424 to 469 people strong enough for a lord who asks twelve. Everyone who was ready and knew of no call they could answer sounded their own, up to 35 on a day, most with twelve hours' notice, and people answer the earliest they know of.
@@ -706,3 +715,22 @@ The guess that calls did not know of each other was half right: they hung side b
 The world's own past says the same. Three companies set out against floor 28 there too. Two had exactly twelve and were at an end when one person turned back, one of them seven hours out; the third had fourteen, lost one at once, and won.
 
 **Second form** (`board` with some to spare): a call is worth joining over another until it has a third more names than the lord asks, sixteen for twelve. Nothing else is changed, and the same test stands.
+
+**Result of the second form: no better, because it never mattered.** To day 220 the fork is the same world as with the first form, call for call: the same 41 calls, the same three companies of 15, 12 and 12, and floor 28 still standing after 13 days. Sixteen is only wanted of a call that already has twelve, and only four calls in 41 were ever asked for by that many. It was stopped there. How calls are shared out is not what keeps a company small, so neither form lands from this, though a town where calls show their names needs 41 of them where it needed 162.
+
+## Question 31: who may be asked at all?
+
+*Written before any run of it.* The second form of Question 30 pointed at the people rather than the calls. Counted in the world of seed 793 (`tmp_ready`, everyone alive and strong enough for the lord who stands in the way):
+
+| day | next lord | strong enough | want the lord dead | scouts | brokers | with a serious wound | of those who want it, with one |
+|---|---|---|---|---|---|---|---|
+| 170 | floor 22 | 523 | 142 | 292 | 71 | 298 | 70 |
+| 210, with Question 30's change | floor 28 | 450 | 113 | 246 | 81 | 345 | 94 |
+| 220 | floor 29 | 469 | 91 | 240 | 104 | 308 | 64 |
+| 270 | floor 34 | 429 | 120 | 186 | 83 | 275 | 71 |
+| 330 | floor 42 | 272 | 85 | 120 | 38 | 190 | 62 |
+
+Only a frontliner ever takes the fall of a lord for an aim. A scout wants to find new ground and to sell what they learn, and never gives a thought to the one thing that stands between them and all the ground above. So they cannot sound a call, answer one, or look for the way to the room, however strong they are and however well they know the caller. Of the 450 strong enough on day 210, 294 were exploring.
+**The change** (`scouts`): a scout also wants the lord dead, below both of their own aims: finding ground weighs 1,000 with them, selling what they know 500, and this 400. Nothing else changes. They still judge for themselves whether they are strong enough, whole enough and trust the caller, and they may turn back.
+**What I expect**: more names to a call, companies of more than twelve, floors 25 and up quicker by days; the way to the room found sooner, since scouts will look for it; and somewhat more deaths of scouts in boss rooms, perhaps fewer alone on new ground.
+**The test.** First the fork of seed 793 from day 200 with 10,000 people, with this change alone and then with Question 30's too, to the fall of floor 28 or day 220. A form is worth small worlds if floor 28 falls in under eight days. Then seeds 781 and 783 from day 0 to 170, with Question 29's bounds and the 44 floors, 179 late dead and 249 ready of Question 27. If the opening leaves its band because scouts join the first raids, that is a finding about the opening and not a reason to hold scouts back.
