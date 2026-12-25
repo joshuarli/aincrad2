@@ -14,7 +14,7 @@ fn main() -> Result<()> {
     let mut before: Option<(u32, Census)> = None;
     for day in days {
         let day: u32 = day.parse()?;
-        let now = Census::of(&storage::restore_day_for_timing(Path::new(root), day)?);
+        let now = Census::of(&storage::restore_day_to_run(Path::new(root), day)?);
         if let Some((from, before)) = &before { println!("{from} to {day}: {}", before.flow(&now)); }
         before = Some((day, now));
     }

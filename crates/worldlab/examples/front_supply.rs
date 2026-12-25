@@ -23,10 +23,10 @@ fn top(counts: &BTreeMap<String, u32>, of: u32) -> String {
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
     let [_, root, a, b] = args.as_slice() else { return Err("usage: front_supply RUN_DIR DAY_A DAY_B".into()); };
-    let later = storage::restore_day_for_timing(Path::new(root), b.parse()?)?;
+    let later = storage::restore_day_to_run(Path::new(root), b.parse()?)?;
     let after: Vec<(bool, u8)> = later.players.iter().map(|player| (player.is_alive(), player.body.level)).collect();
     drop(later);
-    let world = storage::restore_day_for_timing(Path::new(root), a.parse()?)?;
+    let world = storage::restore_day_to_run(Path::new(root), a.parse()?)?;
     let content = &world.content;
     let mut bands: BTreeMap<u8, Band> = BTreeMap::new();
     for player in world.players.iter().filter(|player| player.is_alive()) {

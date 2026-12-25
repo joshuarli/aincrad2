@@ -50,8 +50,8 @@ fn boss_of_commitment(world: &World, cache: &mut BTreeMap<u32, Option<BossId>>, 
 fn trace_player(root: &Path, day: u32, player: PlayerId, minute: SimTime) -> Result<()> {
     let next = day.checked_add(1).and_then(|d| d.checked_mul(MINUTES_PER_DAY)).ok_or("trace day overflows")?;
     if !(next - MINUTES_PER_DAY..next).contains(&minute.0) { return Err("trace minute is outside DAY".into()); }
-    let expected = storage::restore_day_for_timing(root, day + 1)?.hash();
-    let mut world = storage::restore_day_for_timing(root, day)?;
+    let expected = storage::restore_day_to_run(root, day + 1)?.hash();
+    let mut world = storage::restore_day_to_run(root, day)?;
     if player.index() >= world.players.len() { return Err("trace needs a valid player in a serial run".into()); }
     world.validate_invariants()?;
     world.trace_player = Some(player);
@@ -75,7 +75,7 @@ fn main() -> Result<()> {
         if args[3] != "--trace-player" { return Err("expected --trace-player PLAYER MINUTE".into()); }
         return trace_player(root, day, PlayerId(args[4].parse()?), SimTime(args[5].parse()?));
     }
-    let world = storage::restore_day_for_timing(root, day)?;
+    let world = storage::restore_day_to_run(root, day)?;
     world.validate_invariants()?;
     let content = &world.content;
     let boss_floor: BTreeMap<u16, u8> = content.floors.iter().filter_map(|floor| floor.boss.map(|boss| (boss.0, floor.number))).collect();

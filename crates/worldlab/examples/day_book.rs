@@ -1,6 +1,8 @@
 //! How people of one level and career spend a day: the hours each kind of action takes, the experience it comes to, and a few days told hour by hour.
 //! Continues a saved day in memory; writes nothing.
 //!
+//! `BOOK_SETTLE` sets `settle-full-every` first, `BOOK_BRIEFINGS` and `BOOK_AFTER` as told below.
+//!
 //! usage: day_book RUN_DIR DAY LEVEL CAREER [SHOWN] [POOLS: what the grounds of floors 2 to 11 hold, in tenths of what they do]
 
 use std::collections::BTreeMap;
@@ -16,12 +18,13 @@ fn main() -> Result<()> {
     let (Some(root), Some(day), Some(level), Some(career)) = (args.get(1), args.get(2), args.get(3), args.get(4)) else { return Err("usage: day_book RUN_DIR DAY LEVEL CAREER [SHOWN]".into()); };
     let shown: usize = args.get(5).map_or(Ok(3), |count| count.parse())?;
     let (day, level): (u32, u8) = (day.parse()?, level.parse()?);
-    let mut world = storage::restore_day_for_timing(Path::new(root), day)?;
+    let mut world = storage::restore_day_to_run(Path::new(root), day)?;
     // Set for a look at a change: a pack whose towns' briefings to take, and how many days to live by them first.
     if let Ok(pack) = std::env::var("BOOK_BRIEFINGS") {
         let pack = a2_cardinal::compile_with_overlays(Path::new(&pack), &[])?;
         std::sync::Arc::make_mut(&mut world.content).public_briefings = pack.public_briefings;
     }
+    if let Ok(every) = std::env::var("BOOK_SETTLE") { std::sync::Arc::make_mut(&mut world.content).tuning.settle_full_every = every.parse()?; }
     let later: u32 = std::env::var("BOOK_AFTER").map_or(Ok(0), |days| days.parse())?;
     world.run_until(SimTime((day + later) * 1440));
     let day = day + later;
@@ -38,6 +41,7 @@ fn main() -> Result<()> {
     let experience = |world: &a2_sim::World, id: a2_base::ids::PlayerId| { let body = &world.players[id.index()].body; world.content.tuning.total_xp(body.level, body.xp) };
     let before: Vec<u64> = people.iter().map(|id| experience(&world, *id)).collect();
     let mut spent: BTreeMap<String, u32> = BTreeMap::new();
+    let (mut waits, mut promises) = (BTreeMap::<String, u32>::new(), BTreeMap::<String, u32>::new());
     let wins = |world: &a2_sim::World| world.combat_metrics.wins_by_level.get(&level).copied().unwrap_or(0);
     let won = wins(&world);
     let at_level = world.players.iter().filter(|player| player.is_alive() && player.body.level == level).count();
@@ -77,6 +81,24 @@ fn main() -> Result<()> {
                 let common = groups.iter().max_by_key(|group| group.weight).expect("a table has a group");
                 *ground.entry(i32::from(world.content.monsters[common.monster.index()].level) - i32::from(player.body.level)).or_default() += 1;
             }
+            if action == "Wait" {
+                let plan = player.mind.intention.as_ref().map_or("none".to_owned(), |held| format!("{} step {} {:.40}", world.content.methods[held.method.index()].name, held.step, format!("{:?}", held.steps.get(usize::from(held.step)))));
+                let role = player.party.map_or("alone".to_owned(), |party| {
+                    let party = &world.parties[party.index()];
+                    if party.leader == *id { format!("leads {}{}", party.members.len(), if party.pending_members.is_empty() { "" } else { " with some pending" }) }
+                    else { format!("follows who does {}", world.players[party.leader.index()].activity.as_ref().map_or("idle".to_owned(), |activity| format!("{:?}", activity.action).split([' ', '{', '(']).next().unwrap_or_default().to_owned())) }
+                });
+                let now = world.time.0;
+                let mut due: Vec<_> = player.standing.commitments.iter().filter_map(|id| world.standing.commitments.get(id.index()))
+                    .filter(|c| matches!(c.phase, a2_sim::state::CPhase::Open | a2_sim::state::CPhase::Proposed) && !matches!(c.proposal, a2_protocol::Proposal::Membership))
+                    .filter(|c| c.window.end.0 >= now && c.window.start.0 <= now + 720)
+                    .map(|c| (c.window.start.0.saturating_sub(now), format!("{} {} {} {}", format!("{:?}", c.proposal).split([' ', '{', '(']).next().unwrap_or_default(), if c.created_by == *id { "own" } else { "theirs" }, if matches!(c.phase, a2_sim::state::CPhase::Proposed) { "asked" } else { "agreed" },
+                        if c.window.start.0 <= now { format!("under way {} h, {} h left", (now - c.window.start.0) / 60, (c.window.end.0 - now) / 60) } else { format!("in {} h", (c.window.start.0 - now) / 60 + 1) }))).collect();
+                due.sort();
+                let promised = due.first().map_or("nothing due".to_owned(), |(_, what)| what.clone());
+                *waits.entry(format!("{role} | {plan}")).or_default() += 1;
+                *promises.entry(format!("{} | {promised}", role.split(' ').next().unwrap_or_default())).or_default() += 1;
+            }
             *spent.entry(action.clone()).or_default() += 1;
             if index < books.len() {
                 let plan = player.mind.intention.as_ref().map_or("-", |held| world.content.methods[held.method.index()].name.as_str());
@@ -93,6 +115,11 @@ fn main() -> Result<()> {
     println!("{} people, {:.3} of a level each, {} gained nothing", people.len(), gained.iter().sum::<f64>() / people.len().max(1) as f64, gained.iter().filter(|got| **got == 0.0).count());
     println!("search for ground, at four hours of the day: {barriers:?}");
     println!("hours hunted, by the commonest creature's level less their own: {ground:?}");
+    for tally in [&waits, &promises] {
+        let mut rows: Vec<_> = tally.iter().collect();
+        rows.sort_by_key(|(_, count)| std::cmp::Reverse(**count));
+        for (what, count) in rows.iter().take(32) { println!("    waits {count:5} {what}"); }
+    }
     let all: u32 = spent.values().sum();
     let mut spent: Vec<_> = spent.into_iter().collect();
     spent.sort_by_key(|(_, hours)| std::cmp::Reverse(*hours));

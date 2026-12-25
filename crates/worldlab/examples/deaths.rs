@@ -16,7 +16,7 @@ fn main() -> Result<()> {
     let (Some(root), Some(day), Some(from)) = (args.get(1), args.get(2), args.get(3)) else { return Err("usage: deaths RUN_DIR SAVED_DAY FROM_DAY [SHOWN]".into()); };
     let (day, from): (u32, u32) = (day.parse()?, from.parse()?);
     let shown: usize = args.get(4).map_or(Ok(0), |count| count.parse())?;
-    let world = storage::restore_day_for_timing(Path::new(root), day)?;
+    let world = storage::restore_day_to_run(Path::new(root), day)?;
     let content = &world.content;
     let danger = content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).expect("a world has danger");
     // The last plan each person took up before they died.
