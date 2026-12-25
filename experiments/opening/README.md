@@ -827,3 +827,17 @@ Seed 783 was stopped on day 50. To meet the rule the two together needed 249 rea
 
 **Another form, written while seed 783 still ran** (`stay`): Question 30's calls that show their names, and companies that stay together, **and scouts left as they are**. It is the one pair of the three that was never tried; the text of the plan above had taken it for granted that scouts were needed. In the fork the lord fell to people who had stayed together, and scouts who want him dead look for his room, each alone, which is what kills them.
 **What I expect**: fewer names to a call than with the scouts, a company of twelve all the same, a day or two later; and front deaths back where they were. **The test** is the same: under eight days for floor 28 in the fork of seed 793, then seeds 781 and 783 from day 0 to 170, 44 floors, 179 late dead and 249 ready. If it takes longer than eight days it misses, and the choice between hands and lives is then a question of its own.
+
+**Result of `stay` in the fork: it misses, by a day.** Floor 28 opened on day 205.8 and its lord fell to fifteen people who set out on day 214.6, nearly nine days, where fifteen had been and under eight was asked. Fifteen calls were sounded by thirteen people; the one that won was put off twice and grew to 19 names. Floor 29 fell in the same way on day 219.6 to nineteen people, after seven calls, where the world's own past took until day 227 and 41 calls. Nobody was turned back. 135 died in the twenty days, against 124 without a change and 151 with the scouts.
+
+## Question 33: does a company that stays together hold where it was not thought of?
+
+*Written before its run.* Question 32's eight days were set for a change with more hands in it. The rule stays as it is, and `stay` missed it. What it was made against is another thing: strong people who scatter over calls for one lord. So that is asked again, in days of the large world that suggested nothing.
+
+Read from the past of seed 793 to day 330, floor 28 was not the worst. Floor 34 stood nineteen days, from 258 to 277, and 103 people sounded 300 calls; 1,046 times somebody asked to sign. Floor 35 then took nine days and 79 calls, floor 36 five and 13.
+**The test**: `stay` alone from day 270, when floor 34 had already stood eleven days, to day 300. It passes if
+- the lords of floors 34, 35 and 36, whose conquerors set out in the past on days 277.0, 286.5 and 291.1, are all down by day 286, so that they stand sixteen more days in all and not over twenty-one;
+- the calls sounded for the three from day 270 are at most half of the 265 of the past;
+- no more raiders die for each lord felled, and no more than a tenth more people in all by day 300, where 229 died.
+
+If it passes, seeds 781 and 783 from day 0 to 170 decide whether it does harm, by Question 29's bounds, and then it lands. If it does not, the scattering has another cause above floor 30, and it is looked for there.
