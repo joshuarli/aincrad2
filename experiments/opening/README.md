@@ -467,7 +467,8 @@ If it passes, a third fresh seed is run with and without it before it goes into 
 **Half of the test, seed 781: `toll` does not look like passing.** 149 of 1,000 are dead by day 30, floor 1 falls on day 25.5, floor 5 on 59.3, floor 25 on 167.4, and 25 floors by day 170 where 27 fall without it. 111 die from day 120 to 170 where 117 did. 97 are ready for the next boss where 84 are.
 The book is right and it is late. By day 170 it had marked the places that kill: The Stand, 18 dead in 204 lone fights, six levels worse; The Head, 4 in 97; East Hills on floor 1, 128 in 5,407. But a floor at the front stands for three to six days, and a book that comes out once a week mostly comes out when the front has gone on.
 On floor 26 it had nothing to say on the last day, after 7 dead in 156 lone fights on The Larch Belt. And what still costs floors is not that people leave searched ground alone, since this form took that out. The likeliest left is that beginners who are told what a place takes grow more slowly: on day 120 the top tenth are at level 18 where they are at 21 without it.
-Seed 783 is still to run, after Question 23.
+**Dropped without running seed 783** (2026-12-25). To pass now, that world would have to clear a floor more than it does unchanged and lose no more than 71 people late where 126 die, after a first world that lost two floors and saved six people. [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor) has also changed the climb it was to be set beside.
+What it leaves: a guidebook has to be written before the front has moved on, and beginners must not be slowed by it. Question 25 tries the first by telling daily, and the second by leaving out how dangerous a place is for a level.
 
 ## Question 23: does the climb go on above floor 25?
 
@@ -502,6 +503,7 @@ The run broke off on day 216, when floor 35's field boss called creatures into a
 *Written before its runs.* Question 21's form, unchanged, missed its rule by four deaths in the two worlds it was tried in. Its rule stays as it is.
 
 **The test**: `mend` and unchanged on fresh seeds 787, 789 and 791, 1,000 people, reference, day 0 to 170. None of the three has been run before. It passes when, over the three alone, deaths from day 120 to 170 are down by a quarter, no more than one floor fewer falls in all, as many or more are ready for the next boss on day 170, floor 1 falls on day 23 to 35, and 150 to 250 of 1,000 are dead by day 30 on average. Seeds 781 and 783 are not counted.
+*Added 2026-12-25, still before any of its runs*: both arms run on main with [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), whose lords can wound for good too. The rule stays.
 
 ## Question 25: does a plain word of who died alone help, if it comes in time?
 
@@ -510,6 +512,7 @@ The run broke off on day 216, when floor 35's field boss called creatures into a
 **Selection.** `warn`: no guidebook. Each morning a town or village tells of the places on its own floor where people fighting alone have died, by the measure of Question 22 (100 fights taken as read, 2 levels at 10 dead in 1,000, 4 at 20, 6 at 40), and it goes on by talk as any word does. It says nothing of how dangerous a place is otherwise, and want of practice does not count. A reader adds the levels only when nobody is with them.
 **What could go wrong**: the opening. In the unchanged worlds of seeds 781 and 783, 119 and 128 of 1,000 die in the first two days, before anybody could be warned, and 182 and 187 by day 30. Warned from the second morning on, fewer than 150 may die.
 **The test**: seeds 781 and 783, day 0 to 170, against unchanged worlds, by the rule of Question 21. If it passes, it goes on to seeds 787, 789 and 791, whose unchanged worlds Question 24 makes, by the same rule over those three alone, before it goes into the game.
+*Added 2026-12-25, still before any of its runs*: it runs on main with [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), and the worlds to beat are those of Question 27's `ramp`: 44 floors, 179 late deaths, 249 ready, in both together.
 
 ## Question 26: is a floor's lord anything to fear above floor 10?
 
