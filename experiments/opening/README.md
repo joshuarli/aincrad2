@@ -632,3 +632,13 @@ Next is a new world of 10,000 people, which has ten times the people to choose a
 | 5 | 63.0 | 60 | 55 | 48 to 65 |
 
 178 of 1,000 are dead by day 30, where the band is 150 to 250, and 206 by day 70. The risk of a day falls from 16.2 in 1,000 living in the first ten days to 1.2 in the next ten and to between 0.65 and 1.2 after that. Floor 5 falls near the late edge of its band in both worlds, eight days after canon's.
+
+**On day 170** (same run): 22 floors down, where seed 779 had 25, so floor 25 misses its band, as expected.
+
+| Days | 0 to 30 | 30 to 60 | 60 to 90 | 90 to 120 | 120 to 150 | 150 to 170 |
+|---|---:|---:|---:|---:|---:|---:|
+| Dead, seed 793 | 1,786 | 213 | 223 | 104 | 68 | 86 |
+| Dead, seed 779, before D261 | 1,761 | 184 | 236 | 103 | 100 | 164 |
+
+523 people are ready for the next lord, where 375 were in seed 779. In the last twenty days 184 became ready, 51 of the ready died and 133 fell behind what the next lord asks. The risk of a day comes to its lowest, 0.25 in 1,000 living, on days 140 to 150, and is back at 0.70 on days 160 to 170: the second rise is there still, at some two thirds of the 1.1 of seed 779.
+The lords of floors 11 to 22 stood 14 attempts by companies of 6 to 15. Those of 11 and 18 each threw one back, and 16 people died in the twelve rooms, none to four a lord. Each floor from 11 to 22 took 4.9 to 8.0 days. Two seeds are not a twin pair, so none of this says how much is D261's and how much the seed's.
