@@ -22,7 +22,7 @@ world {
         xp 47992250
         col 2615530
         raid-min-level 87
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Cold Seat" hp=6475
         phase 2 below-hp=650 pattern="Warm Seat" hp=6475
         phase 3 below-hp=300 pattern="Held Stone" hp=5550
@@ -220,18 +220,18 @@ battle {
     }
 
     // A lizard-man in the great seat reaches across its whole width with a long blade, heavy and slow; hurt, he rises and is quick; hurt badly, a Stone-Bearer brings him a hot stone to hold. The hand that grips the stone gives up a chip of the seat's bed-stone whole when it is broken.
-    species "detkhul-the-seat-lord" body="humanoid" doctrine="warden" bulk=11500 tags="humanoid boss fieldboss" {
+    species "detkhul-the-seat-lord" body="humanoid" doctrine="warden" damage-scale=8000 bulk=92000 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 345
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4430
-        scale "blood" 3322
-        scale "shock" 2215
-        scale "poise" 2215
+        scale "vitality" 13290
+        scale "blood" 9966
+        scale "shock" 6645
+        scale "poise" 6645
         natural "detkhul-the-seat-lord-blade"
         natural "detkhul-the-seat-lord-hide"
         natural "fists"

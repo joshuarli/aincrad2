@@ -22,7 +22,7 @@ world {
         xp 206050
         col 522760
         raid-min-level 48
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Sitting" hp=3628
         phase 2 below-hp=650 pattern="Down the Hole" hp=3628
         phase 3 below-hp=300 pattern="The Last Bark" hp=3110
@@ -235,18 +235,18 @@ battle {
     }
 
     // Count the barks: five of one even pitch, then a sixth a shade higher, and the roots stir at each. A raid that has counted the five knows the sixth, and one that has not is on its back. When he drops into the hole he rises behind the rear rank. Silence from him is a call like the others, and the longest. Break his throat and the calls stop; the ring of his windpipe comes away whole.
-    species "barking-elder" body="quadruped" doctrine="warden" bulk=9000 tags="beast quadruped boss fieldboss" {
+    species "barking-elder" body="quadruped" doctrine="warden" damage-scale=8000 bulk=72000 tags="beast quadruped boss fieldboss" {
         attribute "might" 17
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 18
-        attribute "experience" 20
+        attribute "experience" 189
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "barking-elder-teeth"
         natural "barking-elder-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 256770600
         col 7651210
         raid-min-level 99
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Forge" hp=7350
         phase 2 below-hp=650 pattern="The Trough" hp=7350
         phase 3 below-hp=300 pattern="The Temper" hp=6300
@@ -173,18 +173,18 @@ battle {
     }
 
     // A wing dipping toward the trough warns of the dive; the blue scale is tempered and does not break.
-    species "quench-wyvern" body="dragon" doctrine="warden" bulk=12000 tags="dragon boss fieldboss" {
+    species "quench-wyvern" body="dragon" doctrine="warden" damage-scale=8000 bulk=96000 tags="dragon boss fieldboss" {
         attribute "might" 20
         attribute "agility" 16
         attribute "endurance" 19
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 393
         attribute "will" 19
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4419
-        scale "blood" 3314
-        scale "shock" 2209
-        scale "poise" 2209
+        scale "vitality" 13257
+        scale "blood" 9942
+        scale "shock" 6627
+        scale "poise" 6627
         natural "quench-wyvern-jaws"
         natural "quench-wyvern-hide"
         ability "advance"

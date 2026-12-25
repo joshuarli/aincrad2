@@ -22,7 +22,7 @@ world {
         xp 10950
         col 228050
         raid-min-level 27
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="Sit" hp=2041
         phase 2 below-hp=650 pattern="Spring" hp=2041
         phase 3 below-hp=300 pattern="Folds Out" hp=1749
@@ -232,18 +232,18 @@ battle {
     }
 
     // The eyes sinking below the waterline are the tell of the leap, which comes out of stillness, and the throat beats only when it calls. The hind legs break and the folded hide comes away whole.
-    species "sagskin-the-lake-frog" body="amphibian" doctrine="lurk" bulk=11500 tags="amphibian boss fieldboss" {
+    species "sagskin-the-lake-frog" body="amphibian" doctrine="lurk" damage-scale=4600 bulk=52900 tags="amphibian boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 105
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "sagskin-the-lake-frog-tongue"
         natural "sagskin-the-lake-frog-folds"
         natural "sagskin-the-lake-frog-hide"

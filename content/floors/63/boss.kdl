@@ -22,7 +22,7 @@ world {
         xp 7800100
         col 1529250
         raid-min-level 74
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Beam Fall" hp=5594
         phase 2 below-hp=650 pattern="Low Wheel" hp=5594
         phase 3 below-hp=300 pattern="Peal" hp=4795
@@ -222,18 +222,18 @@ battle {
     }
 
     // The claps are the tell, as the Reach hears them from below: one clap before the dive from the beams, two before the wheel, and the bell itself before the peal. The flock is struck out of a cluster at a time and not off one body, so a scattered flank or rear is birds gone, and with the front broken it is blind. The front of the flock hangs from the bell's clapper-iron, and the iron comes away whole with it.
-    species "bondwing-the-bell-flock" body="swarm" doctrine="bold" bulk=10000 tags="bird swarm boss fieldboss" {
+    species "bondwing-the-bell-flock" body="swarm" doctrine="bold" damage-scale=8000 bulk=80000 tags="bird swarm boss fieldboss" {
         attribute "might" 17
         attribute "agility" 16
         attribute "endurance" 18
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 293
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "bondwing-the-bell-flock-wings"
         natural "bondwing-the-bell-flock-hide"
         ability "advance"

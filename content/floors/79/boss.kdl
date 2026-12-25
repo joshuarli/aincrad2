@@ -22,7 +22,7 @@ world {
         xp 72990250
         col 3338180
         raid-min-level 90
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Wrigglers" hp=6998
         phase 2 below-hp=640 pattern="The Hatch" hp=6609
         phase 3 below-hp=300 pattern="Settling" hp=5832
@@ -218,18 +218,18 @@ battle {
     }
 
     // The wrigglers hang by their tails in the brown of the pool and rope up out of it before the hatch; the column follows the nearest lamp and falls on whoever carries it, and the haze that is left sags onto the water and whoever is under it. Put the lamps out and the hum goes low and near, because the hatch goes to light on the wing and to the breath of the raid when it settles. The rear clump is the part: a cake of pressed wings that comes off it when it is broken.
-    species "tarapar-the-dome-hatch" body="swarm" doctrine="warden" bulk=12000 tags="swarm boss fieldboss" {
+    species "tarapar-the-dome-hatch" body="swarm" doctrine="warden" damage-scale=8000 bulk=96000 tags="swarm boss fieldboss" {
         attribute "might" 19
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 357
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "tarapar-the-dome-hatch-bites"
         natural "tarapar-the-dome-hatch-hide"
         ability "advance"

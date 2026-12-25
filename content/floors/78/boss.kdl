@@ -22,7 +22,7 @@ world {
         xp 72990250
         col 3179190
         raid-min-level 90
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="In the Mist" hp=6998
         phase 2 below-hp=640 pattern="Mist Running Off" hp=6609
         phase 3 below-hp=300 pattern="Mist Drawn" hp=5832
@@ -204,18 +204,18 @@ battle {
     }
 
     // Her colour is the clock: she is blue-white when the basin is full, and greys a breath before the mist runs off. Full, she takes a fighter from the wall or the roof and is back before the raid has turned; drained, she is a plain gecko on the floor, slow to come; filled again she sweeps the whole ring and takes two fighters in a breath. The idea that a dull gecko is dull in the sun and that the shutters can be opened to let it in is only a story, and the lunge she makes on the floor is the same lunge with open shutters or without. The forelegs carry the pads; break them and she fights from the floor.
-    species "rahmash-the-basin-gecko" body="lizard" doctrine="bold" bulk=9000 tags="lizard boss fieldboss" {
+    species "rahmash-the-basin-gecko" body="lizard" doctrine="bold" damage-scale=8000 bulk=72000 tags="lizard boss fieldboss" {
         attribute "might" 20
         attribute "agility" 16
         attribute "endurance" 19
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 357
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "rahmash-the-basin-gecko-jaws"
         natural "rahmash-the-basin-gecko-hide"
         ability "advance"

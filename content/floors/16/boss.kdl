@@ -22,7 +22,7 @@ world {
         xp 3100
         col 154360
         raid-min-level 18
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Standing" hp=1365
         phase 2 below-hp=650 pattern="The Walking" hp=1365
         phase 3 below-hp=300 pattern="The Burning" hp=1170
@@ -226,18 +226,18 @@ battle {
     }
 
     // Listen for the clappers: they tick before every sweep, and the one scarecrow on the plain that is meant to be heard can be read by ear. It does not die of fire, it fights faster with the fire on it, and the post and not the straw is what to cut: break the post and the figure falls to its knees.
-    species "pargeters-scarecrow" body="effigy" doctrine="bold" bulk=9500 tags="effigy boss fieldboss" {
+    species "pargeters-scarecrow" body="effigy" doctrine="bold" damage-scale=3000 bulk=28500 tags="effigy boss fieldboss" {
         attribute "might" 18
         attribute "agility" 9
         attribute "endurance" 18
         attribute "perception" 10
-        attribute "experience" 18
+        attribute "experience" 69
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4513
-        scale "blood" 3384
-        scale "shock" 2256
-        scale "poise" 2256
+        scale "vitality" 13539
+        scale "blood" 10152
+        scale "shock" 6768
+        scale "poise" 6768
         natural "pargeters-scarecrow-crosspole"
         natural "pargeters-scarecrow-post"
         natural "pargeters-scarecrow-hide"

@@ -22,7 +22,7 @@ world {
         xp 256770600
         col 8033760
         raid-min-level 99
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Door (Mortlock The Tomb-Warden)" hp=7484
         phase 2 below-hp=650 pattern="The Roll (Mortlock The Tomb-Warden)" hp=7484
         phase 3 below-hp=300 pattern="The Lamp" hp=6415
@@ -185,18 +185,18 @@ battle {
     }
 
     // When the staff lifts at the end of a name, a niche opens and an heir stands. The keys are the part that calls the roll.
-    species "the-tomb-warden" body="skeletal-humanoid" doctrine="warden" bulk=9000 tags="undead skeletal-humanoid boss fieldboss" {
+    species "the-tomb-warden" body="skeletal-humanoid" doctrine="warden" damage-scale=8000 bulk=72000 tags="undead skeletal-humanoid boss fieldboss" {
         attribute "might" 18
         attribute "agility" 9
         attribute "endurance" 19
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 393
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-tomb-warden-staff"
         natural "the-tomb-warden-hide"
         ability "advance"

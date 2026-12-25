@@ -22,7 +22,7 @@ world {
         xp 63469750
         col 2746290
         raid-min-level 89
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Husked" hp=7689
         phase 2 below-hp=600 pattern="Moulting" hp=5767
         phase 3 below-hp=300 pattern="Bare (Exuvian The Skull Reaper)" hp=5767
@@ -221,18 +221,18 @@ battle {
     }
 
     // The pale plates along the wall lift and settle in a line a breath before the scythes come, for the legs go under them. The pale skull is a husk it wears: it comes off when the Reaper has lost enough, and what is under it is quicker. A scythe-leg broken off is the key.
-    species "exuvian-the-skull-reaper" body="mantis" doctrine="bold" bulk=11500 tags="insect mantis boss fieldboss" {
+    species "exuvian-the-skull-reaper" body="mantis" doctrine="bold" damage-scale=16000 bulk=184000 tags="insect mantis boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 353
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 54000
+        scale "blood" 40500
+        scale "shock" 27000
+        scale "poise" 27000
         natural "exuvian-the-skull-reaper-scythes"
         natural "exuvian-the-skull-reaper-hide"
         ability "advance"

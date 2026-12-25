@@ -22,7 +22,7 @@ world {
         xp 89100
         col 409570
         raid-min-level 42
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Long Stretch" hp=3175
         phase 2 below-hp=650 pattern="The Middle Stretch" hp=3175
         phase 3 below-hp=300 pattern="The Short Stretch" hp=2721
@@ -215,18 +215,18 @@ battle {
     }
 
     // A high hum in the thread along the roof comes a breath before the sheet is let go. The thread holds the sheet up; cut, the sheet falls shut across the way with the raid on the wrong side of it. Break the spinnerets and the sheets stop, and a skein of her silk comes away whole.
-    species "iskel-the-tunnel-weaver" body="spider" doctrine="lurk" bulk=12000 tags="spider boss fieldboss" {
+    species "iskel-the-tunnel-weaver" body="spider" doctrine="lurk" damage-scale=7000 bulk=84000 tags="spider boss fieldboss" {
         attribute "might" 19
         attribute "agility" 14
         attribute "endurance" 19
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 165
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "iskel-the-tunnel-weaver-jaws"
         natural "iskel-the-tunnel-weaver-hide"
         ability "advance"

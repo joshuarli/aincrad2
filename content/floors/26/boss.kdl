@@ -22,7 +22,7 @@ world {
         xp 16650
         col 251450
         raid-min-level 30
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Ledge Watch" hp=2268
         phase 2 below-hp=650 pattern="Scree Run" hp=2268
         phase 3 below-hp=300 pattern="Marked" hp=1944
@@ -227,18 +227,18 @@ battle {
     }
 
     // Pebbles ticking down from the roof are the first drop coming, and it falls on the fighter who has threatened it most, last in the file or first; a file that closes up has not saved its rear, it has only put its front under the roof. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.
-    species "palemark-the-scree-cat" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
+    species "palemark-the-scree-cat" body="tailed-quadruped" doctrine="lurk" damage-scale=5000 bulk=45000 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 18
         attribute "agility" 17
         attribute "endurance" 16
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 117
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "palemark-the-scree-cat-claws"
         natural "palemark-the-scree-cat-hide"
         ability "advance"

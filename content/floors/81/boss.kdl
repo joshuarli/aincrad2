@@ -22,7 +22,7 @@ world {
         xp 83938750
         col 3680360
         raid-min-level 91
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Across the Ledge" hp=7076
         phase 2 below-hp=640 pattern="On the Egg" hp=6683
         phase 3 below-hp=300 pattern="Fed at Her Feet" hp=5896
@@ -215,18 +215,18 @@ battle {
     }
 
     // She spits the width of the Landing at the whole raid from where she sits, and the oil runs to the lip; sitting tight she spits at whoever stands nearest the egg, and a raid that goes for the egg draws all the spit. The story that a torch thrown on the oil is the raid's weapon is only a story: the spit that looks like it is the same spit. The key is taken from a broken head.
-    species "hanklay-the-landing-fulmar" body="bird" doctrine="warden" bulk=11000 tags="bird boss fieldboss" {
+    species "hanklay-the-landing-fulmar" body="bird" doctrine="warden" damage-scale=8000 bulk=88000 tags="bird boss fieldboss" {
         attribute "might" 17
         attribute "agility" 5
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 361
         attribute "will" 19
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "hanklay-the-landing-fulmar-tube-bill"
         natural "hanklay-the-landing-fulmar-bill"
         natural "hanklay-the-landing-fulmar-hide"

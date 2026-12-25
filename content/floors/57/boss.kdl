@@ -22,7 +22,7 @@ world {
         xp 2932350
         col 1141140
         raid-min-level 67
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Stamp and Scree" hp=5065
         phase 2 below-hp=650 pattern="Locked Horns" hp=5065
         phase 3 below-hp=300 pattern="Fall of Horn" hp=4341
@@ -223,18 +223,18 @@ battle {
     }
 
     // He stamps three times in the same rhythm, and the third stamp is the count before whatever comes next: in the middle of the fight the ring comes down over the lip and pins whoever is nearest, and below a third of his strength he lets go and drops into the line ring first. Scree comes down from the goats along the lip all the while. Break the ring at the brow and it comes away whole.
-    species "old-horn" body="ox" doctrine="bold" bulk=9800 tags="beast ox boss fieldboss" {
+    species "old-horn" body="ox" doctrine="bold" damage-scale=8000 bulk=78400 tags="beast ox boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 265
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "old-horn-horns"
         natural "old-horn-hide"
         ability "advance"

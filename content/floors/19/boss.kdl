@@ -22,7 +22,7 @@ world {
         xp 4750
         col 178700
         raid-min-level 21
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Banked Clamp" hp=1575
         phase 2 below-hp=650 pattern="The Open Draught" hp=1575
         phase 3 below-hp=300 pattern="The Burn-Through" hp=1350
@@ -230,18 +230,18 @@ battle {
     }
 
     // Learn the rake's three starts before the brand's, and do not drop flat when it goes overhead: the sweep is the one stroke he never makes, and the drive that follows it throws coals low across the floor; break the rake hand and the wrought-iron head comes away whole.
-    species "the-collier" body="skeletal-humanoid" doctrine="captain" bulk=9500 tags="humanoid skeletal-humanoid boss fieldboss" {
+    species "the-collier" body="skeletal-humanoid" doctrine="captain" damage-scale=3600 bulk=34200 tags="humanoid skeletal-humanoid boss fieldboss" {
         attribute "might" 18
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 81
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4464
-        scale "blood" 3348
-        scale "shock" 2232
-        scale "poise" 2232
+        scale "vitality" 13392
+        scale "blood" 10044
+        scale "shock" 6696
+        scale "poise" 6696
         natural "the-collier-hide"
         carries "the-collier-rake"
         carries "the-collier-brand"

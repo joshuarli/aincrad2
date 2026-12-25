@@ -22,7 +22,7 @@ world {
         xp 96529600
         col 3864360
         raid-min-level 92
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Under the Mound" hp=7200
         phase 2 below-hp=640 pattern="The River" hp=6800
         phase 3 below-hp=300 pattern="The Mothers Come" hp=6000
@@ -214,18 +214,18 @@ battle {
     }
 
     // The mound steams in the cold hours and the grass flattens outward from it a breath before the hatch comes; when the diggers' scratching starts in the lanes the hatch breaks for the raid's feet. The egg tooth comes off the rear of the hatch when it is scattered.
-    species "nestrasp-the-long-hatch" body="swarm" doctrine="mob" bulk=9000 tags="lizard swarm boss fieldboss" {
+    species "nestrasp-the-long-hatch" body="swarm" doctrine="mob" damage-scale=8000 bulk=72000 tags="lizard swarm boss fieldboss" {
         attribute "might" 15
         attribute "agility" 17
         attribute "endurance" 18
         attribute "perception" 18
-        attribute "experience" 20
+        attribute "experience" 365
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4528
-        scale "blood" 3396
-        scale "shock" 2264
-        scale "poise" 2264
+        scale "vitality" 13584
+        scale "blood" 10188
+        scale "shock" 6792
+        scale "poise" 6792
         natural "nestrasp-the-long-hatch-jaws"
         natural "nestrasp-the-long-hatch-hide"
         ability "advance"

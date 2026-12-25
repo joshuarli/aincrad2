@@ -12,7 +12,7 @@ use std::fmt::Write as _;
 
 use crate::cards::{ArmorCard, ArmorClass, ArmorSlot, BattleGround, BodyPlanCard, BossCard, Card, FloorCard, ItemCard, ItemKind, ItemUse, Kind, MonsterCard, MoveCard, MoveKind, PackPart, Protection, QuestCard, Rarity, Reach, VendorCard, VendorKind, WeaponCard, WeaponTypeCard, ZoneCard, ZoneKind};
 use crate::frontier::LevelCard;
-use crate::frontier_scale::BossBudget;
+use crate::frontier_scale::{BossBudget, LordMeasure};
 use crate::import::{Importer, MARK, Written, channel, held};
 
 /// Everything a pack says about one floor.
@@ -170,7 +170,7 @@ impl<'a> Writer<'a, '_> {
 
     /// A creature as the three packs hold it. A boss comes with the budget its life is
     /// scaled by, where an ordinary creature's is the engine's own.
-    fn creature(&mut self, card: &'a MonsterCard, floor: u8, budget: Option<BossBudget>, patterns: &BTreeMap<&str, Vec<String>>, mirror_monster: bool, world: &mut String, battle: &mut String, text: &mut String) {
+    fn creature(&mut self, card: &'a MonsterCard, floor: u8, budget: Option<BossBudget>, measure: Option<LordMeasure>, patterns: &BTreeMap<&str, Vec<String>>, mirror_monster: bool, world: &mut String, battle: &mut String, text: &mut String) {
         let boss = budget.is_some();
         // The world's view: its level, the Col it carries and what it leaves.
         if !boss {
@@ -248,14 +248,18 @@ impl<'a> Writer<'a, '_> {
         let _ = writeln!(battle, "    // {}", card.tell);
         // What it is to someone afraid of such things comes first, then what it is built like.
         let kinds: String = self.kinds.get(card.id.as_str()).into_iter().flat_map(|kinds| kinds.iter()).filter(|kind| **kind != card.body).map(|kind| format!("{kind} ")).collect();
-        let _ = writeln!(battle, "    species {:?} body={:?} doctrine={:?} bulk={} tags={:?}{mirrors} {{", card.id, card.body, card.behavior.doctrine, card.bulk, format!("{kinds}{}{} {role}", card.body, if boss { " boss" } else { "" }));
-        for (name, value) in [("might", card.attributes.might), ("agility", card.attributes.agility), ("endurance", card.attributes.endurance), ("perception", card.attributes.perception), ("experience", card.attributes.experience), ("will", card.attributes.will)] {
+        let force = measure.map_or(String::new(), |measure| format!(" damage-scale={}", measure.force));
+        let bulk = measure.map_or(card.bulk, |measure| card.bulk * measure.bulk / 1000);
+        let _ = writeln!(battle, "    species {:?} body={:?} doctrine={:?}{force} bulk={bulk} tags={:?}{mirrors} {{", card.id, card.body, card.behavior.doctrine, format!("{kinds}{}{} {role}", card.body, if boss { " boss" } else { "" }));
+        let own = card.attributes;
+        let experience = measure.map_or(u32::from(own.experience), |measure| measure.experience);
+        for (name, value) in [("might", u32::from(own.might)), ("agility", u32::from(own.agility)), ("endurance", u32::from(own.endurance)), ("perception", u32::from(own.perception)), ("experience", experience), ("will", u32::from(own.will))] {
             let _ = writeln!(battle, "        attribute {name:?} {value}");
         }
         let _ = writeln!(battle, "        gauges \"blood\" \"stamina\" \"shock\" \"poise\"");
         if let Some(budget) = budget {
-            let scale = budget.vitality;
-            let _ = writeln!(battle, "        scale \"vitality\" {scale}\n        scale \"blood\" {}\n        scale \"shock\" {}\n        scale \"poise\" {}", scale * 3 / 4, scale / 2, scale / 2);
+            let (scale, staying) = (budget.vitality, measure.map_or(1, |measure| measure.staying));
+            let _ = writeln!(battle, "        scale \"vitality\" {}\n        scale \"blood\" {}\n        scale \"shock\" {}\n        scale \"poise\" {}", scale * staying, scale * 3 / 4 * staying, scale / 2 * staying, scale / 2 * staying);
         }
         for id in &natural { let _ = writeln!(battle, "        natural {id:?}"); }
         if humanoid && carried.iter().all(|id| self.importer.have.has(Kind::Armor, id) || card.wears.contains(id)) { let _ = writeln!(battle, "        natural \"fists\""); }
@@ -270,7 +274,7 @@ impl<'a> Writer<'a, '_> {
 
     pub(crate) fn bestiary(&mut self, floor: u8, card: &'a MonsterCard) -> Written {
         let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
-        self.creature(card, floor, None, &BTreeMap::new(), false, &mut world, &mut battle, &mut text);
+        self.creature(card, floor, None, None, &BTreeMap::new(), false, &mut world, &mut battle, &mut text);
         Written { path: format!("floors/{floor}/bestiary/{}.kdl", card.id), text: format!("{MARK}\n// {}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.name, card.lore) }
     }
 
@@ -297,7 +301,7 @@ impl<'a> Writer<'a, '_> {
         let pay = if crate::frontier_scale::LADDER_FLOORS.contains(&floor) { crate::frontier_scale::boss_pay(floor, lord, self.tuning.expect("a ladder floor's boss is paid over the tree's tuning")) } else { None };
         let (xp, col) = pay.map_or((UNTUNED_BOSS_XP, power * 4), |pay| (pay.xp, pay.col));
         let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp {xp}\n        col {col}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward));
-        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size {}", crate::frontier_scale::raid_min_level(floor, creature.level, card.recommended_level, lord), crate::frontier_scale::boss_raid_min_size(lord));
+        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size {}", crate::frontier_scale::raid_min_level(floor, creature.level, card.recommended_level, lord), crate::frontier_scale::boss_raid_min_size(floor, lord));
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
             let hp = budget.hit_points * (u32::from(phase.below) - next) / 1000;
@@ -309,7 +313,8 @@ impl<'a> Writer<'a, '_> {
         for (moves, pattern) in phase_moves.zip(&patterns) {
             for id in moves { tagged.entry(id.as_str()).or_default().push(crate::cards::slug(pattern)); }
         }
-        self.creature(creature, floor, Some(budget), &tagged, mirror_monster, &mut world, &mut battle, &mut text);
+        let measure = if lord { crate::frontier_scale::lord_measure(floor, creature.level) } else { None };
+        self.creature(creature, floor, Some(budget), measure, &tagged, mirror_monster, &mut world, &mut battle, &mut text);
         // How it fights in each phase: its phase's techniques when it can, its plain blow when it cannot.
         for (index, phase) in card.phases.iter().enumerate() {
             let _ = write!(battle, "\n    // {}\n    doctrine \"{}-phase-{}\" {{\n        rule do=\"advance\" target=\"nearest\" when=\"not(in-range(engaged))\"\n", phase.behavior, card.id, index + 1);
@@ -664,7 +669,7 @@ mod tests {
     #[test]
     fn a_boss_of_a_ladder_floor_is_as_hard_to_kill_as_the_tuned_floors_make_theirs() {
         let (lord, field) = (boss_written_with_hp(11, 12, 12, true, Some(5400)), boss_written_with_hp(11, 11, 12, false, Some(1920)));
-        assert_eq!(vitality_written(&lord), 4687, "{lord}");
+        assert_eq!(vitality_written(&lord), 3 * 4687, "{lord}");
         assert_eq!(vitality_written(&field), 1136, "{field}");
         assert_eq!(phase_hit_points_written(&lord).iter().sum::<u32>(), 2700);
         assert_eq!(phase_hit_points_written(&field).iter().sum::<u32>(), 600);
@@ -674,10 +679,22 @@ mod tests {
     }
 
     #[test]
-    fn a_field_boss_admits_one_person_and_a_floor_boss_a_company_of_three() {
-        for floor in [10, 11, 50] {
-            assert_eq!(line_written(&boss_written(floor, 12, 12, true), "raid-min-size"), "raid-min-size 3");
+    fn a_field_boss_admits_one_person_and_a_floor_boss_a_company_of_three_or_on_the_ladder_a_party_or_two() {
+        for (floor, company) in [(10, 3), (11, 6), (24, 6), (25, 12), (50, 12)] {
+            assert_eq!(line_written(&boss_written(floor, 12, 12, true), "raid-min-size"), format!("raid-min-size {company}"));
             assert_eq!(line_written(&boss_written(floor, 11, 12, false), "raid-min-size"), "raid-min-size 1");
+        }
+    }
+
+    #[test]
+    fn a_lord_of_the_ladder_has_the_measure_of_a_company_and_nobody_else_does() {
+        for floor in [11, 24, 25, 100] {
+            let (measure, text) = (crate::frontier_scale::lord_measure(floor, 30).unwrap(), boss_written(floor, 30, 30, true));
+            assert_eq!(line_written(&text, "attribute \"experience\""), "attribute \"experience\" 117");
+            assert!(text.contains(&format!(" damage-scale={} bulk=", measure.force)), "{text}");
+        }
+        for text in [boss_written(11, 30, 30, false), boss_written(10, 30, 30, true)] {
+            assert!(!text.contains("damage-scale") && line_written(&text, "attribute \"experience\"") != "attribute \"experience\" 117", "{text}");
         }
     }
 

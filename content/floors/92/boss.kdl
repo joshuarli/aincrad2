@@ -22,7 +22,7 @@ world {
         xp 194155450
         col 6294690
         raid-min-level 97
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Floor" hp=7905
         phase 2 below-hp=660 pattern="The Racks" hp=7905
         phase 3 below-hp=320 pattern="The Loft" hp=7440
@@ -104,18 +104,18 @@ battle {
     }
 
     // A plum bursts on one fighter before the hob climbs to the racks and drops what hangs above the raid.
-    species "the-larder-hob" body="humanoid" doctrine="warden" bulk=9000 tags="hob humanoid boss fieldboss" {
+    species "the-larder-hob" body="humanoid" doctrine="warden" damage-scale=8000 bulk=72000 tags="hob humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
         attribute "endurance" 19
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 385
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4993
-        scale "blood" 3744
-        scale "shock" 2496
-        scale "poise" 2496
+        scale "vitality" 14979
+        scale "blood" 11232
+        scale "shock" 7488
+        scale "poise" 7488
         natural "the-larder-hob-fists"
         natural "the-larder-hob-hide"
         natural "fists"

@@ -22,7 +22,7 @@ world {
         xp 548100
         col 700520
         raid-min-level 55
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Bloom Open" hp=4158
         phase 2 below-hp=650 pattern="Vines" hp=4158
         phase 3 below-hp=300 pattern="Seed Fall" hp=3564
@@ -219,18 +219,18 @@ battle {
     }
 
     // The scent comes first and draws the whole raid toward the heart, so a raid that stands apart is not held; a vine drawing back is a lash, and a vine looping wide is a hold. Cut a vine and it comes away whole. When the seed heads shake at the rim, little pitchers sprout in the bowl, and the great petals drawing up and in are the fall of the bloom and not a sleep.
-    species "mother-nepent" body="flowering-plant" doctrine="warden" bulk=12500 tags="plant flowering-plant boss fieldboss" {
+    species "mother-nepent" body="flowering-plant" doctrine="warden" damage-scale=8000 bulk=100000 tags="plant flowering-plant boss fieldboss" {
         attribute "might" 20
         attribute "agility" 6
         attribute "endurance" 20
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 217
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "mother-nepent-vines"
         natural "mother-nepent-hide"
         ability "advance"

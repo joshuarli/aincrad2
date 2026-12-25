@@ -25,7 +25,7 @@ world {
         xp 194155450
         col 6609380
         raid-min-level 97
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Rush" hp=10476
         phase 2 below-hp=500 pattern="The Rut" hp=10476
     }
@@ -107,18 +107,18 @@ battle {
     }
 
     // He has no tell; the first sign is the lowered antlers coming straight across the hall.
-    species "unhunted-stag" body="ox" doctrine="herd" bulk=11000 tags="beast ox boss fieldboss" mirrors-monster="Spareling The Unhunted Stag" {
+    species "unhunted-stag" body="ox" doctrine="herd" damage-scale=8000 bulk=88000 tags="beast ox boss fieldboss" mirrors-monster="Spareling The Unhunted Stag" {
         attribute "might" 20
         attribute "agility" 16
         attribute "endurance" 20
         attribute "perception" 18
-        attribute "experience" 20
+        attribute "experience" 385
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "unhunted-stag-horns"
         natural "unhunted-stag-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 8970100
         col 1605690
         raid-min-level 75
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Shut Fan" hp=5670
         phase 2 below-hp=650 pattern="The Half-Open Fan" hp=5670
         phase 3 below-hp=300 pattern="The Full Fan" hp=4860
@@ -211,18 +211,18 @@ battle {
     }
 
     // A raid sees the stage of the tail by its undersides, which are pale, and the fan opens from the outer edges in: shut, it strikes with the beak; half open, the eyes dazzle; full, the fan sweeps the room. A hedge is not mastered by cutting it back: each limb cut grows back as two within a count, and the raid that cuts is fighting more peacock. The stump is what to cut, and the stump, if it is broken, comes away whole.
-    species "green-peacock" body="effigy" doctrine="bold" bulk=14000 tags="plant effigy boss fieldboss" {
+    species "green-peacock" body="effigy" doctrine="bold" damage-scale=8000 bulk=112000 tags="plant effigy boss fieldboss" {
         attribute "might" 19
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 297
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "green-peacock-shears"
         natural "green-peacock-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 22000
         col 277200
         raid-min-level 32
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Downwind" hp=2419
         phase 2 below-hp=650 pattern="Cull" hp=2419
         phase 3 below-hp=300 pattern="Greymantle" hp=2073
@@ -231,18 +231,18 @@ battle {
     }
 
     // Grass flattening in a line against the wind is him coming; his wolves take the flank, and he takes the rear when the party turns to face them. Break the right forepaw and the grey mantle-tuft comes away whole.
-    species "greymantle-the-wind-wolf" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
+    species "greymantle-the-wind-wolf" body="tailed-quadruped" doctrine="lurk" damage-scale=5400 bulk=48600 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 18
         attribute "agility" 16
         attribute "endurance" 17
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 125
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "greymantle-the-wind-wolf-jaws"
         natural "greymantle-the-wind-wolf-hide"
         ability "advance"

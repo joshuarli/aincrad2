@@ -22,7 +22,7 @@ world {
         xp 339579100
         col 9300080
         raid-min-level 101
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Staff" hp=7211
         phase 2 below-hp=660 pattern="The Sword" hp=6999
         phase 3 below-hp=330 pattern="The Hall (The Usher)" hp=6999
@@ -170,18 +170,18 @@ battle {
     }
 
     // The white staff is the tell in every phase. In the first it points down the stair; in the second the hands show the sword’s line; in the third it strikes the floor three times and rises, and the guards answer from below. The staff is held in the right arm, and its iron shoe comes away with it.
-    species "the-usher" body="statue" doctrine="warden" bulk=11000 tags="statue boss fieldboss" {
+    species "the-usher" body="statue" doctrine="warden" damage-scale=8000 bulk=88000 tags="statue boss fieldboss" {
         attribute "might" 20
         attribute "agility" 15
         attribute "endurance" 19
         attribute "perception" 18
-        attribute "experience" 20
+        attribute "experience" 401
         attribute "will" 20
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4375
-        scale "blood" 3281
-        scale "shock" 2187
-        scale "poise" 2187
+        scale "vitality" 13125
+        scale "blood" 9843
+        scale "shock" 6561
+        scale "poise" 6561
         natural "the-usher-hide"
         carries "the-usher-staff"
         carries "the-usher-sword"

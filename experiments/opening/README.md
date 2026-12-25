@@ -590,3 +590,30 @@ Six fights a size against healthy people of the level: six people win 61 of 84 o
 **The test**: that of Question 26, unchanged, seeds 781 and 783.
 
 **What it can't show, and what to watch.** The world of 10,000 people cleared floor 25 on day 168 with harmless lords, and the band closes on day 170. If the lords of floors 11 to 24 cost it even a few days, it falls out of that band, and the days have to be won back where the way up is searched, not by making the lords harmless again.
+
+**Result: it passes, and goes into the game** ([D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor)). Engine of [D260](../../docs/DECISIONS.md#d260--a-feast-may-open-a-hunt-that-closes-by-itself), 1,000 people, reference, day 0 to 170. Seed 783 was stopped on day 145 by a full disk and carried on with `extend` from day 140.
+
+| | 781 unchanged | 781 `ramp` | 783 unchanged | 783 `ramp` |
+| --- | --- | --- | --- | --- |
+| Floors by day 170 | 27 | 22 | 26 | 22 |
+| Dead on days 120 to 170 | 117 | 99 | 126 | 80 |
+| Ready for the next lord on day 170 | 84 | 113 | 86 | 136 |
+| Floors 11 up where a company was turned back, or somebody died in the lord's room | 0 of 17 | 7 of 12 | 0 of 16 | 7 of 12 |
+| Longest a floor above 10 took, days | 6.0 | 11.1 | 8.9 | 11.8 |
+
+- **A lord is a danger again**: 14 of the 24 lords cost a life or turned somebody back, and it took up to five tries (floor 18 of seed 781). Companies are of 6 to 15 people.
+- **It is not paid in lives**: 179 die late where 243 did, 26% fewer. Part of that is the front being four or five floors lower, so it is no proof of a safer climb.
+- **People grow up faster than lords kill them**: from day 90 to 120, 120 to 150 and 150 to 170, 114, 35 and 20 become ready in both worlds together, while about 25, 12 and 14 die in lords' rooms. The stock of the ready still shrinks after day 120, as it does unchanged, because more of them die exploring.
+- **What it costs is pace**: 44 floors where 53 fell. In these worlds floors 11 to 22 take about seven days each in place of five.
+
+Next is a new world of 10,000 people, which has ten times the people to choose a company from.
+
+## Question 28: how far do real lords slow a world of 10,000?
+
+*Written before the run.*
+
+**What runs**: main with [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), 10,000 people, production profile, one worker, a seed never run before (793), from day 0. It has no twin without the change: it is also the second of the worlds the bands' medians need, and floors 1 to 10 are untouched by D261.
+**How far**: to day 170, then on with `extend` by the rules of Question 23, to day 390, or ten days after floor 40, or 40 days without a floor, or 12 GB of memory.
+**What is asked**, by canon's bands: floor 1 on day 23 to 35, floor 5 on day 48 to 65, 150 to 250 of 1,000 dead by day 30, floor 25 on day 125 to 170, floor 40 on day 300 to 390.
+**What I expect**: floor 40 later than day 246 and still before 300, because the lords of floors 11 to 22 cost the worlds of 1,000 people about two days each. Floor 25 may fall after day 170. That would not take D261 back: harmless lords can't be the way to keep a date. It would mean that floors 6 to 24 take too long for another reason, to be found in what their days are spent on.
+**What would take it back**: a stall below a lord, or more people dying in lords' rooms over thirty days than become ready.

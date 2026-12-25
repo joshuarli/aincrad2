@@ -22,7 +22,7 @@ world {
         xp 18042050
         col 1951760
         raid-min-level 80
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Giddy Round" hp=5529
         phase 2 below-hp=680 pattern="Slow Round" hp=6048
         phase 3 below-hp=330 pattern="Last Sleep" hp=5702
@@ -219,18 +219,18 @@ battle {
     }
 
     // The smell is the first of every surge: the sweet smell thickens before a blow, and which place of the ring the shimmer leans over says where the surge will go. The round runs in three parts and the last is poured from the mark the second ends on, at whoever is standing there. The Hollow's rule that the gas does not climb a hand's height does not hold in the drum, and the raised centre stone is no refuge. The heart of the breath is the part: broken, a bronze mark-knob is found under it.
-    species "sweetdamp-the-cleft-breath" body="ooze" doctrine="bold" bulk=11000 tags="ooze boss fieldboss" {
+    species "sweetdamp-the-cleft-breath" body="ooze" doctrine="bold" damage-scale=8000 bulk=88000 tags="ooze boss fieldboss" {
         attribute "might" 18
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 317
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "sweetdamp-the-cleft-breath-breath"
         natural "sweetdamp-the-cleft-breath-hide"
         ability "advance"

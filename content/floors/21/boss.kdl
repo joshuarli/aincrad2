@@ -22,7 +22,7 @@ world {
         xp 7200
         col 197000
         raid-min-level 24
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="Standing Apart" hp=1814
         phase 2 below-hp=650 pattern="Rack Down" hp=1814
         phase 3 below-hp=300 pattern="The Long Run (Ashrack The Standing Bull)" hp=1555
@@ -231,18 +231,18 @@ battle {
     }
 
     // Steam from both nostrils is the tell, in the coldest place on the floor with the roof's draught coming down the stair. Break the rack and he has nothing of his own left to throw at you, and the long tine comes away whole.
-    species "ashrack-the-standing-bull" body="ox" doctrine="lurk" bulk=9000 tags="beast ox boss fieldboss" {
+    species "ashrack-the-standing-bull" body="ox" doctrine="lurk" damage-scale=4000 bulk=36000 tags="beast ox boss fieldboss" {
         attribute "might" 19
         attribute "agility" 13
         attribute "endurance" 18
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 93
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "ashrack-the-standing-bull-rack"
         natural "ashrack-the-standing-bull-forehooves"
         natural "ashrack-the-standing-bull-hide"

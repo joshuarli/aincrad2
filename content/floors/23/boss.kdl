@@ -22,7 +22,7 @@ world {
         xp 9500
         col 217190
         raid-min-level 26
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="Gate Shut" hp=1965
         phase 2 below-hp=650 pattern="Gate Lifted" hp=1965
         phase 3 below-hp=300 pattern="Lord in the Race" hp=1684
@@ -219,18 +219,18 @@ battle {
     }
 
     // The gaff's hook turning outward is the tell, and the hand held open before it is the setup, not the offer. Break the harpoon arm and the barbed head comes away whole.
-    species "sillgate-the-weir-lord" body="humanoid" doctrine="lurk" bulk=9500 tags="humanoid boss fieldboss" {
+    species "sillgate-the-weir-lord" body="humanoid" doctrine="lurk" damage-scale=4400 bulk=41800 tags="humanoid boss fieldboss" {
         attribute "might" 19
         attribute "agility" 14
         attribute "endurance" 17
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 101
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "sillgate-the-weir-lord-harpoon"
         natural "sillgate-the-weir-lord-gaff"
         natural "sillgate-the-weir-lord-hide"

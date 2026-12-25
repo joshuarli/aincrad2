@@ -22,7 +22,7 @@ world {
         xp 38500
         col 320920
         raid-min-level 36
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Heap" hp=2721
         phase 2 below-hp=650 pattern="The Shallows" hp=2721
         phase 3 below-hp=300 pattern="The Risen River" hp=2332
@@ -228,18 +228,18 @@ battle {
     }
 
     // The heap creaks before he drops, as timber settles, so watch the logs and not the bear. He drops on whoever has climbed furthest, comes down into the water on the steps to fight low where the gravel moves under everyone but him, and in the flood stands at ease; do not follow him up the heap when he climbs. Break the left forepaw, where his claws are mounted, and he has nothing left to fight with, and the long claw comes away whole.
-    species "hurrod-the-drift-bear" body="tailed-quadruped" doctrine="bold" bulk=12500 tags="beast tailed-quadruped boss fieldboss" {
+    species "hurrod-the-drift-bear" body="tailed-quadruped" doctrine="bold" damage-scale=6000 bulk=75000 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 141
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "hurrod-the-drift-bear-claws"
         natural "hurrod-the-drift-bear-hide"
         ability "advance"

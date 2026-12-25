@@ -22,7 +22,7 @@ world {
         xp 146809400
         col 5178630
         raid-min-level 95
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Stoop (Feltwake The Lip Condor)" hp=7790
         phase 2 below-hp=620 pattern="On Foot (Feltwake The Lip Condor)" hp=6560
         phase 3 below-hp=300 pattern="The Open Stair" hp=6150
@@ -203,18 +203,18 @@ battle {
     }
 
     // A taut hide-sound comes from above before the stoop's shadow crosses the stair; once it walks, its mantled wings hold the guard that a broken wing loses.
-    species "feltwake-the-lip-condor" body="bird" doctrine="bold" bulk=9000 tags="bird boss fieldboss" {
+    species "feltwake-the-lip-condor" body="bird" doctrine="bold" damage-scale=8000 bulk=72000 tags="bird boss fieldboss" {
         attribute "might" 19
         attribute "agility" 8
         attribute "endurance" 20
         attribute "perception" 18
-        attribute "experience" 20
+        attribute "experience" 377
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4495
-        scale "blood" 3371
-        scale "shock" 2247
-        scale "poise" 2247
+        scale "vitality" 13485
+        scale "blood" 10113
+        scale "shock" 6741
+        scale "poise" 6741
         natural "feltwake-the-lip-condor-beak"
         natural "feltwake-the-lip-condor-wings"
         natural "feltwake-the-lip-condor-hide"

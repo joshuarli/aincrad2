@@ -22,7 +22,7 @@ world {
         xp 117800
         col 451540
         raid-min-level 44
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Ebb" hp=3326
         phase 2 below-hp=650 pattern="The Rising" hp=3326
         phase 3 below-hp=300 pattern="The Full" hp=2851
@@ -231,18 +231,18 @@ battle {
     }
 
     // The grates in the floor gulp once, the throats' last run, a breath before the water rises. At low water she is not stranded: she lies on the keel of the hall, which is a ramp, and charges down it. Break the plate at the root of her tail and it comes off whole, and with it every named move she has, since her tail carries them all and her jaws only bite.
-    species "orrigan-the-blackwater-gator" body="lizard" doctrine="bold" bulk=13500 tags="lizard boss fieldboss" {
+    species "orrigan-the-blackwater-gator" body="lizard" doctrine="bold" damage-scale=7400 bulk=99900 tags="lizard boss fieldboss" {
         attribute "might" 20
         attribute "agility" 9
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 173
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "orrigan-the-blackwater-gator-tail"
         natural "orrigan-the-blackwater-gator-jaws"
         natural "orrigan-the-blackwater-gator-hide"

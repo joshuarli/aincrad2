@@ -22,7 +22,7 @@ world {
         xp 1676600
         col 985770
         raid-min-level 63
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Standing" hp=4865
         phase 2 below-hp=650 pattern="Leaning" hp=4865
         phase 3 below-hp=300 pattern="Fallen" hp=4170
@@ -214,18 +214,18 @@ battle {
     }
 
     // The foot is the one dark part of the pillar. In Standing the cold pours off it and chills whoever is in the mist, in Leaning it sheds a tower of its own ice across a row of the court, and in Fallen it comes down the court on its side; the story that it falls the way it leans has been wrong for every party that came back.
-    species "the-standing-ice" body="statue" doctrine="bold" bulk=12000 tags="statue boss fieldboss" {
+    species "the-standing-ice" body="statue" doctrine="bold" damage-scale=8000 bulk=96000 tags="statue boss fieldboss" {
         attribute "might" 20
         attribute "agility" 5
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 249
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4596
-        scale "blood" 3447
-        scale "shock" 2298
-        scale "poise" 2298
+        scale "vitality" 13788
+        scale "blood" 10341
+        scale "shock" 6894
+        scale "poise" 6894
         natural "the-standing-ice-slab"
         natural "the-standing-ice-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 3878000
         col 1258080
         raid-min-level 69
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Fleeced" hp=5250
         phase 2 below-hp=650 pattern="The Clip" hp=5250
         phase 3 below-hp=300 pattern="Shorn" hp=4500
@@ -216,18 +216,18 @@ battle {
     }
 
     // The fleece is armour in layers: a stroke drawn down the lie of the wool parts it, and a thrust, or a blow across it, is turned. With the last layer off he is quick and light and hits harder, and his ribs fill before every rush, so the raid that watches the ribs gets out of the way. The horn grown round into the shoulder binds the heaviest mat of the coat, and breaking the horns brings that mat away whole.
-    species "the-unshorn-ram" body="ox" doctrine="bold" bulk=12000 tags="beast ox boss fieldboss" {
+    species "the-unshorn-ram" body="ox" doctrine="bold" damage-scale=8000 bulk=96000 tags="beast ox boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 273
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4528
-        scale "blood" 3396
-        scale "shock" 2264
-        scale "poise" 2264
+        scale "vitality" 13584
+        scale "blood" 10188
+        scale "shock" 6792
+        scale "poise" 6792
         natural "the-unshorn-ram-horns"
         natural "the-unshorn-ram-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 6250
         col 187620
         raid-min-level 23
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Sway" hp=1738
         phase 2 below-hp=650 pattern="The Drop" hp=1738
         phase 3 below-hp=300 pattern="The Meal" hp=1490
@@ -220,18 +220,18 @@ battle {
     }
 
     // The sway is the tell: the strike comes on the forward beat, both forelimbs together, and holds. The wing-cases lift two breaths before she drops, and the left forelimb breaks at the spur and brings the hook away whole.
-    species "the-cork-mantis" body="mantis" doctrine="lurk" bulk=10000 tags="insect mantis boss fieldboss" {
+    species "the-cork-mantis" body="mantis" doctrine="lurk" damage-scale=3800 bulk=38000 tags="insect mantis boss fieldboss" {
         attribute "might" 17
         attribute "agility" 14
         attribute "endurance" 16
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 89
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-cork-mantis-forelimbs"
         natural "the-cork-mantis-hide"
         ability "advance"

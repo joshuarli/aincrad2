@@ -22,7 +22,7 @@ world {
         xp 1800
         col 133300
         raid-min-level 14
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Hang" hp=1050
         phase 2 below-hp=650 pattern="The Round" hp=1050
         phase 3 below-hp=300 pattern="The Low Roost" hp=900
@@ -213,18 +213,18 @@ battle {
     }
 
     // The beam creaks as her weight leaves it and the wings rustle like a sail let out; step from under the screw-head at the creak, and break the thumb-claw of her left wing, since it is the hook she holds a fighter by.
-    species "the-roost-mother" body="bat" doctrine="lurk" bulk=11000 tags="beast bat boss fieldboss" {
+    species "the-roost-mother" body="bat" doctrine="lurk" damage-scale=2400 bulk=26400 tags="beast bat boss fieldboss" {
         attribute "might" 17
         attribute "agility" 14
         attribute "endurance" 16
         attribute "perception" 14
-        attribute "experience" 14
+        attribute "experience" 53
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4464
-        scale "blood" 3348
-        scale "shock" 2232
-        scale "poise" 2232
+        scale "vitality" 13392
+        scale "blood" 10044
+        scale "shock" 6696
+        scale "poise" 6696
         natural "the-roost-mother-wings"
         natural "the-roost-mother-thumb-claw"
         natural "the-roost-mother-hide"

@@ -53,7 +53,10 @@ floor for `stall-days` after its stair opened, ends the run as stalled (all in
 **Levels.** In the shipped floors, ordinary creatures stand near the floor number, so the
 front starts each floor inside its content. A floor boss asks for a raid led by someone
 above the floor number (`raid-min-size`, `raid-min-level` in each `boss.kdl`); a field boss
-lets a party in near the floor number. Level costs grow by `xp-growth` each level, and hit
+lets a party in near the floor number. Above floor 10 a lord's measure (experience, force, bulk, staying
+power and the company he asks) comes from his floor and level, by `lord_measure` in `crates/cards/src/frontier_scale.rs`
+([D261](DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor)), and a test holds the experience,
+force and company in every `boss.kdl` to it. Level costs grow by `xp-growth` each level, and hit
 points grow by a fixed amount each level. Floors 11 to 100 follow [LADDER.md](LADDER.md).
 
 **What a floor asks.** A floor is long because there is more to do before its boss can

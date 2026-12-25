@@ -22,7 +22,7 @@ world {
         xp 14500
         col 239450
         raid-min-level 29
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Stoop" hp=2192
         phase 2 below-hp=650 pattern="Column Walk" hp=2192
         phase 3 below-hp=300 pattern="Standing Tall" hp=1879
@@ -221,18 +221,18 @@ battle {
     }
 
     // A shoulder dropping is the tell of the stoop and of the empty hand alike; breaking the right arm, the thrower's, frees the worn cairn-stone of his hand but does not take the throw from him.
-    species "dunrach-the-tallest" body="giant" doctrine="bold" bulk=14000 tags="giant boss fieldboss" {
+    species "dunrach-the-tallest" body="giant" doctrine="bold" damage-scale=9600 bulk=134400 tags="giant boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 113
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 54000
+        scale "blood" 40500
+        scale "shock" 27000
+        scale "poise" 27000
         natural "dunrach-the-tallest-stones"
         natural "dunrach-the-tallest-hide"
         natural "fists"

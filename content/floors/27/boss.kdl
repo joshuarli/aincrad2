@@ -22,7 +22,7 @@ world {
         xp 19150
         col 263990
         raid-min-level 31
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Full Lamps" hp=2343
         phase 2 below-hp=650 pattern="Snuffing" hp=2343
         phase 3 below-hp=300 pattern="Dark Gallery" hp=2008
@@ -225,18 +225,18 @@ battle {
     }
 
     // The smell of a snuffed wick is the tell, and it comes before the pole does. He does not snuff the lamps in the order they were lit, so standing by the last lit is no shelter: he puts out the one nearest the raid. The hand that holds the pole breaks, and the pole comes away whole.
-    species "sootwick-the-lamp-lord" body="humanoid" doctrine="warden" bulk=10000 tags="humanoid boss fieldboss" {
+    species "sootwick-the-lamp-lord" body="humanoid" doctrine="warden" damage-scale=5200 bulk=52000 tags="humanoid boss fieldboss" {
         attribute "might" 16
         attribute "agility" 13
         attribute "endurance" 17
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 121
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "sootwick-the-lamp-lord-pole"
         natural "sootwick-the-lamp-lord-hands"
         natural "sootwick-the-lamp-lord-hide"

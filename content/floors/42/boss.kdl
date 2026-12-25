@@ -22,7 +22,7 @@ world {
         xp 236950
         col 548910
         raid-min-level 49
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Chimney" hp=3704
         phase 2 below-hp=650 pattern="The Gallery" hp=3704
         phase 3 below-hp=300 pattern="The Broken Wall" hp=3175
@@ -223,18 +223,18 @@ battle {
     }
 
     // The swelling in her body is her coil round the clutch, and she is warming it by shivering, so she is quick and not slow. Her jaw is the part to break: break the head and her biting moves go with it, and the jaw comes away whole.
-    species "the-cathedral-python" body="serpent" doctrine="bold" bulk=9500 tags="serpent boss fieldboss" {
+    species "the-cathedral-python" body="serpent" doctrine="bold" damage-scale=8000 bulk=76000 tags="serpent boss fieldboss" {
         attribute "might" 19
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 193
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-cathedral-python-jaws"
         natural "the-cathedral-python-coils"
         natural "the-cathedral-python-hide"

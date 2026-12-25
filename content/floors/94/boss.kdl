@@ -22,7 +22,7 @@ world {
         xp 223278800
         col 6939890
         raid-min-level 98
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Stock" hp=7140
         phase 2 below-hp=660 pattern="The Scions" hp=6930
         phase 3 below-hp=330 pattern="The Roots (Graftwick The Scion Tree)" hp=6930
@@ -124,18 +124,18 @@ battle {
     }
 
     // A limb changes colour a breath before it acts. The Head sinking inside its curb warns that the roots are taking the yard.
-    species "scion-tree" body="scion-tree" doctrine="bold" bulk=14000 tags="plant scion-tree boss fieldboss" {
+    species "scion-tree" body="scion-tree" doctrine="bold" damage-scale=8000 bulk=112000 tags="plant scion-tree boss fieldboss" {
         attribute "might" 15
         attribute "agility" 12
         attribute "endurance" 16
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 389
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4464
-        scale "blood" 3348
-        scale "shock" 2232
-        scale "poise" 2232
+        scale "vitality" 13392
+        scale "blood" 10044
+        scale "shock" 6696
+        scale "poise" 6696
         natural "scion-tree-natural-weapon"
         natural "scion-tree-hide"
         ability "advance"

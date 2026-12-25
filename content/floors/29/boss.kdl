@@ -22,7 +22,7 @@ world {
         xp 25300
         col 291080
         raid-min-level 33
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Hummock" hp=2494
         phase 2 below-hp=650 pattern="The Pool Wave" hp=2494
         phase 3 below-hp=300 pattern="The Mire Run" hp=2138
@@ -235,18 +235,18 @@ battle {
     }
 
     // Bubbles rising through the moss are the tell: they come before the mound moves and before every rush. The moss mat on his back sheds the first blows, and when it is broken it comes away whole.
-    species "thatchback-the-mire-bear" body="quadruped" doctrine="lurk" bulk=11000 tags="beast quadruped boss fieldboss" {
+    species "thatchback-the-mire-bear" body="quadruped" doctrine="lurk" damage-scale=5600 bulk=61600 tags="beast quadruped boss fieldboss" {
         attribute "might" 19
         attribute "agility" 9
         attribute "endurance" 19
         attribute "perception" 11
-        attribute "experience" 20
+        attribute "experience" 129
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "thatchback-the-mire-bear-jaws"
         natural "thatchback-the-mire-bear-paws"
         natural "thatchback-the-mire-bear-hide"

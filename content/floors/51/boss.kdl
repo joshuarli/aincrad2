@@ -22,7 +22,7 @@ world {
         xp 1102400
         col 851530
         raid-min-level 60
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="At the Throat" hp=4536
         phase 2 below-hp=650 pattern="Slag Run" hp=4536
         phase 3 below-hp=300 pattern="Stopped Up" hp=3888
@@ -208,18 +208,18 @@ battle {
     }
 
     // He rings the bar on the planks before every thrust and his band answers the ring, so the ring is the call to step aside. When he draws the bar to his hip he is not lifting the plug; he is winding up the low sweep, and nobody is open. Break the right arm and the bar comes away whole.
-    species "the-tapper" body="humanoid" doctrine="bold" bulk=9000 tags="humanoid boss fieldboss" {
+    species "the-tapper" body="humanoid" doctrine="bold" damage-scale=8000 bulk=72000 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 11
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 237
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-tapper-tapping-bar"
         natural "the-tapper-hide"
         natural "fists"

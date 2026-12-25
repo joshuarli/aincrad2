@@ -22,7 +22,7 @@ world {
         xp 31555700
         col 2259400
         raid-min-level 84
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Knotted" hp=6531
         phase 2 below-hp=640 pattern="Unwound (Senthal The Flood Knot)" hp=6168
         phase 3 below-hp=300 pattern="Down the Shaft" hp=5443
@@ -212,18 +212,18 @@ battle {
     }
 
     // Its first coils turn slowly and take whoever stands against them; paid out, the lines sweep the landing and for a breath the heart of the ball lies bare; poured over the lip, it comes up the walls under the stair. It is never cold at the top of the Catch, and the slow turn of the ball is no sign of a sleeper. The heart-skin comes off the rear clump when it is broken.
-    species "senthal-the-flood-knot" body="swarm" doctrine="warden" bulk=12000 tags="serpent swarm boss fieldboss" {
+    species "senthal-the-flood-knot" body="swarm" doctrine="warden" damage-scale=8000 bulk=96000 tags="serpent swarm boss fieldboss" {
         attribute "might" 19
         attribute "agility" 9
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 333
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "senthal-the-flood-knot-coils"
         natural "senthal-the-flood-knot-hide"
         ability "advance"

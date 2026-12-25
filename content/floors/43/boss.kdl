@@ -22,7 +22,7 @@ world {
         xp 272500
         col 576330
         raid-min-level 50
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Fork" hp=3780
         phase 2 below-hp=650 pattern="The Hollow Passage" hp=3780
         phase 3 below-hp=300 pattern="The Bare Crown" hp=3240
@@ -230,18 +230,18 @@ battle {
     }
 
     // The tail is the tell: it hangs still from the fork, and a breath before the drop it stops hanging and lifts. A fighter he downs is hauled into the next fork and is pinned there until the leopard is dealt with. The claws of the right forepaw, which he hauls with, are the part to break; they come away whole, four hooks the length of a finger.
-    species "fever-leopard" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
+    species "fever-leopard" body="tailed-quadruped" doctrine="lurk" damage-scale=8000 bulk=72000 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 20
         attribute "agility" 19
         attribute "endurance" 18
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 197
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "fever-leopard-claws"
         natural "fever-leopard-hide"
         ability "advance"

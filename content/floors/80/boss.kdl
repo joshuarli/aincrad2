@@ -22,7 +22,7 @@ world {
         xp 83938750
         col 3505080
         raid-min-level 91
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Three in Turn" hp=6879
         phase 2 below-hp=650 pattern="The Bark" hp=6879
         phase 3 below-hp=300 pattern="Held Ground" hp=5896
@@ -219,18 +219,18 @@ battle {
     }
 
     // The middle bull throws his head back and barks before any of the three goes, and the bull that humps up the sand first is the one the bark was for. In the Bachelor Sand the left-hand bull goes first; on the warm sand of the bowl the order has been kept so long it is not in any bull. The bark shakes the raid and the rolls clear the front of it, and with the two flankers out of it he plants his foreflippers and rushes alone. The head is the part: the mane comes off it whole.
-    species "kamavu-the-middle-bull" body="seal" doctrine="unafraid" bulk=13000 tags="seal boss fieldboss" {
+    species "kamavu-the-middle-bull" body="seal" doctrine="unafraid" damage-scale=8000 bulk=104000 tags="seal boss fieldboss" {
         attribute "might" 20
         attribute "agility" 9
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 361
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "kamavu-the-middle-bull-chest"
         natural "kamavu-the-middle-bull-hide"
         ability "advance"

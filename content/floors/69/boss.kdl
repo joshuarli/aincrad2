@@ -22,7 +22,7 @@ world {
         xp 20748400
         col 2049320
         raid-min-level 81
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Count" hp=6123
         phase 2 below-hp=650 pattern="Halt" hp=6123
         phase 3 below-hp=300 pattern="Gate" hp=5248
@@ -220,18 +220,18 @@ battle {
     }
 
     // The bell rings once for each fighter he reaches. When the staff is planted the sand rises round the slab like a tide, and when he leaves the front altogether and walks out across the court the raid is bogged and he is not. The slab is his, and standing on it does not keep the raid from the blow. The staff comes away whole if the arm is broken.
-    species "the-caravan-warden" body="statue" doctrine="bold" bulk=12500 tags="statue boss fieldboss" {
+    species "the-caravan-warden" body="statue" doctrine="bold" damage-scale=8000 bulk=100000 tags="statue boss fieldboss" {
         attribute "might" 20
         attribute "agility" 10
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 321
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-caravan-warden-staff"
         natural "the-caravan-warden-hide"
         ability "advance"

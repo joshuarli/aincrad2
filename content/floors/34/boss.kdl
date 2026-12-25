@@ -22,7 +22,7 @@ world {
         xp 58550
         col 371480
         raid-min-level 39
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Mat" hp=2948
         phase 2 below-hp=650 pattern="The Cords" hp=2948
         phase 3 below-hp=300 pattern="The Fruiting" hp=2527
@@ -217,18 +217,18 @@ battle {
     }
 
     // A pale ring lifts on the mat a breath before a stalk comes up under whoever is standing still, so keep moving. Nothing in the room is separate from the rest: cut a corner cord and the next wakes and closes on the cutter. Break the heart stalk in the middle, the oldest, and a cord comes away whole.
-    species "armund-the-underroot" body="fungus" doctrine="bold" bulk=11000 tags="fungus boss fieldboss" {
+    species "armund-the-underroot" body="fungus" doctrine="bold" damage-scale=6600 bulk=72600 tags="fungus boss fieldboss" {
         attribute "might" 18
         attribute "agility" 6
         attribute "endurance" 19
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 153
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "armund-the-underroot-stalks"
         natural "armund-the-underroot-spore"
         natural "armund-the-underroot-hide"

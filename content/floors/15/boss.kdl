@@ -22,7 +22,7 @@ world {
         xp 2700
         col 146980
         raid-min-level 17
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Sunward Hole" hp=1277
         phase 2 below-hp=650 pattern="The Turn" hp=1277
         phase 3 below-hp=300 pattern="The Pair on the Flags" hp=1095
@@ -213,18 +213,18 @@ battle {
     }
 
     // Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his head and every bite he has goes with it, and the long left fang comes away whole.
-    species "the-old-adder" body="serpent" doctrine="lurk" bulk=9000 tags="serpent boss fieldboss" {
+    species "the-old-adder" body="serpent" doctrine="lurk" damage-scale=2800 bulk=25200 tags="serpent boss fieldboss" {
         attribute "might" 17
         attribute "agility" 18
         attribute "endurance" 16
         attribute "perception" 14
-        attribute "experience" 17
+        attribute "experience" 65
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4473
-        scale "blood" 3354
-        scale "shock" 2236
-        scale "poise" 2236
+        scale "vitality" 13419
+        scale "blood" 10062
+        scale "shock" 6708
+        scale "poise" 6708
         natural "the-old-adder-fangs"
         natural "the-old-adder-hide"
         ability "advance"

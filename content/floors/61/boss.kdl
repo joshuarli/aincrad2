@@ -22,7 +22,7 @@ world {
         xp 5898000
         col 1387090
         raid-min-level 72
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Petition" hp=5443
         phase 2 below-hp=650 pattern="Writ" hp=5443
         phase 3 below-hp=300 pattern="Seal" hp=4665
@@ -209,18 +209,18 @@ battle {
     }
 
     // Each stamp leaves its print in the dust of the floor, bright where the marble shows, and the seal falls first on the old print: the print just left is the worst place to stand. Seated he stamps down on whoever stands before the chair, risen he throws scroll cases down the length of the room, and in the third phase he comes down off the dais with the seal held high. His hide is poorest against weight. Break the seal arm and the seal-matrix comes away whole.
-    species "the-chancellor" body="statue" doctrine="warden" bulk=9800 tags="statue boss fieldboss" {
+    species "the-chancellor" body="statue" doctrine="warden" damage-scale=8000 bulk=78400 tags="statue boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 285
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-chancellor-seal"
         natural "the-chancellor-scroll-cases"
         natural "the-chancellor-hide"

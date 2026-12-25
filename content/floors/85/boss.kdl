@@ -22,7 +22,7 @@ world {
         xp 111009000
         col 4473490
         raid-min-level 93
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Shut (Ringhouse The Shell Hermit)" hp=7231
         phase 2 below-hp=640 pattern="Out of the House" hp=6829
         phase 3 below-hp=300 pattern="Cracked House" hp=6026
@@ -217,18 +217,18 @@ battle {
     }
 
     // The shaft draws in a breath before every heave, and he moves on it: the dome rocks back to ram, or he leaves the house and climbs. The door claw is taken from a broken foreleg, and the empty house is not a trap but a weapon.
-    species "ringhouse-the-shell-hermit" body="turtle" doctrine="warden" bulk=9000 tags="turtle boss fieldboss" {
+    species "ringhouse-the-shell-hermit" body="turtle" doctrine="warden" damage-scale=8000 bulk=72000 tags="turtle boss fieldboss" {
         attribute "might" 20
         attribute "agility" 8
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 369
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "ringhouse-the-shell-hermit-door-claw"
         natural "ringhouse-the-shell-hermit-cutting-claw"
         natural "ringhouse-the-shell-hermit-hide"

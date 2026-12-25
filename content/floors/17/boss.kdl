@@ -22,7 +22,7 @@ world {
         xp 3600
         col 162070
         raid-min-level 19
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Formation" hp=1435
         phase 2 below-hp=650 pattern="The Roll" hp=1435
         phase 3 below-hp=300 pattern="Bare" hp=1230
@@ -224,18 +224,18 @@ battle {
     }
 
     // It moves only when something crosses the thread of the drip, so cross it quickly; the cracks in the shell are seams the calcite has filled, the thickest part of it, and the thin plates lie between them.
-    species "the-flowstone-beetle" body="insect" doctrine="bold" bulk=10500 tags="insect boss fieldboss" {
+    species "the-flowstone-beetle" body="insect" doctrine="bold" damage-scale=3200 bulk=33600 tags="insect boss fieldboss" {
         attribute "might" 19
         attribute "agility" 7
         attribute "endurance" 20
         attribute "perception" 8
-        attribute "experience" 19
+        attribute "experience" 73
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4495
-        scale "blood" 3371
-        scale "shock" 2247
-        scale "poise" 2247
+        scale "vitality" 13485
+        scale "blood" 10113
+        scale "shock" 6741
+        scale "poise" 6741
         natural "the-flowstone-beetle-jaws"
         natural "the-flowstone-beetle-forelegs"
         natural "the-flowstone-beetle-hide"

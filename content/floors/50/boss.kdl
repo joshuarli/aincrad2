@@ -22,7 +22,7 @@ world {
         xp 958600
         col 810960
         raid-min-level 59
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Counter" hp=4956
         phase 2 below-hp=650 pattern="The Walk (The Long Coat)" hp=4956
         phase 3 below-hp=300 pattern="The Ledger Shut" hp=4248
@@ -220,18 +220,18 @@ battle {
     }
 
     // At the counter he speaks in prices and holds a coin out; the fighter who reaches across for it is bitten at the hand, and the coin buys nothing. When he comes out from behind the counter the crowd spills from the sleeves, and when the coat falls each clump of it fights on. The coat is the part to break: it is the stuffing of the figure, and a broken coat comes away whole.
-    species "the-long-coat" body="effigy" doctrine="bold" bulk=9000 tags="effigy boss fieldboss" {
+    species "the-long-coat" body="effigy" doctrine="bold" damage-scale=16000 bulk=144000 tags="effigy boss fieldboss" {
         attribute "might" 19
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 233
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 5000
-        scale "blood" 3750
-        scale "shock" 2500
-        scale "poise" 2500
+        scale "vitality" 60000
+        scale "blood" 45000
+        scale "shock" 30000
+        scale "poise" 30000
         natural "the-long-coat-mouths"
         natural "the-long-coat-hide"
         ability "advance"

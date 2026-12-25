@@ -22,7 +22,7 @@ world {
         xp 1550
         col 127000
         raid-min-level 13
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Door" hp=980
         phase 2 below-hp=650 pattern="The Hearth" hp=980
         phase 3 below-hp=300 pattern="The Hall" hp=840
@@ -219,18 +219,18 @@ battle {
     }
 
     // He fights in three places, each further from the door and each better for him: the hook for the lead fighter's leg in the doorway, a rap of the poker before every blow at the hearth, and the whole house behind him in the hall. Do not drag him over the sill and trust it to weaken him: his keeping ends at the hedge round the garth, and not at the door. Break the billhook hand and the hook is out of his reach.
-    species "the-hall-hob" body="humanoid" doctrine="skilled" bulk=9000 tags="humanoid boss fieldboss" {
+    species "the-hall-hob" body="humanoid" doctrine="skilled" damage-scale=2200 bulk=19800 tags="humanoid boss fieldboss" {
         attribute "might" 16
         attribute "agility" 13
         attribute "endurance" 17
         attribute "perception" 14
-        attribute "experience" 13
+        attribute "experience" 49
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4487
-        scale "blood" 3365
-        scale "shock" 2243
-        scale "poise" 2243
+        scale "vitality" 13461
+        scale "blood" 10095
+        scale "shock" 6729
+        scale "poise" 6729
         natural "the-hall-hob-hide"
         carries "the-hall-hob-billhook"
         carries "the-hall-hob-poker"

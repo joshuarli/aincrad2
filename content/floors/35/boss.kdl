@@ -22,7 +22,7 @@ world {
         xp 77450
         col 390050
         raid-min-level 41
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The First Answer" hp=3099
         phase 2 below-hp=650 pattern="The Second Answer" hp=3099
         phase 3 below-hp=300 pattern="The Last Answer" hp=2656
@@ -217,18 +217,18 @@ battle {
     }
 
     // Each blow opens with the tell of one of the floor's creatures and ends with the same swelling of the throat, so a raid that has learned the ordinary creatures is wrong about it in the way it expects; wait for the throat and not for the first sign. Break the head and the voices stop with it, and the throat bone comes away whole, pale and hollow, and rings when it is struck.
-    species "ouran-the-answerer" body="bird" doctrine="bold" bulk=9500 tags="bird boss fieldboss" {
+    species "ouran-the-answerer" body="bird" doctrine="bold" damage-scale=6800 bulk=64600 tags="bird boss fieldboss" {
         attribute "might" 17
         attribute "agility" 17
         attribute "endurance" 17
         attribute "perception" 19
-        attribute "experience" 20
+        attribute "experience" 161
         attribute "will" 20
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "ouran-the-answerer-beak"
         natural "ouran-the-answerer-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 476600
         col 667190
         raid-min-level 54
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Garden" hp=4082
         phase 2 below-hp=650 pattern="The Brood" hp=4082
         phase 3 below-hp=300 pattern="The Flight" hp=3499
@@ -224,18 +224,18 @@ battle {
     }
 
     // She cannot move, so the fight is what the colony does round her. The spore thickens in the garden, the laying brings a wave of workers, and the winged queens and males leave her in a cloud that hides the chamber. The abdomen is where she lays and where her blows ride; break it and it comes away as a plate. Do not take her fall for the end of the fight: the workers of the Hill do not stop.
-    species "hill-mother" body="crawler" doctrine="warden" bulk=14000 tags="insect crawler boss fieldboss" {
+    species "hill-mother" body="crawler" doctrine="warden" damage-scale=8000 bulk=112000 tags="insect crawler boss fieldboss" {
         attribute "might" 19
         attribute "agility" 4
         attribute "endurance" 20
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 213
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "hill-mother-abdomen"
         natural "hill-mother-hide"
         ability "advance"

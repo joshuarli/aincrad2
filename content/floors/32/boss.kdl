@@ -22,7 +22,7 @@ world {
         xp 44300
         col 336950
         raid-min-level 37
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Beat" hp=2797
         phase 2 below-hp=650 pattern="The Shed" hp=2797
         phase 3 below-hp=300 pattern="The Veil" hp=2397
@@ -229,18 +229,18 @@ battle {
     }
 
     // The beat of her wing is a slow soft knock like a hand on a hollow log, and the front rank asks with a stave on the stone and the rear rank answers; a rank that does not answer has been taken. Break the forewing, the beating one, and the plate of scale comes off whole; the break takes no move from her and the fight goes on as it was.
-    species "ulmeth-the-veil-moth" body="insect" doctrine="lurk" bulk=11000 tags="insect boss fieldboss" {
+    species "ulmeth-the-veil-moth" body="insect" doctrine="lurk" damage-scale=6200 bulk=68200 tags="insect boss fieldboss" {
         attribute "might" 13
         attribute "agility" 17
         attribute "endurance" 18
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 145
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "ulmeth-the-veil-moth-wings"
         natural "ulmeth-the-veil-moth-hide"
         ability "advance"

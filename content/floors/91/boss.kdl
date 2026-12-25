@@ -22,7 +22,7 @@ world {
         xp 168830850
         col 5994890
         raid-min-level 96
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Yard" hp=7257
         phase 2 below-hp=650 pattern="The Headland" hp=7257
         phase 3 below-hp=300 pattern="The Gate" hp=6220
@@ -157,18 +157,18 @@ battle {
     }
 
     // The point of the goad marks the beast he sends. When he grips the broken yoke-bar, he is about to drive it along the rut; the keys ring when he walks.
-    species "the-head-drover" body="humanoid" doctrine="captain" bulk=12000 tags="humanoid boss fieldboss" {
+    species "the-head-drover" body="humanoid" doctrine="captain" damage-scale=8000 bulk=96000 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 381
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-head-drover-goad"
         natural "the-head-drover-hide"
         natural "fists"

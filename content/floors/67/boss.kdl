@@ -22,7 +22,7 @@ world {
         xp 15688750
         col 1858820
         raid-min-level 79
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Roots" hp=5972
         phase 2 below-hp=650 pattern="Boughs" hp=5972
         phase 3 below-hp=300 pattern="Fall" hp=5119
@@ -213,18 +213,18 @@ battle {
     }
 
     // It fights in three: the roots of the hall floor first, then boughs and fruit dropped from the roof beams, then the root-pillars pulled one after another and the roof brought down in stages. The thick pillar-root that comes down through the middle of the hall is a pillar, not a heart; cut it and the fig shudders and drops its leaves, and the roof comes down where the pillar was.
-    species "fig-steward" body="plant" doctrine="warden" bulk=14000 tags="plant boss fieldboss" {
+    species "fig-steward" body="plant" doctrine="warden" damage-scale=8000 bulk=112000 tags="plant boss fieldboss" {
         attribute "might" 20
         attribute "agility" 4
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 313
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "fig-steward-roots"
         natural "fig-steward-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 63469750
         col 2883620
         raid-min-level 89
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Laid Flat" hp=7689
         phase 2 below-hp=600 pattern="Drawn Up" hp=6151
         phase 3 below-hp=280 pattern="Spread Thin" hp=5382
@@ -218,18 +218,18 @@ battle {
     }
 
     // The ledges of the Round are silent from the first step, and a stone dropped on it rings, because rain lies a hand deep on the skin; the ring is the only honest sign and the Round is the one place it lies. The lip-take is a heavy fold that pins a fighter to the knee, and the fold between digests him. As the cloud thickens it stands up the wall and comes down on the raid; as its life falls it runs thin across the whole floor. The core is the part: a bright disc in the middle of the Round where the sky lies brightest.
-    species "rairumi-the-round-tarn" body="ooze" doctrine="lurk" bulk=9500 tags="ooze boss fieldboss" {
+    species "rairumi-the-round-tarn" body="ooze" doctrine="lurk" damage-scale=8000 bulk=76000 tags="ooze boss fieldboss" {
         attribute "might" 20
         attribute "agility" 4
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 353
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "rairumi-the-round-tarn-fold"
         natural "rairumi-the-round-tarn-hide"
         ability "advance"

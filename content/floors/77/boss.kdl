@@ -22,7 +22,7 @@ world {
         xp 63469750
         col 3027860
         raid-min-level 89
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Full" hp=6615
         phase 2 below-hp=650 pattern="Tapped" hp=6615
         phase 3 below-hp=300 pattern="Spent" hp=5670
@@ -219,18 +219,18 @@ battle {
     }
 
     // The bark of the bowl sweats in beads before a limb comes down, and the seam in the trunk wall darkens and weeps before the bowl runs over: the year's water goes out of it in one go, and a tree that has let it go is dry, loud in the limb and brittle. Drawing its plug does not drain it, since the roots run down the wall of the flask to the Great Well and it drinks as fast as it is drawn. The roots are the part: the bung of the cistern comes out of them whole.
-    species "talahar-the-fat-tree" body="plant" doctrine="bold" bulk=14000 tags="plant boss fieldboss" {
+    species "talahar-the-fat-tree" body="plant" doctrine="bold" damage-scale=8000 bulk=112000 tags="plant boss fieldboss" {
         attribute "might" 20
         attribute "agility" 3
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 353
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4424
-        scale "blood" 3318
-        scale "shock" 2212
-        scale "poise" 2212
+        scale "vitality" 13272
+        scale "blood" 9954
+        scale "shock" 6636
+        scale "poise" 6636
         natural "talahar-the-fat-tree-limbs"
         natural "talahar-the-fat-tree-hide"
         ability "advance"

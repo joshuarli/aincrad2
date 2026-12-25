@@ -22,7 +22,7 @@ world {
         xp 2217250
         col 1035050
         raid-min-level 65
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Perched" hp=4914
         phase 2 below-hp=650 pattern="Shard Breath" hp=4914
         phase 3 below-hp=300 pattern="Stoop" hp=4212
@@ -221,18 +221,18 @@ battle {
     }
 
     // The throat glitters a count before the breath, and the wings are folded when it comes: they spread for the sweep and not for the breath, so there is no shelter under them. A wing broken grounds it, and the crest, broken whole, is the key the smith wants.
-    species "the-dragon" body="dragon" doctrine="bold" bulk=12500 tags="dragon boss fieldboss" {
+    species "the-dragon" body="dragon" doctrine="bold" damage-scale=8000 bulk=100000 tags="dragon boss fieldboss" {
         attribute "might" 20
         attribute "agility" 14
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 257
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-dragon-breath"
         natural "the-dragon-hide"
         ability "advance"

@@ -19,7 +19,7 @@ world {
         xp 168830850
         col 5709430
         raid-min-level 96
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Pugroll Roll" hp=10500
         phase 2 below-hp=500 pattern="Pugroll Wetting" hp=10500
     }
@@ -203,18 +203,18 @@ battle {
     }
 
     // A dark patch spreads across the ball before it is wetted and set. A fighter inside a passing niche is missed by the roll; once the ball sets, Pugroll comes round one side at a time, and its comb-spurred hind legs are the part that turns it.
-    species "pugroll-the-ball-beetle" body="insect" doctrine="bold" bulk=14000 tags="beetle insect boss fieldboss" {
+    species "pugroll-the-ball-beetle" body="insect" doctrine="bold" damage-scale=8000 bulk=112000 tags="beetle insect boss fieldboss" {
         attribute "might" 20
         attribute "agility" 11
         attribute "endurance" 20
         attribute "perception" 18
-        attribute "experience" 20
+        attribute "experience" 381
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4557
-        scale "blood" 3417
-        scale "shock" 2278
-        scale "poise" 2278
+        scale "vitality" 13671
+        scale "blood" 10251
+        scale "shock" 6834
+        scale "poise" 6834
         natural "pugroll-the-ball-beetle-mandibles"
         natural "pugroll-the-ball-beetle-ball"
         natural "pugroll-the-ball-beetle-hide"

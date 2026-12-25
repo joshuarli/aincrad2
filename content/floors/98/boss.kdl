@@ -19,7 +19,7 @@ world {
         xp 295286200
         col 8435480
         raid-min-level 100
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Pace" hp=12000
         phase 2 below-hp=500 pattern="The Rail" hp=12000
     }
@@ -137,18 +137,18 @@ battle {
     }
 
     // In The Pace, watch the shadow crossing the cloud to see the tiger's direction a round early. In The Rail, the near forepaw drives the slam; break it and the tiger can no longer fight from the coping.
-    species "the-gallery-tiger" body="floor-98-cat" doctrine="skilled" bulk=9000 tags="beast quadruped floor-98-cat boss fieldboss" {
+    species "the-gallery-tiger" body="floor-98-cat" doctrine="skilled" damage-scale=8000 bulk=72000 tags="beast quadruped floor-98-cat boss fieldboss" {
         attribute "might" 19
         attribute "agility" 18
         attribute "endurance" 18
         attribute "perception" 19
-        attribute "experience" 20
+        attribute "experience" 397
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 5000
-        scale "blood" 3750
-        scale "shock" 2500
-        scale "poise" 2500
+        scale "vitality" 15000
+        scale "blood" 11250
+        scale "shock" 7500
+        scale "poise" 7500
         natural "the-gallery-tiger-claws"
         natural "the-gallery-tiger-hide"
         ability "advance"

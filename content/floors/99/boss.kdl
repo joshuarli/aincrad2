@@ -19,7 +19,7 @@ world {
         xp 295286200
         col 8857250
         raid-min-level 100
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Wind" hp=10800
         phase 2 below-hp=500 pattern="The Calm" hp=10800
     }
@@ -114,18 +114,18 @@ battle {
     }
 
     // The head held high signals the turn to wind. The wing carries the rise and sweep; broken, the bird cannot rise on a gust.
-    species "the-roof-albatross" body="bird" doctrine="opportunist" bulk=12000 tags="bird boss fieldboss" {
+    species "the-roof-albatross" body="bird" doctrine="opportunist" damage-scale=8000 bulk=96000 tags="bird boss fieldboss" {
         attribute "might" 20
         attribute "agility" 16
         attribute "endurance" 20
         attribute "perception" 19
-        attribute "experience" 20
+        attribute "experience" 397
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-roof-albatross-weapon"
         natural "the-roof-albatross-hide"
         ability "advance"

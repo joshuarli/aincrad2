@@ -22,7 +22,7 @@ world {
         xp 1457900
         col 938830
         raid-min-level 62
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="In Harness" hp=4687
         phase 2 below-hp=650 pattern="Traces Cut" hp=4687
         phase 3 below-hp=300 pattern="Lead Alone" hp=4017
@@ -213,18 +213,18 @@ battle {
     }
 
     // The slack of his trace is the tell: it hangs in a curve while the team circles and goes straight a breath before he cuts across the ring. The sledge is only the cover the team runs behind, and the dogs bite as they pass it. Each trace the raid cuts frees a dog that runs alone; break the lead trace and the team splits, and the braided trace comes away whole.
-    species "lead-dog" body="quadruped" doctrine="bold" bulk=9200 tags="beast quadruped boss fieldboss" {
+    species "lead-dog" body="quadruped" doctrine="bold" damage-scale=8000 bulk=73600 tags="beast quadruped boss fieldboss" {
         attribute "might" 19
         attribute "agility" 16
         attribute "endurance" 18
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 245
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "lead-dog-teeth"
         natural "lead-dog-hide"
         ability "advance"

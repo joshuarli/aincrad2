@@ -22,7 +22,7 @@ world {
         xp 313350
         col 605160
         raid-min-level 51
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Gorging" hp=3855
         phase 2 below-hp=650 pattern="Honey-Drunk" hp=3855
         phase 3 below-hp=300 pattern="Sour" hp=3304
@@ -202,18 +202,18 @@ battle {
     }
 
     // He drinks with his eyes shut, and the lurch has a direction: toward the low side of the hall, where the honey pools. His stumble is a fall with his whole weight in it, not a collapse, and the fighters who rush him when he stumbles are under it. When the eyes open clear he is sober and quick. Break the left forepaw and it comes away whole.
-    species "redmouth" body="quadruped" doctrine="bold" bulk=12000 tags="beast quadruped boss fieldboss" {
+    species "redmouth" body="quadruped" doctrine="bold" damage-scale=8000 bulk=96000 tags="beast quadruped boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 201
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "redmouth-claws"
         natural "redmouth-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 179150
         col 497880
         raid-min-level 47
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Held Ground" hp=3553
         phase 2 below-hp=650 pattern="The Run (Ghorran The Pillar Ram)" hp=3553
         phase 3 below-hp=300 pattern="The Leap" hp=3045
@@ -213,18 +213,18 @@ battle {
     }
 
     // The second knock is the tell: a horn knocked once on the stone is the gore or the turn, and the horn knocked twice is the run, end to end of the hall, which drives its target back two bands and leaves him stunned. His shove pushes one band and leaves a fighter off balance. Break the horn he leads with and the horn comes away whole.
-    species "ghorran-the-pillar-ram" body="ox" doctrine="bold" bulk=11500 tags="beast ox boss fieldboss" {
+    species "ghorran-the-pillar-ram" body="ox" doctrine="bold" damage-scale=7800 bulk=89700 tags="beast ox boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 185
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "ghorran-the-pillar-ram-horns"
         natural "ghorran-the-pillar-ram-hide"
         ability "advance"

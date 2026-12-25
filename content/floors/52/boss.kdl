@@ -22,7 +22,7 @@ world {
         xp 1267750
         col 894110
         raid-min-level 61
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Coiled in the Pit" hp=4611
         phase 2 below-hp=650 pattern="Stamps Falling" hp=4611
         phase 3 below-hp=300 pattern="Unwound" hp=3952
@@ -228,18 +228,18 @@ battle {
     }
 
     // He lies in a ring against the wall of the Court of the Stamps and takes whoever steps inside it. When he drums the floor the dust comes down from the Works, and then a lift of the rear segments is either a coil to the left, with the floor answering underfoot, or a whip of the tail to the right, in silence. Break the head plate and the pincers come away whole, and with them his bite and his coil.
-    species "old-hundred" body="crawler" doctrine="lurk" bulk=12000 tags="insect crawler boss fieldboss" {
+    species "old-hundred" body="crawler" doctrine="lurk" damage-scale=8000 bulk=96000 tags="insect crawler boss fieldboss" {
         attribute "might" 20
         attribute "agility" 15
         attribute "endurance" 19
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 241
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "old-hundred-pincers"
         natural "old-hundred-hide"
         ability "advance"

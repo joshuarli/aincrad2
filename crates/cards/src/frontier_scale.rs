@@ -21,6 +21,10 @@ const BOSS_COL_STEP: u64 = 10;
 const LORD_SHARE_OF_CARD: (u64, u64) = (1, 2);
 const FIELD_BOSS_SHARE_OF_CARD: (u64, u64) = (5, 16);
 const LORD_RAID_SIZE: u16 = 3;
+/// One party up to the first of the quarter floors, two from there on.
+const LADDER_LORD_RAID_SIZES: (u16, u16) = (6, 12);
+/// The lords who stand beyond their floor's measure, as the books have it of these three floors.
+const QUARTER_FLOORS: [u8; 3] = [25, 50, 75];
 const FIELD_BOSS_RAID_SIZE: u16 = 1;
 const UNTUNED_VITALITY_BOUNDS: (u64, u64) = (2000, 12_000);
 pub const HP_PER_LEVEL: u32 = 48;
@@ -343,7 +347,31 @@ pub fn largest_meeting(floor: u8) -> u8 { if floor >= FIRST_FLOOR_OF_SMALL_GROUP
 
 pub fn largest_group_of_creature(floor: u8) -> u8 { if LADDER_FLOORS.contains(&floor) { LARGEST_GROUP } else { LARGEST_GROUP_BEFORE } }
 
-pub fn boss_raid_min_size(lord: bool) -> u16 { if lord { LORD_RAID_SIZE } else { FIELD_BOSS_RAID_SIZE } }
+pub fn boss_raid_min_size(floor: u8, lord: bool) -> u16 {
+    if !lord { FIELD_BOSS_RAID_SIZE } else if floor >= QUARTER_FLOORS[0] { LADDER_LORD_RAID_SIZES.1 } else if LADDER_FLOORS.contains(&floor) { LADDER_LORD_RAID_SIZES.0 } else { LORD_RAID_SIZE }
+}
+
+/// What makes a lord of the ladder a fight for a company, over what his card says of him: a card
+/// gives him the frame of a big animal and the combat experience of a beginner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LordMeasure {
+    /// What a person of his level has.
+    pub experience: u32,
+    /// How hard he strikes, permille.
+    pub force: u32,
+    /// How sturdy each part of him is, permille. Companies break a lord's limbs long before they bleed him out.
+    pub bulk: u32,
+    /// How many times as much of every gauge he has.
+    pub staying: u32,
+}
+
+pub fn lord_measure(floor: u8, level: u8) -> Option<LordMeasure> {
+    if !LADDER_FLOORS.contains(&floor) { return None; }
+    let experience = 1 + 4 * u32::from(level.saturating_sub(1));
+    // Twice what the cards say on the ladder's first floor, a fifth more with each, and no more than eight times.
+    let grown = (2000 + 200 * u32::from(floor - *LADDER_FLOORS.start())).min(8000);
+    Some(if QUARTER_FLOORS.contains(&floor) { LordMeasure { experience, force: 2 * grown, bulk: 2 * grown, staying: 12 } } else { LordMeasure { experience, force: grown, bulk: grown, staying: 3 } })
+}
 
 pub fn raid_min_level(floor: u8, level: u8, recommended: u8, floor_boss: bool) -> u8 {
     if LADDER_FLOORS.contains(&floor) { level } else { recommended.saturating_sub(if floor_boss { 2 } else { 4 }).max(1) }
@@ -665,6 +693,20 @@ mod tests {
                 assert!(rule.vitality.abs_diff(written.vitality) <= 1, "floor {floor} {file}: the rule gives {rule:?}, the tuned file {written:?}");
                 assert!(rule.hit_points.abs_diff(written.hit_points) * 500 <= rule.hit_points, "floor {floor} {file}: the rule gives {rule:?}, the tuned file {written:?}");
             }
+        }
+    }
+
+    /// The lords in the game have the measure an import would give them.
+    #[test]
+    fn every_lord_of_the_ladder_in_the_game_has_his_measure() {
+        for floor in LADDER_FLOORS {
+            let text = std::fs::read_to_string(crate::import::tests::root().join(format!("content/floors/{floor}/boss.kdl"))).unwrap();
+            let value = |word: &str| text.lines().find_map(|line| line.trim().strip_prefix(word)).unwrap_or_else(|| panic!("floor {floor} has {word}")).trim().parse::<u32>().unwrap();
+            let measure = lord_measure(floor, u8::try_from(value("raid-min-level ")).unwrap()).unwrap();
+            assert_eq!(value("raid-min-size "), u32::from(boss_raid_min_size(floor, true)), "floor {floor}");
+            assert_eq!(value("attribute \"experience\" "), measure.experience, "floor {floor}");
+            let species = text.lines().find(|line| line.starts_with("    species ")).unwrap();
+            assert!(species.contains(&format!(" damage-scale={} bulk=", measure.force)), "floor {floor}: {species}");
         }
     }
 }

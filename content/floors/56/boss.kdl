@@ -22,7 +22,7 @@ world {
         xp 2549850
         col 1086820
         raid-min-level 66
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Web Floor" hp=4989
         phase 2 below-hp=650 pattern="Still Water (Eyeless Weaver)" hp=4989
         phase 3 below-hp=300 pattern="Loose Web" hp=4276
@@ -218,18 +218,18 @@ battle {
     }
 
     // It finds a footfall through the web, and a body standing still on the strands is a steady weight, the easiest thing for it to read; a body that moves is a plucking that tells it a direction and not a place. Break the spinneret and a coil of tube silk comes away.
-    species "blind-weaver" body="spider" doctrine="lurk" bulk=10500 tags="spider boss fieldboss" {
+    species "blind-weaver" body="spider" doctrine="lurk" damage-scale=8000 bulk=84000 tags="spider boss fieldboss" {
         attribute "might" 18
         attribute "agility" 12
         attribute "endurance" 17
         attribute "perception" 20
-        attribute "experience" 20
+        attribute "experience" 261
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "blind-weaver-fangs"
         natural "blind-weaver-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 36289050
         col 2372390
         raid-min-level 85
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Banked" hp=6426
         phase 2 below-hp=650 pattern="Blast" hp=6426
         phase 3 below-hp=300 pattern="Tapping" hp=5508
@@ -225,18 +225,18 @@ battle {
     }
 
     // In the first phase the furnace is banked and he works a billet in slow blows that crack armour; when the bellows open he draws the bloom and sweeps it across the gallery in a line of fire; at the last the slag runs the channels in the floor and he fights from the platform above. Strike the left hand and the tongs come away whole.
-    species "ozrakh-the-bloom-master" body="humanoid" doctrine="warden" bulk=11000 tags="humanoid boss fieldboss" {
+    species "ozrakh-the-bloom-master" body="humanoid" doctrine="warden" damage-scale=8000 bulk=88000 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 10
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 337
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "ozrakh-the-bloom-master-hammer"
         natural "ozrakh-the-bloom-master-tongs"
         natural "ozrakh-the-bloom-master-hide"

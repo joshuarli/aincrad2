@@ -22,7 +22,7 @@ world {
         xp 127660350
         col 4697180
         raid-min-level 94
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Grip" hp=7309
         phase 2 below-hp=640 pattern="Close" hp=6903
         phase 3 below-hp=300 pattern="The Sap Beat" hp=6091
@@ -217,18 +217,18 @@ battle {
     }
 
     // A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move Grikevein has of its own, and with it broken only the plain shove and crush of the walls are left.
-    species "grikevein-the-shared-root" body="plant" doctrine="warden" bulk=12000 tags="plant boss fieldboss" {
+    species "grikevein-the-shared-root" body="plant" doctrine="warden" damage-scale=8000 bulk=96000 tags="plant boss fieldboss" {
         attribute "might" 20
         attribute "agility" 6
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 373
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "grikevein-the-shared-root-limbs"
         natural "grikevein-the-shared-root-walls"
         natural "grikevein-the-shared-root-hide"

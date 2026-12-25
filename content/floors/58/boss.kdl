@@ -22,7 +22,7 @@ world {
         xp 3372200
         col 1198200
         raid-min-level 68
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Anchor Swung" hp=5140
         phase 2 below-hp=650 pattern="Anchor Dropped" hp=5140
         phase 3 below-hp=300 pattern="Anchor Weighed" hp=4406
@@ -210,18 +210,18 @@ battle {
     }
 
     // He fights in three stands. The chain paid out round his body is the swung anchor, and its arc takes a row off its feet; when he lifts the anchor above the slip he is about to drop it and stand braced over it, and the chain then runs out the length of the hold, so going round to his stern is going into it; when the chain is drawn taut down the hold he is dragging, in a line, and the line is to be left. Break the right arm and the chain link may come away.
-    species "the-skipper" body="humanoid" doctrine="warden" bulk=9500 tags="humanoid boss fieldboss" {
+    species "the-skipper" body="humanoid" doctrine="warden" damage-scale=8000 bulk=76000 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
         attribute "endurance" 19
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 269
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-skipper-chain"
         natural "the-skipper-hide"
         natural "fists"

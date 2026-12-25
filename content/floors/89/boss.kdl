@@ -22,7 +22,7 @@ world {
         xp 146809400
         col 5437530
         raid-min-level 95
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Under the Floor" hp=7182
         phase 2 below-hp=650 pattern="Through the Floor" hp=7182
         phase 3 below-hp=300 pattern="Over the Pits" hp=6156
@@ -206,18 +206,18 @@ battle {
     }
 
     // A dark flag that thuds is a skin over a gallery; a pale flag that rings stands on rock. Under the floor Gritharrow opens pits from below, then comes through the flags, and finally crosses by its galleries. Its mouth carries the rasping plates; broken, they stop it taking more floor.
-    species "gritharrow-the-paving-grub" body="grub" doctrine="lurk" bulk=12000 tags="crawler grub boss fieldboss" {
+    species "gritharrow-the-paving-grub" body="grub" doctrine="lurk" damage-scale=8000 bulk=96000 tags="crawler grub boss fieldboss" {
         attribute "might" 20
         attribute "agility" 6
         attribute "endurance" 20
         attribute "perception" 17
-        attribute "experience" 20
+        attribute "experience" 377
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "gritharrow-the-paving-grub-rasping-mouth"
         natural "gritharrow-the-paving-grub-hide"
         ability "advance"

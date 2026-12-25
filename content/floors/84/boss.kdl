@@ -22,7 +22,7 @@ world {
         xp 111009000
         col 4260450
         raid-min-level 93
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Standing (Beadrow The Standing Rows)" hp=7231
         phase 2 below-hp=640 pattern="Down" hp=6829
         phase 3 below-hp=300 pattern="Climbing Back" hp=6026
@@ -207,18 +207,18 @@ battle {
     }
 
     // The stream at the foot of the heap thins a breath before the top row tips; with the fog gone the beads fall, the rows curl and the heap comes down the sand as one roll. The rear husk comes off the rear rows when they are scattered.
-    species "beadrow-the-standing-rows" body="swarm" doctrine="guard-when-low" bulk=9000 tags="insect swarm boss fieldboss" {
+    species "beadrow-the-standing-rows" body="swarm" doctrine="guard-when-low" damage-scale=8000 bulk=72000 tags="insect swarm boss fieldboss" {
         attribute "might" 19
         attribute "agility" 7
         attribute "endurance" 20
         attribute "perception" 11
-        attribute "experience" 20
+        attribute "experience" 369
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "beadrow-the-standing-rows-mandibles"
         natural "beadrow-the-standing-rows-hide"
         ability "advance"

@@ -22,7 +22,7 @@ world {
         xp 8300
         col 206860
         raid-min-level 25
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="Still Water" hp=1925
         phase 2 below-hp=650 pattern="Coil Round" hp=1925
         phase 3 below-hp=300 pattern="Ring and Drown" hp=1650
@@ -217,18 +217,18 @@ battle {
     }
 
     // A single ring spreading on the water from under the ledge is the tell of the strike. The stillness is the aim: it feels the ledge through the water, and a quiet crossing is no safer than a loud one. Break the head and the long fang comes away whole, and the blows of the fangs with it.
-    species "lakecoil-the-mere-serpent" body="serpent" doctrine="lurk" bulk=12000 tags="serpent boss fieldboss" {
+    species "lakecoil-the-mere-serpent" body="serpent" doctrine="lurk" damage-scale=4200 bulk=50400 tags="serpent boss fieldboss" {
         attribute "might" 19
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 97
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4583
-        scale "blood" 3437
-        scale "shock" 2291
-        scale "poise" 2291
+        scale "vitality" 13749
+        scale "blood" 10311
+        scale "shock" 6873
+        scale "poise" 6873
         natural "lakecoil-the-mere-serpent-coils"
         natural "lakecoil-the-mere-serpent-fangs"
         natural "lakecoil-the-mere-serpent-hide"

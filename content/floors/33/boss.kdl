@@ -22,7 +22,7 @@ world {
         xp 50950
         col 353780
         raid-min-level 38
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Mouth" hp=2872
         phase 2 below-hp=650 pattern="Coil" hp=2872
         phase 3 below-hp=300 pattern="Two Lengths" hp=2462
@@ -219,18 +219,18 @@ battle {
     }
 
     // A dry rustle in the wall, like many fingers on bark, comes a breath before he moves. Every length of him has legs, and a length cut from the rest goes on; strike the hooked pair off his tail and the claw comes away whole.
-    species "sarvan-the-timber-centipede" body="serpent" doctrine="bold" bulk=12000 tags="insect serpent boss fieldboss" {
+    species "sarvan-the-timber-centipede" body="serpent" doctrine="bold" damage-scale=6400 bulk=76800 tags="insect serpent boss fieldboss" {
         attribute "might" 20
         attribute "agility" 14
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 149
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "sarvan-the-timber-centipede-jaws"
         natural "sarvan-the-timber-centipede-hide"
         ability "advance"

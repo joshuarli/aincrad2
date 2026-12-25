@@ -22,7 +22,7 @@ world {
         xp 6782700
         col 1456430
         raid-min-level 73
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Knock" hp=5518
         phase 2 below-hp=650 pattern="Three Mouths" hp=5518
         phase 3 below-hp=300 pattern="Full Bore" hp=4730
@@ -227,18 +227,18 @@ battle {
     }
 
     // The draught is the tell: the north gallery breathes toward the Last Arch, and the pipe strikes the moment it stops. One knock is the open end, a run of three round the wall is a mouth in the floor, and nine in a row is the whole pipe. The pipe finds a raid by the air it moves, so holding still and silent is no cover. Its wounds are grey with lead dust that poisons; break the open end and the lip comes away whole.
-    species "knockbore-the-last-pipe" body="serpent" doctrine="warden" bulk=12000 tags="statue serpent boss fieldboss" {
+    species "knockbore-the-last-pipe" body="serpent" doctrine="warden" damage-scale=8000 bulk=96000 tags="statue serpent boss fieldboss" {
         attribute "might" 20
         attribute "agility" 9
         attribute "endurance" 20
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 289
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "knockbore-the-last-pipe-coils"
         natural "knockbore-the-last-pipe-lip"
         natural "knockbore-the-last-pipe-hide"

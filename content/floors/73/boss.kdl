@@ -22,7 +22,7 @@ world {
         xp 41732400
         col 2491010
         raid-min-level 86
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Behind" hp=6387
         phase 2 below-hp=650 pattern="Among the Drums" hp=6387
         phase 3 below-hp=300 pattern="Faced" hp=5475
@@ -223,18 +223,18 @@ battle {
     }
 
     // A drum that hums when nothing has touched it is the tiger passing behind it. She takes the one fighter whose back is turned; among the drums every blow that meets a drum sounds it and shakes the raid; hurt, she comes in front on. A broken forepaw has the High Drum's torn skin caught on its claws.
-    species "khoruth-the-drum-tiger" body="quadruped" doctrine="stalk" bulk=9500 tags="beast quadruped boss fieldboss" {
+    species "khoruth-the-drum-tiger" body="quadruped" doctrine="stalk" damage-scale=8000 bulk=76000 tags="beast quadruped boss fieldboss" {
         attribute "might" 20
         attribute "agility" 18
         attribute "endurance" 18
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 341
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4421
-        scale "blood" 3315
-        scale "shock" 2210
-        scale "poise" 2210
+        scale "vitality" 13263
+        scale "blood" 9945
+        scale "shock" 6630
+        scale "poise" 6630
         natural "khoruth-the-drum-tiger-claws"
         natural "khoruth-the-drum-tiger-hide"
         ability "advance"

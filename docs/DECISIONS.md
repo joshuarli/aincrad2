@@ -2519,3 +2519,16 @@ Canon is a story, and some of what happens in it happens because a day has come.
 
 No shipped feast opens one yet: what a hunt does to a climb is to be measured in worlds with and without it first, and a world whose pace needs one to keep canon's bands has not kept them.
 *Reversed by* an event that this shape cannot hold, such as one that belongs to a place or a person and not to a day.
+
+## D261 — A lord is a fight for a company on every floor
+
+The lords of floors 11 to 100 were written with the combat experience of a beginner (12 to 20 points, where a person of their level has 45 to 400) and one healthy climber beat them alone, every time. Canon's front is slowed by its bosses: raids of up to 48, and floors 25, 50 and 75 beyond their floor's measure.
+
+**A lord above floor 10 has the experience of a person of his level, and three times the staying power his card gives him.** His force and the sturdiness of his body start at twice what the card says on floor 11 and grow by a fifth of it with every floor, up to eight times. Companies break a lord long before they bleed him out, so it is his body that decides how many are needed. The lords of floors 25, 50 and 75 have twice the force and body of their place in the row and twelve times the staying power.
+**He asks six people below floor 25 and twelve from there on**, in place of three. That is still far under canon's raids; more may come, and nobody is told how many to be.
+
+Nothing else is stronger: other creatures, lords of open country and floors 1 to 10 are as they were. The techniques of each lord are his own, so the same measure makes some deadly to six people and some not. A company that is turned back still learns only that the next must stand a level higher.
+
+Measured in two worlds of 1,000 people to day 170 ([questions 26 and 27](../experiments/opening/README.md#question-26-is-a-floors-lord-anything-to-fear-above-floor-10)): 44 floors fall where 53 did, 14 of 24 lords kill somebody or turn a company back, 179 people die from day 120 to 170 where 243 did, and 249 are ready for the next lord where 170 were. Asking twelve of every lord was tried and dropped, because a small world seldom has twelve people of the level in one place.
+What it does to a world of 10,000 is not measured yet. Floor 25 fell there on day 168 with harmless lords, two days before canon's band closes.
+This changes run hashes and the content fingerprint. *Reversed by* a world of 10,000 people that stalls below a lord, or in which lords kill climbers faster than people grow up to them.

@@ -22,7 +22,7 @@ world {
         xp 724850
         col 772330
         raid-min-level 57
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Warm Pans" hp=4309
         phase 2 below-hp=650 pattern="Hood" hp=4309
         phase 3 below-hp=300 pattern="Cold Pans" hp=3693
@@ -213,18 +213,18 @@ battle {
     }
 
     // In the first phase she strikes off the pans from a sway you cannot count; once she is hurt she rears to the face of a standing fighter and strikes on the second sway, and the count of three that is true of every hood cobra on the floor will be too late. When the pit has burned down and the pans are cold she is slow, but her strike crosses the oven. Break the neck and the hood comes away whole.
-    species "the-cinder-cobra" body="serpent" doctrine="lurk" bulk=10500 tags="serpent boss fieldboss" {
+    species "the-cinder-cobra" body="serpent" doctrine="lurk" damage-scale=8000 bulk=84000 tags="serpent boss fieldboss" {
         attribute "might" 20
         attribute "agility" 15
         attribute "endurance" 19
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 225
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-cinder-cobra-fangs"
         natural "the-cinder-cobra-hide"
         ability "advance"

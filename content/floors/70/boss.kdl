@@ -22,7 +22,7 @@ world {
         xp 27439750
         col 2151780
         raid-min-level 83
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Lying By" hp=6454
         phase 2 below-hp=640 pattern="Circling" hp=6095
         phase 3 below-hp=300 pattern="At Bay" hp=5378
@@ -221,18 +221,18 @@ battle {
     }
 
     // The tail and the ears are the tell: the tail lifts off the tiles and the ears go flat to the skull before every spring, and a cat that lies with her eyes shut is not asleep. She keeps the master bowl at her flank whatever she does, so the side of the room beyond it is the side she turns from. The bronze rod in the claws of her left forepaw is the part, and it comes away whole when the paw is broken.
-    species "turnstripe-the-bowl-cat" body="tailed-quadruped" doctrine="lurk" bulk=11000 tags="beast tailed-quadruped boss fieldboss" {
+    species "turnstripe-the-bowl-cat" body="tailed-quadruped" doctrine="lurk" damage-scale=8000 bulk=88000 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 19
         attribute "agility" 15
         attribute "endurance" 18
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 329
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "turnstripe-the-bowl-cat-claws"
         natural "turnstripe-the-bowl-cat-hide"
         ability "advance"

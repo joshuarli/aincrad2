@@ -22,7 +22,7 @@ world {
         xp 4100
         col 170180
         raid-min-level 20
-        raid-min-size 3
+        raid-min-size 6
         phase 1 below-hp=1000 pattern="The Cold Tiles" hp=1470
         phase 2 below-hp=650 pattern="The Lit Slab" hp=1470
         phase 3 below-hp=300 pattern="The Long Turn" hp=1260
@@ -212,18 +212,18 @@ battle {
     }
 
     // It lies low on the cold tiles until it is hurt, then drags itself into the lit slab and strikes twice running. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.
-    species "noon-monitor" body="lizard" doctrine="bold" bulk=11000 tags="lizard boss fieldboss" {
+    species "noon-monitor" body="lizard" doctrine="bold" damage-scale=3400 bulk=37400 tags="lizard boss fieldboss" {
         attribute "might" 18
         attribute "agility" 14
         attribute "endurance" 17
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 77
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4375
-        scale "blood" 3281
-        scale "shock" 2187
-        scale "poise" 2187
+        scale "vitality" 13125
+        scale "blood" 9843
+        scale "shock" 6561
+        scale "poise" 6561
         natural "noon-monitor-tail"
         natural "noon-monitor-claws"
         natural "noon-monitor-hide"

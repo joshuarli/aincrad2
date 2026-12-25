@@ -22,7 +22,7 @@ world {
         xp 13642400
         col 1770310
         raid-min-level 78
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Staff" hp=5896
         phase 2 below-hp=650 pattern="Halberd" hp=5896
         phase 3 below-hp=300 pattern="Unbuckled" hp=5054
@@ -223,18 +223,18 @@ battle {
     }
 
     // The staff is swept at the waist and the shin, and when the halberd is taken from beside the stair head the reach doubles. In the last third the plates drop off him as the straps part and what is left is faster. Cutting the straps does not bring him down; the pin at the nape holds him, under the gorget in the first two and bare in the third, and a blow that reaches it may break it free.
-    species "the-castellan" body="statue" doctrine="bold" bulk=12500 tags="statue boss fieldboss" {
+    species "the-castellan" body="statue" doctrine="bold" damage-scale=8000 bulk=100000 tags="statue boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 309
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-castellan-staff"
         natural "the-castellan-halberd"
         natural "the-castellan-hide"

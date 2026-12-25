@@ -22,7 +22,7 @@ world {
         xp 630300
         col 735590
         raid-min-level 56
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Axle" hp=4233
         phase 2 below-hp=650 pattern="Wheel" hp=4233
         phase 3 below-hp=300 pattern="Soft Shell" hp=3628
@@ -213,18 +213,18 @@ battle {
     }
 
     // In its first phase it strikes up through the gaps in the planks, in its second it turns the shaft and the beams shake and the wasps in them wake, and in its third it moults and fights soft from behind; a claw broken off comes away whole, and takes the crank from it.
-    species "black-claw" body="turtle" doctrine="bold" bulk=11000 tags="turtle boss fieldboss" {
+    species "black-claw" body="turtle" doctrine="bold" damage-scale=8000 bulk=88000 tags="turtle boss fieldboss" {
         attribute "might" 20
         attribute "agility" 12
         attribute "endurance" 20
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 221
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "black-claw-claws"
         natural "black-claw-hide"
         ability "advance"

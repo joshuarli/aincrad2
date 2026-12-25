@@ -22,7 +22,7 @@ world {
         xp 33500
         col 305630
         raid-min-level 35
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Click" hp=2646
         phase 2 below-hp=650 pattern="The Rack" hp=2646
         phase 3 below-hp=300 pattern="The Cross" hp=2268
@@ -223,18 +223,18 @@ battle {
     }
 
     // His hooves click in time as he walks the round of the pool, and when they click out of step the rack is coming down the length of the court. Where he has walked is not the safe ground: he walks the sound ice to lead a party onto the thin. Break the rack and he has nothing left to fight with, and the white tine comes away whole.
-    species "whiterack-the-old-bull" body="ox" doctrine="bold" bulk=11000 tags="beast ox boss fieldboss" {
+    species "whiterack-the-old-bull" body="ox" doctrine="bold" damage-scale=5800 bulk=63800 tags="beast ox boss fieldboss" {
         attribute "might" 19
         attribute "agility" 14
         attribute "endurance" 19
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 137
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "whiterack-the-old-bull-rack"
         natural "whiterack-the-old-bull-hide"
         ability "advance"

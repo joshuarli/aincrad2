@@ -22,7 +22,7 @@ world {
         xp 11862950
         col 1686020
         raid-min-level 77
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Keys" hp=5821
         phase 2 below-hp=650 pattern="Rod" hp=5821
         phase 3 below-hp=300 pattern="Door" hp=4989
@@ -208,18 +208,18 @@ battle {
     }
 
     // Three hours of one night. The ring is swung on its chain in a wide flat circle at the shin and the waist of the whole front. Then he raises the rod and calls the rounds, and a bier comes down the long side of the landing at the double and the smoke of a censer comes from the head of the flight, and each stops where it comes to. Last the near iron door swings to behind the raid and is barred, and what is on the landing stays on it. The ring has one bright key, and the hand that holds it, broken, lets it come away whole. Do not stop when the rod is raised: the halt is for the dead.
-    species "the-seneschal" body="skeletal-humanoid" doctrine="warden" bulk=9500 tags="humanoid skeletal-humanoid boss fieldboss" {
+    species "the-seneschal" body="skeletal-humanoid" doctrine="warden" damage-scale=8000 bulk=76000 tags="humanoid skeletal-humanoid boss fieldboss" {
         attribute "might" 18
         attribute "agility" 12
         attribute "endurance" 19
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 305
         attribute "will" 19
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-seneschal-ring-of-keys"
         natural "the-seneschal-hide"
         ability "advance"

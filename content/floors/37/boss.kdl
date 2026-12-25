@@ -22,7 +22,7 @@ world {
         xp 102450
         col 430090
         raid-min-level 43
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="The Roof" hp=3250
         phase 2 below-hp=650 pattern="The Column" hp=3250
         phase 3 below-hp=300 pattern="The Mother" hp=2786
@@ -228,18 +228,18 @@ battle {
     }
 
     // The hum of the roost rises by a fifth a breath before it leaves the roof. Struck at the wall, it drops a handful at a time; once it is down the hall it is a cloud a raid fights by the bite that lands, with the parapet and the drop at its back. Break the mother's wing-arm and her wing-skin comes away whole.
-    species "the-great-roost" body="bat" doctrine="bold" bulk=12000 tags="swarm bat boss fieldboss" {
+    species "the-great-roost" body="bat" doctrine="bold" damage-scale=7200 bulk=86400 tags="swarm bat boss fieldboss" {
         attribute "might" 19
         attribute "agility" 16
         attribute "endurance" 19
         attribute "perception" 16
-        attribute "experience" 20
+        attribute "experience" 169
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "the-great-roost-fangs"
         natural "the-great-roost-hide"
         ability "advance"

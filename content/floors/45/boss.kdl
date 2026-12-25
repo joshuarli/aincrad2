@@ -22,7 +22,7 @@ world {
         xp 414450
         col 635410
         raid-min-level 53
-        raid-min-size 3
+        raid-min-size 12
         phase 1 below-hp=1000 pattern="Full Wing" hp=4006
         phase 2 below-hp=650 pattern="Frayed" hp=4006
         phase 3 below-hp=300 pattern="Last Light" hp=3434
@@ -208,18 +208,18 @@ battle {
     }
 
     // The wings lift over the head of the shaft before every beat of the first phase, and the beat fills the hall with scale that chokes. In the second its wing edges are torn and cut, and its flight is slow. In the third it is dim, and its blows are the lightest it throws; a fighter who strikes it then is the one it turns on. The scale of its left wing, if the wing is broken, is kept whole.
-    species "moon-moth" body="insect" doctrine="warden" bulk=9000 tags="insect boss fieldboss" {
+    species "moon-moth" body="insect" doctrine="warden" damage-scale=8000 bulk=72000 tags="insect boss fieldboss" {
         attribute "might" 18
         attribute "agility" 13
         attribute "endurance" 17
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 209
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 4500
-        scale "blood" 3375
-        scale "shock" 2250
-        scale "poise" 2250
+        scale "vitality" 13500
+        scale "blood" 10125
+        scale "shock" 6750
+        scale "poise" 6750
         natural "moon-moth-wings"
         natural "moon-moth-hide"
         ability "advance"
