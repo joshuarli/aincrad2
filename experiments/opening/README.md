@@ -561,3 +561,32 @@ They differ as their techniques do: floor 16's scarecrow stays harmless, and tha
 - as many, or more, people are ready for the next lord on day 170, and the lords do not kill faster than people grow up to them: over each thirty days from day 90, more become ready than die in lords' rooms.
 
 If it passes, the next is one new world of 10,000 people, which can say how far it slows the climb; two worlds of 1,000 can't, because they have a tenth of the people to choose a company from.
+
+**Result: too hard for a small world, and not in the game.** Seed 781 clears 18 floors by day 170 where the unchanged world clears 27, the test asks for 20, and floor 18 stood 26.6 days. Seed 783 was not run, because one world is enough to fail.
+
+| Floor | Tries (day, people) | Dead in the lord's room |
+| --- | --- | --- |
+| 11 | 94 with 14 | 3 |
+| 12 | 98 with 12 | 1 |
+| 13 | 107 with 20 | 2 |
+| 14 | 115 with 13, 116 with 21 | 5 |
+| 15 | 121 with 12 | 4 |
+| 16 | 128 with 13, 129 with 13, 136 with 13 | 4 |
+| 17 | 142 with 12 | 5 |
+| 18 | 149 with 13, 156 with 13, 169 with 15 | 6 |
+
+What it was meant to do it did: a lord turns companies back, they come again a level higher, and some don't come home. 44 people die from day 120 to 170 where 117 do unchanged, though most of that is because the front is still below floors 20 to 26, where the ambushes are.
+What stops the climb is mostly not the fight but the gathering. For floor 18 a call goes out every day from 145 on, 2 to 16 people turn up, and only on three days in 25 are there twelve. A world of 1,000 has too few people of the level.
+
+## Question 27: may the lords grow with their floors?
+
+*Written before its runs.*
+
+**Hypothesis.** One party is what a thousand people can gather for most floors, and one party is enough of a company if the lords between floor 10 and 25 are only somewhat worse than floor 10's. Canon's own turning point is floor 25, and it climbs faster before it than after.
+
+**Selection.** `ramp`: a lord has the experience of a person of his level and three times the staying power, as in Question 26. His force and bulk start at twice today's on floor 11 and grow by a fifth of today's with every floor, to eight times on floor 41 and above. He asks six people up to floor 24 and twelve from floor 25 on. Those of floors 25, 50 and 75 have twice the force and bulk of their place in the row, and twelve times the staying power.
+Six fights a size against healthy people of the level: six people win 61 of 84 on floors 11 to 24 with 1.2 dead in a fight, and twelve win 83 of 84 with 0.25 dead.
+
+**The test**: that of Question 26, unchanged, seeds 781 and 783.
+
+**What it can't show, and what to watch.** The world of 10,000 people cleared floor 25 on day 168 with harmless lords, and the band closes on day 170. If the lords of floors 11 to 24 cost it even a few days, it falls out of that band, and the days have to be won back where the way up is searched, not by making the lords harmless again.
