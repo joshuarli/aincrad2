@@ -171,9 +171,9 @@ fn numeric_envelope_cognition_episode_checks_lifetime_and_day_accumulation() {
     assert_eq!(metrics.waking_minutes,u64::MAX);
     assert_eq!(panic_text(||crate::cognition_metrics::record_episode(&mut metrics,&activity,SimTime(1),&mind,&world.content)),"waking time overflow");
     let mut metrics=crate::cognition_metrics::CognitionMetrics::default();metrics.current_day=Some(0);
-    metrics.days.push(crate::cognition_metrics::DayPersistence {day:0,waking_minutes:u32::MAX-1,longest_intention_minutes:0});
+    metrics.days.push(crate::cognition_metrics::DayPersistence {day:0,waking_minutes:u16::MAX-1,longest_intention_minutes:0});
     crate::cognition_metrics::record_episode(&mut metrics,&activity,SimTime(1),&mind,&world.content);
-    assert_eq!(metrics.days[0].waking_minutes,u32::MAX);
+    assert_eq!(metrics.days[0].waking_minutes,u16::MAX);
     assert_eq!(panic_text(||crate::cognition_metrics::record_episode(&mut metrics,&activity,SimTime(1),&mind,&world.content)),"daily time overflow");
 }
 

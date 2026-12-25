@@ -1092,7 +1092,7 @@ what they are for the people in it, and not as an average.
 **The second: a decision at the front that reads only what changed.** Some 1,500 people of level 11 and up take 20 s in 22,000 decisions. Each builds the whole view of its person anew. What a person knows, owes and holds rarely changes between two decisions an hour apart, and every place where it can
 change is known to the engine. This is the less certain of the two, and hashes can prove each step of it.
 
-Small and certain beside them: the cognition metrics are measurement and need not be held in a game, 70 MB; and a save that writes people as it goes would take the peak away.
+Small and certain beside them: the cognition metrics are measurement and need not be held in a game. They held 70 MB; a day now takes 6 bytes of each person's record where it took 12, and room is made for 32 days at a time instead of twice as many as before, which leaves **30 MB** (`state-memory`, the same world on day 330, paged) and the saved bytes as they were. And a save that writes people as it goes would take the peak away.
 
 ## The copy routine, qualified on its own (2026-12-22)
 

@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 use crate::state::Activity;
 
 const INTENTION_DURATION_GROWTH:usize=32;
+/// Room is made for a month of days at a time. Doubling it would leave up to half of a long life's days empty.
+const DAY_GROWTH:usize=32;
 
 #[derive(Clone,PartialEq,Eq,Debug,Default)]
 pub struct IntentionDurationCounts {counts:Vec<(u32,u32)>}
@@ -81,9 +83,9 @@ pub struct CognitionMetrics {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct DayPersistence {
-    pub day: u32,
-    pub waking_minutes: u32,
-    pub longest_intention_minutes: u32,
+    pub day: u16,
+    pub waking_minutes: u16,
+    pub longest_intention_minutes: u16,
 }
 
 pub fn record_review(metrics: &mut CognitionMetrics, before: &Observation, after: &MindStatus, time: SimTime, voluntary: bool) {
@@ -124,10 +126,11 @@ fn record_waking(metrics: &mut CognitionMetrics, day: u32, minutes: u32, intenti
     if metrics.current_day != Some(day) {
         metrics.current_day = Some(day);
         metrics.current_intentions.clear();
-        metrics.days.push(DayPersistence { day, waking_minutes: 0, longest_intention_minutes: 0 });
+        if metrics.days.len() == metrics.days.capacity() { metrics.days.reserve_exact(DAY_GROWTH); }
+        metrics.days.push(DayPersistence { day: u16::try_from(day).expect("a life is short of 180 years"), waking_minutes: 0, longest_intention_minutes: 0 });
     }
     let daily = metrics.days.last_mut().expect("day added");
-    daily.waking_minutes = daily.waking_minutes.checked_add(minutes).expect("daily time overflow");
+    daily.waking_minutes = u16::try_from(minutes).ok().and_then(|minutes| daily.waking_minutes.checked_add(minutes)).expect("daily time overflow");
     if let Some((method, started)) = intention {
         let index = metrics.current_intentions.iter().position(|&(candidate, at, _)| candidate == method && at == started);
         let total = if let Some(index) = index {
@@ -138,7 +141,7 @@ fn record_waking(metrics: &mut CognitionMetrics, day: u32, minutes: u32, intenti
             metrics.current_intentions.push((method, started, minutes));
             minutes
         };
-        daily.longest_intention_minutes = daily.longest_intention_minutes.max(total);
+        daily.longest_intention_minutes = daily.longest_intention_minutes.max(u16::try_from(total).expect("an intention holds no more of a day than there is"));
     }
 }
 

@@ -412,7 +412,8 @@ mod tests {
     /// Fishes the bank from the same hour of the day over and over, and says what came of it.
     fn bouts(world:&mut World,id:PlayerId,count:u32)->WaterTally {
         let (start,before)=(world.time,world.waters[BANK.index()].tally.clone());
-        for _ in 0..count {world.time=start;world.players[id.index()].larder.pantry.clear();world.players[id.index()].body.fatigue=0;fish(world,id,BANK,1).unwrap();}
+        // Every bout is had on a day of its own, so that no day holds more hours than it has.
+        for _ in 0..count {world.time=start;world.players[id.index()].cognition.current_day=None;world.players[id.index()].larder.pantry.clear();world.players[id.index()].body.fatigue=0;fish(world,id,BANK,1).unwrap();}
         world.time=start;
         let after=&world.waters[BANK.index()].tally;
         let mut gained=after.clone();gained.hours-=before.hours;gained.empty-=before.empty;gained.hooked-=before.hooked;gained.lost-=before.lost;gained.landed-=before.landed;
