@@ -1,0 +1,84 @@
+# A quiet day as one decision
+
+**Status:** design, 2026-12-25. Nothing of it is built. It would be a profile of its own beside `production`, `reference`, `selective` and
+`accelerated`, qualified alone, and no profile that exists changes.
+
+## Why
+
+A world of 10,000 on day 330 takes 54 s of one core for a day, where a phone needs 4.5, and its people hold 430 MB of memory where 300 is allowed for everything
+([PERF](../PERF.md#what-day-330-costs-and-what-a-phone-needs-2026-12-25)). Three in four of the living are of level 10 or below. They decide about nine times a day each, 45,096 times in all, for 32 s.
+Nothing in a decision stands out: seeing takes 16 percent of the day, weighing plans 15, choosing the act 14, keeping up 10, applying it 10. Two mends took five percent
+together. So cheaper decisions do not get there, and fewer might. Only one in five of those decisions comes from a message; the rest are the ordinary turns of a day, a road, a hunt, a meal, a bench.
+
+## What was learned from two earlier tries
+
+- **The accelerated profile** settles three days in four for people behind the front: they wait, and are paid their calling's average. It takes 0.46 of the reference. It loses friendships (−13 percent) and promises (−16), because nobody is anywhere and nobody does anything on a settled day, so nobody meets.
+- **Thinking once on a lived day** decided one act and settled the rest of the day. It took a tenth of the time and was a different world: deaths −60 percent, levels −41, raiders −17.
+
+Both replace what a person does by an average. That is the fault to avoid. **A planned day replaces only the thinking.** Every road is walked, every fight fought, every meal eaten, bought and paid for by the
+code that does it now, and what comes of it is that person's own.
+
+## The change
+
+**In the morning**, at the daily review that sets goals now, a quiet person thinks once and writes an agenda: up to eight steps with an hour for each, such as eat, work the bench till ten, sell, road to the field, hunt till tired, road home, supper, tavern, bed.
+The steps are the bound steps plans are made of already, from the same scores, for the day and not for the hour: the best plan first, then the next best that still fits the hours and the strength left.
+**Through the day** the engine carries the agenda out. When a step ends the next begins. A step has a condition under which it still makes sense, the same that a plan's assumptions check now, and nothing else is weighed.
+**Who is quiet** is asked each morning: level and career leave them behind the front, no raid, no goal against a lord, no illness of the nerves, no courtship, no crime in hand. The player, whoever the player knows, and everybody on the player's floor are never quiet.
+
+### What wakes somebody
+
+A waking is one full decision as today. It may end in the old agenda taken up again, or in a new one for the rest of the day.
+
+| What happens | What is done |
+|---|---|
+| A step fails, or its condition no longer holds (the field is empty, the shop is shut, the col is short) | wake |
+| Health under half, a wound, an infection, a death seen or heard of among people they know | wake |
+| A blow, a theft, a challenge, an accusation | wake |
+| A promise falls due that is not on the agenda | wake |
+| The player arrives on their floor | wake, and the day is lived in full from there |
+| A message that only tells something | read at the next step's end, by the rules of belief that hold now, with no waking |
+| An invitation or an offer | weighed at once, by itself (below) |
+| Nothing | the agenda goes on |
+
+### How others reach a planned day
+
+This is where the accelerated profile failed, so each is settled here and each has its own measure.
+
+- **Chance meetings.** People on an agenda really are in the tavern, on the road and in the field at their hours. Whoever stands beside them sees them and may speak to them, as now. What a decision does today and an agenda would miss is that *they* speak first. So the end of every step in company runs the storylet offers alone, with the scores used now, and takes the best if it fits before the next hour. That is about 3.5 of 54 s today and is the first thing to make cheaper.
+- **Invitations and offers.** `answer_counted_view` already answers mail without a review. It scores a yes against the plan in hand. Here it scores it against the hours the agenda gives that time to. A yes writes the promise into the agenda and moves or drops what stood there. This is what the accelerated profile lacks: there a yes is weighed against nothing.
+- **Asking others.** An agenda may hold a step in company, such as a hunt with somebody. Whom to ask is chosen when the step begins, from who is there, and the answer is waited for an hour at most. If nobody comes the step's own condition says whether to go alone or to wake.
+- **Gossip.** Telling and hearing happen at the end of steps in company, by the rules of now. Nothing is told by average.
+- **Crime.** Those who plan a theft are not quiet, and those stolen from are woken.
+
+## What is exact and what is not
+
+Exact, because the same code does it: fights, roads, prices, goods, col, wounds, deaths, what is believed and from whom, what is promised and whether it is kept, and who was where.
+An approximation: **what people choose between one morning and the next**. They are slower to change their minds, they do not notice that a better field has turned up at noon, and they speak first less often if the storylet offers miss something a review would have found.
+Not reproducible against another profile: every hash. Within the profile a world is the same each time, and an agenda is saved with the person.
+
+## Memory
+
+A person on an agenda is touched at most some eight times a day, at known hours. Between two of them their beliefs, ties and maps may lie packed as the dead's do. Packing the living was tried with people who could be asked something at any minute and cost half as much time again; here an answer needs only the ties to one person and the agenda.
+This is a second step. It is worth nothing until the first has shown that wakings are few.
+
+## How it would earn trust
+
+1. **By the trust corpus as it stands**, against `reference`, on worlds the profile was not tuned on. The questions the accelerated profile passes (floors, deaths, levels, money) come first and are the condition for going on.
+2. **Friendships and promises by a corpus that may say so.** The page of the last try fixed beforehand that a pass there would not count. A new one has to be written first, with changes that move friendship and promises both ways at several sizes, and with the count of friendships among quiet people alone, since the front's would hide a loss.
+3. **By the person.** Ten quiet people of the same world followed for thirty days in both profiles: how many they met, spoke to, ate with, were asked by and asked. An average that agrees while these differ is a fail.
+
+It fails if friendships formed or promises kept among quiet people differ by more than a tenth from three near-equal arms of the reference, if deaths differ by more than a tenth, or if it takes more than a third of the reference's time.
+
+## The smallest first step
+
+**Ask whether a morning can foresee a day**, before any agenda is built. A reader takes the world of seed 793 on day 330, asks every quiet person at the morning review for the plans they would weigh and in what order, lets the day run as it does now, and counts for each later decision whether its plan was among the morning's best four, how many wakings the table above would have caused, and what was chosen when neither holds. It changes nothing, needs one simulated day, and takes about two minutes.
+
+- If at least seven in ten decisions were foreseen or follow a waking in the table, and wakings are at most two a day each, the agenda is worth building: 45,096 decisions become 15,000 or fewer.
+- If fewer than half were, people's days are made of what happens to them, this design is wrong, and the way to a phone is the second change in PERF: decisions that read only what changed.
+
+**The step after it** is an agenda of one calling, townsfolk who keep a counter or a bench, whose days are the most regular, in 1,000-person worlds against the reference. Hunters come last, because their deaths are what the last try lost.
+
+## What it could be worth
+
+At two wakings and a morning a day, about 15,000 decisions of the full kind and 45,000 ends of steps at a fifth of the cost. That is some 17 s in place of 32, and 54 s become 39: **a real step and still not a phone's 4.5**. The rest would have to come from the
+front, 1,500 people who take 20 s, from fights at 8 s, and from memory asleep. This is said here so that nobody takes the design for the whole answer.

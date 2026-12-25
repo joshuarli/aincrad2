@@ -812,4 +812,11 @@ So four in five of a company that was nearly large enough are gone from the next
 | level 18 and up | 109 | 124 |
 | of all, in a fight with a lord | 4, for one felled | 3, for two felled |
 
-So no more raiders die for each lord felled. More people die all told, 151 where 124 had. The front has two more floors of new ground to explore, and exploring kills most of them as before, 82 of 124. That is a cost of climbing faster and it is not hidden here: the two small worlds are judged on late deaths, as was written before.
+So no more raiders die for each lord felled. More people die all told, 151 where 124 had, and **the faster climb is not why**. Counted before and after the lord of floor 28 fell on day 213:
+
+| dead | days 200 to 213, without | with | days 213 to 220, without | with |
+|---|---|---|---|---|
+| to level 17 | 7 | 18 | 8 | 9 |
+| level 18 and up | 65 | 81 | 44 | 43 |
+
+All of the difference comes while both worlds stand before the same lord. Eleven of the 27 are people of low level, whom calls and lords do not touch, so chance alone makes differences of that size between two forks. Sixteen are at the front, eleven of them exploring and three training for the lord, which may be chance too or may be scouts who set out for more. One fork cannot tell. An earlier text of this paragraph blamed the new floors, and was wrong. The two small worlds are judged on late deaths, as was written before.

@@ -1087,7 +1087,7 @@ Both have one cause, so one change answers both. Plan such a day once, in the mo
 - they sleep packed or on disk from one morning to the next, as the dead do now, and only the thousand or two who are awake are held in full.
 
 The accelerated profile already lives such days by rule at 0.46 of the reference. What it changes about friendships and promises keeps it out of production, and that is the problem to solve: chance meetings, invitations and gossip have to come to a planned day as
-what they are for the people in it, and not as an average.
+what they are for the people in it, and not as an average. The design, with what wakes a person, what stays exact and the first thing to measure, is [a quiet day as one decision](rfc/planned-day.md).
 
 **The second: a decision at the front that reads only what changed.** Some 1,500 people of level 11 and up take 20 s in 22,000 decisions. Each builds the whole view of its person anew. What a person knows, owes and holds rarely changes between two decisions an hour apart, and every place where it can
 change is known to the engine. This is the less certain of the two, and hashes can prove each step of it.
