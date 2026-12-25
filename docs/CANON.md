@@ -121,6 +121,9 @@ die in days 90 to 120 and 120 to 150, and 375 are ready for floor 26. The risk r
 **The same world to day 257** keeps canon's pace to floor 28 (day 184 in both) and not after: floor 40 falls on day 246, where the band opens on day 300. Lords above floor 10 are no obstacle, and the risk stays near 1 in 1,000
 living a day in place of falling ([Questions 23 and 26](../experiments/opening/README.md#question-23-does-the-climb-go-on-above-floor-25)).
 
+**With lords that count, a second natural world of 10,000 people** (seed 793, [D261](DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), production profile, 2026-12-25) clears floors 1, 5, 25, 28 and 40 on days 26.7, 63.0, 191.7,
+219.5 and 321.3, where canon has 28, 55, 145, 184 and 346. Every band holds but floor 25's, which is missed by 22 days. 178 of 1,000 are dead by day 30 and 362 by day 330. Two things are still not canon's: the risk
+stays near 1 in 1,000 living a day from day 210 where canon's is 0.2 to 0.4, and the front wears thin, from 523 ready for the next lord on day 170 to 272 on day 330 ([question 28](../experiments/opening/README.md)).
 ## Sources
 
 - <https://www.swordart-onlineusa.com/chronology/>, <https://www.swordart-onlineusa.com/aincrad/story/?no=02>, <https://www.swordart-onlineusa.com/aincrad/story/?no=14>

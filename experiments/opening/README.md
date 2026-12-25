@@ -655,3 +655,17 @@ Floor 25's lord threw back a first company of thirteen and fell to thirteen more
 *The risk* of a day goes from 0.7 to 1.4 in 1,000 living over days 160 to 200, and stays between 0.7 and 1.2 from there to day 270. 320 of 1,000 are dead. Of 245 people of level 18 or above who died on days 170 to 210, 71 died on one ground, The Stand on floor 23, mostly exploring; 28 died to lords, and some 30 of wounds after the fight.
 *Those ready* for the next lord: 523 on day 170, 469 on 220, 374 on 240, 429 on 270. Over days 240 to 270, 156 became ready, 63 of the ready died and 38 fell behind; 13 people died in lords' rooms.
 *What held floor 28 up for fifteen days* was not strength. 424 to 469 people were ready for its lord, who asks twelve, and 162 calls went out, 35 of them on one day, most with 12 hours' notice. People join the earliest call they know of, so the willing were spread over many calls and hardly any reached twelve.
+
+**Result: floor 40 falls on day 321.3**, inside its band and 25 days before canon's 346. The run stopped on day 332, ten days past it, with 41 floors down.
+
+| | Seed 793 | Band | Canon | Held? |
+|---|---:|---:|---:|---|
+| Floor 1 falls on day | 26.7 | 23 to 35 | 28 | yes |
+| Floor 5 | 63.0 | 48 to 65 | 55 | yes |
+| Dead by day 30, in 1,000 | 178 | 150 to 250 | about 200 | yes |
+| Floor 25 | 191.7 | 125 to 170 | 145 | no, 22 days late |
+| Floor 40 | 321.3 | 300 to 390 | 346 | yes |
+
+Floors 26 to 40 take 8.6 days each on average; floor 28 (14.9) and floor 34 (19.0) take the longest. Of the lords from 34 on, those of 35 and 37 threw a company back. 362 of 1,000 are dead on day 330, and from day 210 on the risk of a day stays between 0.8 and 1.5 in 1,000 living. Neither ground for taking D261 back came to pass: no stall below a lord, and over days 270 to 300, 86 became ready while fewer than twenty died in lords' rooms.
+**What it doesn't show.** One world: two big worlds now hold floors 1 and 5, one holds floor 25 and one floor 40, each of the two on different rules.
+**What it does show is a front that wears thin.** Those ready went from 429 on day 270 to 357 on day 300 and 272 on day 330. Over days 270 to 300, 86 became ready, 86 of the ready died and 72 fell behind. Only 102 people stood within nine levels below, and 6,269 further down. People of levels 17 to 30 gain four to eleven levels in those thirty days and more than one in five of them die; people of levels 9 to 12, most of them hunters, gain about one. Question 29 asks why.
