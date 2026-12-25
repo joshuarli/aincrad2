@@ -37,7 +37,14 @@ impl World {
         }
     }
     /// The way between two places, if the pack has one.
-    pub(crate) fn edge_between(&self,a:LocationId,b:LocationId)->Option<&EdgeDef> {self.content.edges.iter().find(|edge|!self.content.is_retired(edge.id)&&((edge.from==a&&edge.to==b)||(edge.to==a&&edge.from==b)))}
+    pub(crate) fn edge_between(&self,a:LocationId,b:LocationId)->Option<&EdgeDef> {
+        let joins=|edge:&&EdgeDef|!self.content.is_retired(edge.id)&&((edge.from==a&&edge.to==b)||(edge.to==a&&edge.from==b));
+        // Only the ways that touch the one place are read where the pack lists them, in the pack's order.
+        match self.content.runtime.edges_at(a,self.content.edges.len()) {
+            Some(touching)=>touching.iter().map(|id|&self.content.edges[id.index()]).find(joins),
+            None=>self.content.edges.iter().find(joins),
+        }
+    }
     /// The boss whose fall ends the run: the highest floor's, or in a pack that names no
     /// floors any boss that does not merely stand in a way.
     pub(crate) fn ends_run(&self,boss:BossId)->bool {

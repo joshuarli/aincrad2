@@ -1039,6 +1039,52 @@ CPU fits a day's work. Memory may just fit and is not known to: it leans on stra
 tuning trace is kept and every tenth day saved (E2 has some 8 GB free), so a long run must drop the trace and keep two snapshots. S6 and S8 are what stands
 between this host and the whole ascent; a stage of 170 days (floor 25) asks for about 2 hours, 2.5 to 3 GB and 4 GB of disk, and is within reach now.
 
+## What day 330 costs, and what a phone needs (2026-12-25)
+
+The natural world of 10,000 people, seed 793, from day 330 to 331: 6,363 living, 41 floors known, production profile, `iteration` musl, one worker on E2.
+
+**One road asked of the whole map.** By `perf` some 20 percent of the day went to two questions of one kind: is there a way between these two places, on this person's map or in the pack.
+Both read every way on every floor. The pack already lists the ways that touch a place, in its own order, so now only those are read.
+
+| Day 330 to 331, production, E2 | Before | After |
+|---|---:|---:|
+| Time to run it | 72.8, 72.5 s | **58.8, 57.9 s** (−20%) |
+
+The world's hash is the same. The cost grew with each floor opened, so the younger worlds measured above gain less.
+
+**Who the time goes to.** The day takes 78,658 decisions, 12.4 for each living person at 0.61 ms, and those are 47.8 of the 58 s. The rest is fights, events and the day's turn.
+
+| Levels | Living | Decisions | Time |
+|---|---:|---:|---:|
+| 1 to 10 | 4,878 | about 55,000 | about 28 s |
+| 11 to 17 | 817 | about 13,000 | about 9 s |
+| 18 and up | 668 | about 10,000 | about 11 s |
+
+What they decide is mostly small. 22,424 decisions, 12.4 s, end in waiting in town: more than everything decided afield, 9.7 s. Setting out from a town is the next, 9.8 s.
+
+**Who the memory goes to**, by `state-memory` on the same day:
+
+| | MB |
+|---|---:|
+| The people, living and dead | 474 (beliefs 166, relationships and their memories 108, inline 43, cognition 45, incidents 34, maps 26) |
+| Who told whom what (`propagation`) | 326 |
+| Promises and messages, nearly all long settled | 155 |
+| Old events, sealed | 881 |
+| Old events still open, because something names them | 508 |
+| Everything else | 140 |
+
+**The two changes that matter most.** Neither target can be met by going on shaving: 58 s has to become 4.5, and some 2.4 GB has to become 300 MB.
+
+1. **Let the past live on disk.** Four fifths of the memory is what has happened, and it is the only part that grows with every day played. The people themselves are 474 MB, where all of a younger world was 499 on day 50. Told facts, settled promises,
+   read messages and closed events would go to the save as they settle, and what still asks for them (a tie's memory, the cause of a deed, the journal) would ask by id and get the time and kind from a small index, as sealed events already
+   allow. That is about 1.9 GB of 2.4, nothing in the world changes, and every hash can prove it. Then the people have to be halved, and beliefs come first.
+2. **Let a quiet day be one decision.** Three in four of the living are below level 11 and take more than half the time to wait, eat, make and set out. The accelerated profile already lives such days by rule, at 0.46 of the reference, but what it changes about
+   friendships and promises keeps it out of production. The step beyond is to plan the day once in the morning and wake a person only for what breaks the plan: a message that needs them, a wound, an empty purse, the player. At one or two decisions a day in place of 12 they would cost
+   3 to 6 s instead of 28.
+
+Both together leave the front: some 1,500 people for 20 s. There a decision has to become cheaper, by reading only what changed since the last one, and that is the third step and the least certain. The first is certain and comes first, because
+a phone that runs out of memory never gets to be slow.
+
 ## The copy routine, qualified on its own (2026-12-22)
 
 `crates/worldlab/native/copy.c` replaced musl's `memcpy` and `memmove` in the static x86-64 build until this section. It asks whether it is right,

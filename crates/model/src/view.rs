@@ -148,7 +148,14 @@ impl<'a> MapView<'a> {
         owned.iter().cloned().chain(borrowed.into_iter().flat_map(|(map, content)| map.ways().map(move |id| { let edge = &content.edges[id.index()]; MapWay { from: edge.from, to: edge.to, minutes: edge.minutes, open: !map.shut(id) } })))
     }
     /// The way between two places, if it is on the map.
-    pub fn way(&self, a: LocationId, b: LocationId) -> Option<MapWay> { self.ways().find(|way| way.from == a && way.to == b || way.from == b && way.to == a) }
+    pub fn way(&self, a: LocationId, b: LocationId) -> Option<MapWay> {
+        // Only the ways that touch the one place are read where the pack lists them, in the pack's order as the whole map is.
+        if let MapProjection::Borrowed { map, content } = self.source && let Some(touching) = content.runtime.edges_at(a, content.edges.len()) {
+            return touching.iter().filter(|id| map.has_way(**id)).map(|id| &content.edges[id.index()]).find(|edge| edge.from == a && edge.to == b || edge.from == b && edge.to == a)
+                .map(|edge| MapWay { from: edge.from, to: edge.to, minutes: edge.minutes, open: !map.shut(edge.id) });
+        }
+        self.ways().find(|way| way.from == a && way.to == b || way.from == b && way.to == a)
+    }
     /// Whether the map shows that a place is there: stood in, or at an end of a way on it.
     pub fn shows(&self, place: LocationId) -> bool {
         match self.source { MapProjection::Owned(status) => status.places.contains(&place) || status.ways.iter().any(|way| way.from == place || way.to == place), MapProjection::Borrowed { map, .. } => map.shows(place) }
