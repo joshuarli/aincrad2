@@ -801,3 +801,15 @@ So four in five of a company that was nearly large enough are gone from the next
 **The change** (`hold`, with both of the others): **a company too small for its lord puts the hour off instead of going home.** When the caller and at least half as many as the lord asks have come, and no call beside theirs has more names to go to, the hour moves by the notice every call gives, half a day. Whoever came keeps their name on it, hears the new hour, and may take the name off again and be thought no worse of. Whoever stayed away has let the others down, as before. The lord asks what he asked, and nobody is signed who had not signed.
 **What I expect**: a company of twelve or more within two or three half days of the first muster of six; fewer calls again, perhaps thirty; floor 28 in under eight days. If companies then turn back or die more, preparation is what is short, and not hands.
 **The test** is the one above: the fork of seed 793 from day 200 to 220, under eight days for floor 28, and no more raiders dead for each lord felled than before. Then seeds 781 and 783 from day 0 to 170 within Question 29's bounds. What it does to the dates of floors 25 and 40 is reported and is no reason to drop it.
+
+**Result in the fork: it does what it was made for.** Floor 28 opened on day 205.8. Twelve calls were sounded for it, by ten people, where 162 had been. One on day 211.2 had too few at its first hour and was put off twice; it grew to 26 names, sixteen of them came, and on day 212.9 they set out and won at the first try. That is **a little over seven days**, where fifteen had been and under eight was asked. Floor 29 opened after it and fell in the same way: nine calls, one put off once with 34 names on it, and twenty people who set out on day 217.3 and won. On day 220 floor 30 is open.
+
+| who died in the twenty days | without | with |
+|---|---|---|
+| to level 7 | 4 | 9 |
+| level 8 to 10 | 10 | 14 |
+| level 11 to 17 | 1 | 4 |
+| level 18 and up | 109 | 124 |
+| of all, in a fight with a lord | 4, for one felled | 3, for two felled |
+
+So no more raiders die for each lord felled. More people die all told, 151 where 124 had. The front has two more floors of new ground to explore, and exploring kills most of them as before, 82 of 124. That is a cost of climbing faster and it is not hidden here: the two small worlds are judged on late deaths, as was written before.
