@@ -761,7 +761,19 @@ impl World {
         self.life_day();
         self.day_groups();
         if self.front_stalled() {self.finish(EndReason::Stalled);return;}
-        self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
+        self.storylet_cooldowns.retain(|_,until|*until>self.time);self.replenish();self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
+    /// Open country fills up again: by its own rate, and by a hunt's while a feast's hunt is on.
+    pub(crate) fn replenish(&mut self) {
+        let hunt=self.content.hunt_on(self.time.day()).map_or(1000,|(_,hunt)|i64::from(hunt.spawns));
+        for (state,def) in self.locations.iter_mut().zip(&self.content.locations) {
+            let elapsed=self.time.0-state.replenished.0;
+            let fills=if def.kind==a2_content::LocationKind::Field {hunt} else {1000};
+            let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour)*fills,i64::from(elapsed),60_000);
+            // What a hunt drew is not taken away again: it thins out as it is hunted, and no more comes until there is room.
+            let most=a2_base::fixed::mul_div(i64::from(def.spawn_pool),fills,1000).max(i64::from(state.pool));
+            state.pool=u16::try_from((i64::from(state.pool)+groups).min(most).min(i64::from(u16::MAX))).expect("pool fits");state.replenished=self.time;
+        }
+    }
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
         let lost=self.content.tuning.wealth_loss_threshold>0&&baseline>0&&wallet<=baseline&&i64::from(wallet)*1000<=i64::from(baseline)*i64::from(self.content.tuning.wealth_loss_threshold);

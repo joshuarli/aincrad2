@@ -225,6 +225,7 @@ feast-day "test-midwinter" {
     day-of-year 45
     describe "The shortest day."
     served "Test Stew"
+    hunt days=3 spawns=2000 experience=1500
 }
 errand "test-hides" {
     title "Hides"

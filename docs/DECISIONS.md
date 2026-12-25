@@ -2506,3 +2506,16 @@ stand until something reads them again; those that were dropped may be worth ask
 In two fresh worlds of 1,000 people 167 die between days 30 and 120 where 550 did, the same 32 floors fall, and 397 people are ready for the next boss on day 120 where 143 were. Between days 110 and 120 one
 in 1,250 dies a day where one in 220 did. Making people weigh their own wounds before they go was tried beside it and dropped: it helped the world it was made in and not the fresh ones.
 *Reversed by* a world in which the first month kills fewer than canon's, or in which floors wait for people to get out of bed.
+
+## D260 — A feast may open a hunt that closes by itself
+
+Canon is a story, and some of what happens in it happens because a day has come. The owner asked for a way to have special events with a first and a last day (2026-12-24).
+
+**A feast day may open a hunt.** For as many days as it says, open country fills faster and holds more, and a creature beaten there is worth more experience. Labyrinths and lords are as ever.
+
+**It leaves nothing behind that has to be put back.** Whether a hunt is on is read from the day and the pack, never kept, so nothing in a save says so and none can be left open by a fault. What it drew into the fields stays until it is hunted.
+
+**It changes what the world offers and never what anybody does.** Nobody is sent, told or scheduled; people find the fields as they find them.
+
+No shipped feast opens one yet: what a hunt does to a climb is to be measured in worlds with and without it first, and a world whose pace needs one to keep canon's bands has not kept them.
+*Reversed by* an event that this shape cannot hold, such as one that belongs to a place or a person and not to a day.

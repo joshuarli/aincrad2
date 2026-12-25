@@ -709,8 +709,14 @@ definition!(
     FloorLifeDef { floor:u8, weather:Vec<(Weather,u16)>, weather_note:String, scarce:Option<Stock>, tempering_keys:Vec<ItemKindId> });
 definition!(
     /// `served` is the dish or drink every tavern has that day. `cook_off`, where there is one, is
-    /// the minute of the day each town's cook-off is judged and its feast shared.
-    FeastDayDef { id:FeastDayId, name:String, title:String, day_of_year:u16, describe:String, served:ItemKindId, cook_off:Option<u16> });
+    /// the minute of the day each town's cook-off is judged and its feast shared. `hunt`, where there
+    /// is one, opens that day and closes by itself.
+    FeastDayDef { id:FeastDayId, name:String, title:String, day_of_year:u16, describe:String, served:ItemKindId, cook_off:Option<u16>, hunt:Option<FeastHuntDef> });
+definition!(
+    /// A hunt the world holds for `days` days from a feast on: open country fills at `spawns` permille of
+    /// its usual rate, to `spawns` permille of what it usually holds, and a creature beaten there is worth
+    /// `experience` permille of its usual experience. On any other day nothing of it is left.
+    FeastHuntDef { days:u8, spawns:u16, experience:u16 });
 definition!(ErrandDef { id:ErrandId, name:String, title:String, giver:LocationId, summary:String, needs:Vec<(ItemKindId,u16)>, reward_book:Option<ItemKindId>, reward_ingredient:Option<ItemKindId>, reward_key:Option<ItemKindId>, reward_col:u32 });
 definition!(
     /// A way to spend an hour that eases stress. `liked_by` is how much more, in permille
@@ -965,6 +971,14 @@ impl crate::Content {
     pub fn taste(&self,pastime:PastimeId)->Option<&PastimeTasteDef> { self.pastime_tastes.binary_search_by_key(&pastime,|taste|taste.pastime).ok().map(|at|&self.pastime_tastes[at]) }
     /// The feast day kept on a day of the world, which is a day of the year counted from the day the world began.
     pub fn feast_on(&self,day:u32)->Option<&FeastDayDef> { let of_year=day%DAYS_PER_YEAR; self.feast_days.iter().find(|feast|u32::from(feast.day_of_year)==of_year) }
+    /// The hunt open on a day of the world, with the feast it began on: the latest begun, where two run at once.
+    pub fn hunt_on(&self,day:u32)->Option<(&FeastDayDef,&FeastHuntDef)> {
+        self.feast_days.iter().filter_map(|feast|{
+            let since=(day%DAYS_PER_YEAR+DAYS_PER_YEAR-u32::from(feast.day_of_year))%DAYS_PER_YEAR;
+            // A year that has not come round yet has had no feast to begin one.
+            feast.hunt.as_ref().filter(|hunt|since<u32::from(hunt.days)&&since<=day).map(|hunt|(since,feast,hunt))
+        }).min_by_key(|(since,feast,_)|(*since,feast.id)).map(|(_,feast,hunt)|(feast,hunt))
+    }
     /// The town or village a place is, where the pack says what it has.
     pub fn town(&self,location:LocationId)->Option<&TownDef> { self.towns.iter().find(|town|town.location==location) }
     /// What a bunk at a place costs a stay not yet paid for.

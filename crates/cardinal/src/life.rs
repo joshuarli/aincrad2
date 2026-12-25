@@ -72,7 +72,7 @@ const DWELLING:&[Field]=&[req("location",T),req("rung",T),opt("rent-weekly",W),o
 const VISTA:&[Field]=&[req("location",T),req("describe",T),req("best-at",T)];
 const TOWN:&[Field]=&[req("tavern",T),req("describe",T),req("house-dish",T),req("house-drink",T),opt("bathhouse-fee",W),opt("brewhouse",F),req("kitchen-fee",W),opt("market-day",W),many("grocer-lacks",T),opt("rooms",W)];
 const FLOOR_LIFE:&[Field]=&[many("weather",TW),req("weather-note",T),opt("scarce",T),many("tempering-key",T)];
-const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T),opt("cook-off",&[]).with(&[("judged",Is::Whole,true)])];
+const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T),opt("cook-off",&[]).with(&[("judged",Is::Whole,true)]),opt("hunt",&[]).with(&[("days",Is::Whole,true),("spawns",Is::Whole,true),("experience",Is::Whole,true)])];
 const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
 // A town's price for a unit of each stock, and the numbers bulk, keys, books and chests run on.
 const STOCK_MARKET:&[Field]=&[many("price",TW)];
@@ -336,7 +336,9 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             // A cook-off is judged within its own day, after it has begun.
             let cook_off=d.one("cook-off").map(|node|d.need::<u16>(node,"judged")).transpose()?;
             if cook_off.is_some_and(|judged|judged==0||u32::from(judged)>=a2_base::time::MINUTES_PER_DAY) {return Err(source.error("cook-off judged= is a minute of the day, 1..1439"));}
-            pack.feast_days.push(FeastDayDef {id:FeastDayId(d.own()?),name,title:d.text("title"),day_of_year:d.whole("day-of-year")?,describe:d.text("describe"),served:d.item(&d.text("served"))?,cook_off});
+            let hunt=d.one("hunt").map(|node|Ok::<_,Error>(a2_content::FeastHuntDef {days:d.need(node,"days")?,spawns:d.need(node,"spawns")?,experience:d.need(node,"experience")?})).transpose()?;
+            if hunt.as_ref().is_some_and(|hunt|hunt.days==0||!(1000..=5000).contains(&hunt.spawns)||!(1000..=5000).contains(&hunt.experience)) {return Err(source.error("a hunt lasts 1 to 255 days, with spawns= and experience= 1000 to 5000 permille of the usual"));}
+            pack.feast_days.push(FeastDayDef {id:FeastDayId(d.own()?),name,title:d.text("title"),day_of_year:d.whole("day-of-year")?,describe:d.text("describe"),served:d.item(&d.text("served"))?,cook_off,hunt});
         }
         "errand"=>pack.errands.push(ErrandDef {id:ErrandId(d.own()?),name,title:d.text("title"),giver:d.location("giver")?,summary:d.text("summary"),needs:d.counted("needs",|item|d.item(item))?,
             reward_book:d.opt_item("reward-book")?,reward_ingredient:d.opt_item("reward-ingredient")?,reward_key:d.opt_item("reward-key")?,reward_col:d.opt_whole("reward-col")?.unwrap_or(0)}),

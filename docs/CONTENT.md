@@ -179,6 +179,10 @@ what a floor's author needs to know is here.
   kitchen, reviews) is `rules/world/patronage.kdl`.
 - **Feasts.** A `feast-day` may hold a cook-off in every town (`cook-off judged=<minute of
   the day>`); all five shipped feasts do.
+- **Hunts.** A `feast-day` may also open a hunt (`hunt days=7 spawns=2000 experience=1500`):
+  for that many days open country fills at that per mille of its usual rate and holds that
+  much more, and a creature beaten in a field is worth that per mille of its experience. It
+  closes by itself. Labyrinths and bosses are as ever. No shipped feast opens one yet.
 - **Seasons.** An `ingredient` that is to be had only part of the year says so with a
   `season` line for each season it is in, by the garden calendar (`garden.kdl`). Out of
   season a shop asks the patronage rules' `out-of-season` per mille of its price and the

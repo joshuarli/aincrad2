@@ -820,7 +820,7 @@ fn floor_def_backing(value: &a2_content::FloorDef) -> u64 {
 }
 
 fn feast_day_def_backing(value: &a2_content::FeastDayDef) -> u64 {
-    let a2_content::FeastDayDef {id: _, name, title, day_of_year: _, describe, served: _, cook_off: _} = value;
+    let a2_content::FeastDayDef {id: _, name, title, day_of_year: _, describe, served: _, cook_off: _, hunt: _} = value;
     string_backing(name) + string_backing(title) + string_backing(describe)
 }
 

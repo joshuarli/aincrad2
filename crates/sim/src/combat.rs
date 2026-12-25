@@ -117,6 +117,11 @@ impl World {
         self.content.tuning.xp_danger.iter().filter(|(danger,_)|i32::from(*danger)<=level-highest).map(|(_,share)|*share).next_back().unwrap_or(0)
     }
 
+    /// What a win in open country is worth while a feast's hunt is on.
+    pub(crate) fn hunt_experience(&self,location:LocationId,xp:i64)->i64 {
+        if self.content.locations[location.index()].kind!=a2_content::LocationKind::Field {return xp;}
+        self.content.hunt_on(self.time.day()).map_or(xp,|(_,hunt)|mul_div(xp,i64::from(hunt.experience),1000))
+    }
     pub(crate) fn encounters(&mut self,id:PlayerId,location:LocationId,minutes:u32,rate:u16,episode:EpisodeId)->EncounterOutcome {
         let mut outcome=EncounterOutcome {wins:0,retreated:false,danger_share:0};
         let Some(table)=self.content.locations[location.index()].encounter_table else{return outcome;};
@@ -394,6 +399,7 @@ impl World {
             let party_factor=self.content.tuning.party_xp[members.len().saturating_sub(1).min(self.content.tuning.party_xp.len()-1)];
             let xp=mul_div(i64::from(self.content.tuning.encounter_xp),i64::from(share),1000);
             let xp=mul_div(xp,i64::from(self.content.tuning.xp_to_next(u8::try_from(definition.level.max(1)).expect("a creature level fits the XP curve"))),i64::from(self.content.tuning.xp_first_level));
+            let xp=self.hunt_experience(location,xp);
             let xp=u32::try_from(mul_div(xp,i64::from(party_factor),1000)).expect("xp fits");
             let mut rng=self.chance_stream(RngTag::Drop,u64::from(episode.0),u64::from(index));
             let col=rng.range(self,DrawKind::DropCol,winners[0],definition.col_min,definition.col_max+1).checked_mul(slain).expect("kill pay fits");
@@ -1310,6 +1316,23 @@ pub(crate) mod tests {
         assert_eq!([250,400,125,0].map(|effort|fled_xp(1000,effort,4,500)),[500,500,250,0]);
         // Alone there is nobody to leave the fight to, and the rule still holds its bound.
         assert_eq!(fled_xp(301,1000,1,500),150);
+    }
+
+    #[test]
+    fn a_feasts_hunt_fills_the_fields_and_pays_more_until_it_closes_by_itself() {
+        let mut content=fixture_content(1);
+        content.locations[0].respawn_per_hour=1;
+        content.feast_days.push(a2_content::FeastDayDef {id:a2_base::ids::FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:2,describe:String::new(),served:ItemKindId(1),cook_off:None,hunt:Some(a2_content::FeastHuntDef {days:3,spawns:2000,experience:1500})});
+        let mut world=world_of(&content);
+        let field=LocationId(0);
+        let seen:Vec<_>=(1..=7).map(|day|{
+            world.time=SimTime(day*1440);world.replenish();
+            (world.locations[0].pool,world.hunt_experience(field,100))
+        }).collect();
+        assert_eq!(seen,[(12,100),(24,150),(24,150),(24,150),(24,100),(24,100),(24,100)],"twice as many and half as much again for three days; what came stays until it is hunted");
+        world.locations[0].pool=0;world.time=SimTime(8*1440);world.replenish();
+        assert_eq!(world.locations[0].pool,12,"and then the fields fill as they always did");
+        assert!(content.hunt_on(365+2).is_some()&&content.hunt_on(365+5).is_none()&&content.hunt_on(1).is_none(),"each year's feast opens its own, and none was open before the first");
     }
 
     #[test]
