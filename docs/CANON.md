@@ -118,6 +118,9 @@ dead by day 30, nearly all of them at level 1, and 240 to 290 of 750 living are 
 **The first natural world of 10,000 people to day 170** (seed 779, production profile, 2026-12-24) is inside every band: floors 1, 5 and 25 fall on days 23.0, 59.7 and 168.1, 176 of 1,000 are dead by day 30, 103 and 100 people
 die in days 90 to 120 and 120 to 150, and 375 are ready for floor 26. The risk rises again after day 150, to 1.1 of 1,000 living a day. It is one world, and floors 1 and 25 are near the edges of their bands ([question 14](../experiments/opening/README.md)).
 
+**The same world to day 257** keeps canon's pace to floor 28 (day 184 in both) and not after: floor 40 falls on day 246, where the band opens on day 300. Lords above floor 10 are no obstacle, and the risk stays near 1 in 1,000
+living a day in place of falling ([Questions 23 and 26](../experiments/opening/README.md#question-23-does-the-climb-go-on-above-floor-25)).
+
 ## Sources
 
 - <https://www.swordart-onlineusa.com/chronology/>, <https://www.swordart-onlineusa.com/aincrad/story/?no=02>, <https://www.swordart-onlineusa.com/aincrad/story/?no=14>
@@ -125,6 +128,3 @@ die in days 90 to 120 and 120 to 150, and 375 are ready for floor 26. The risk r
   [25th Floor](https://swordartonline.fandom.com/wiki/25th_Floor_(Aincrad)), [Aincrad Liberation Force](https://swordartonline.fandom.com/wiki/Aincrad_Liberation_Force),
   [volume 1](https://swordartonline.fandom.com/wiki/Sword_Art_Online_Light_Novel_Volume_01), [Progressive 1](https://swordartonline.fandom.com/wiki/Sword_Art_Online_Progressive_Volume_01)
 - <https://dreadfuldecoding.argos-cats.com/posts/hopeful-chant/>
-
-**The same world to day 257** keeps canon's pace to floor 28 (day 184 in both) and not after: floor 40 falls on day 246, where the band opens on day 300. Lords above floor 10 are no obstacle, and the risk stays near 1 in 1,000
-living a day in place of falling ([Questions 23 and 26](../experiments/opening/README.md#question-23-does-the-climb-go-on-above-floor-25)).
