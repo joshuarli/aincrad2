@@ -1052,6 +1052,10 @@ Both read every way on every floor. The pack already lists the ways that touch a
 
 The world's hash is the same. The cost grew with each floor opened, so the younger worlds measured above gain less.
 
+**Two more of the kind.** What a person takes stock of before each decision had two pieces that grew with the world's age. A town's register went through every company there ever was to list the guilds that stand, and
+where a guild member could sleep if they left was asked by walking their whole map over and over until nothing new was reached. The first now reads the index of guilds, and the second joins the map's places in one pass, and only
+where there is a bed to be had. The homes of a town come from the pack's own list. The same day, on the same machine with other builds beside it: **56.9 → 54.3 s**, and the same hash.
+
 **Who the time goes to.** The day takes 78,658 decisions, 12.4 for each living person at 0.61 ms, and those are 47.8 of the 58 s. The rest is fights, events and the day's turn.
 
 | Levels | Living | Decisions | Time |

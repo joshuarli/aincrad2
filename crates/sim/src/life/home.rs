@@ -431,7 +431,10 @@ impl World {
         let beds=self.content.household.beds.iter().map(|def|BedQuote {bed:def.bed,fee:if lying==Bed::of(def.bed) {paying} else {self.bed_fee(location,def.bed)},comfort:def.comfort}).collect();
         let vendor=self.general_vendor(location);
         let (mut dwellings,mut estate)=(Vec::new(),Vec::new());
-        for def in self.content.dwellings.iter().filter(|def|def.location==location) {
+        // The pack lists the homes of a place where it can say, in the order it holds them all.
+        let listed=self.content.runtime.dwellings_at(location,self.content.dwellings.len());
+        let all=listed.is_none().then(||self.content.dwellings.iter()).into_iter().flatten();
+        for def in all.chain(listed.into_iter().flatten().map(|id|&self.content.dwellings[id.index()])).filter(|def|def.location==location) {
             let state=&self.dwellings[def.id.index()];
             let kept=state.bequests.iter().filter(|bequest|bequest.heir!=player.id).count();
             let due=self.entry_due(player.id,def.id);

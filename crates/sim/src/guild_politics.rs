@@ -10,6 +10,18 @@ enum PoliticsEvent {Standing=40,Meeting=41,Leadership=43,Schism=44,Backing=45,Pa
 
 fn term(value:i64)->i16 {i16::try_from(value.clamp(i64::from(i16::MIN),i64::from(i16::MAX))).expect("standing term fits")}
 
+/// Which places ways join, read once over the ways: each place names another of its group, or itself for the group's first.
+fn joined_places(places:usize,ways:impl Iterator<Item=(LocationId,LocationId)>)->Vec<LocationId> {
+    let mut joined:Vec<LocationId>=(0..places).map(|at|LocationId(u16::try_from(at).expect("places fit"))).collect();
+    for (from,to) in ways {let (from,to)=(first_of(&mut joined,from),first_of(&mut joined,to));joined[from.max(to).index()]=from.min(to);}
+    joined
+}
+/// The first place of the group `at` belongs to.
+fn first_of(joined:&mut [LocationId],mut at:LocationId)->LocationId {
+    while joined[at.index()]!=at {joined[at.index()]=joined[joined[at.index()].index()];at=joined[at.index()];}
+    at
+}
+
 impl World {
     pub(crate) fn guild_standing(&self,who:PlayerId)->GuildStanding {
         let Some(member)=self.players[who.index()].group else{return GuildStanding::default();};
@@ -18,11 +30,10 @@ impl World {
         let rights=self.guild_voters(member.group).contains(&who);
         // Charter rights and an actually retained grievance are separate from liking.
         let legitimacy=if rights&&member.grievance==0 {self.content.guilds.standing_benefit}else{0};
-        // Every place joined to where they stand by open ways on their map, by place.
-        let mut reachable=vec![false;self.content.locations.len()];reachable[person.body.location.index()]=true;
-        loop {let mut grew=false;for way in person.map.ways().filter(|way|person.map.open(*way)) {let edge=&self.content.edges[way.index()];if reachable[edge.from.index()]!=reachable[edge.to.index()] {reachable[edge.from.index()]=true;reachable[edge.to.index()]=true;grew=true;}}if !grew {break;}}
-        // A visited town's public inn offer is a known bed, if reachable and affordable.
-        let outside_option=person.map.places().filter(|at|*at!=group.address&&reachable[at.index()]).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet).min();
+        // A visited town's public inn offer is a known bed, if affordable and joined to where they stand by open ways on their map.
+        let mut beds=person.map.places().filter(|at|*at!=group.address).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet).peekable();
+        let outside_option=beds.peek().is_some().then(||joined_places(self.content.locations.len(),person.map.ways().filter(|way|person.map.open(*way)).map(|way|{let edge=&self.content.edges[way.index()];(edge.from,edge.to)})))
+            .and_then(|mut joined|{let here=first_of(&mut joined,person.body.location);beds.filter(|at|first_of(&mut joined,*at)==here).min()});
         let dependency=if outside_option.is_none()&&person.home.dwelling.is_some_and(|home|group.guild.halls.contains(&home)) {self.content.guilds.standing_benefit}else{0};
         // Beliefs are held in key order, one to a key: the one about being attacked by the leader is looked up.
         let attacked=|leader:PlayerId|self.content.runtime.fact(FactName::PlayerAttacked).and_then(|kind|person.beliefs.binary_search_by_key(&FactKey {kind,a:who.0,b:leader.0},|belief|belief.key).ok()).map(|at|&person.beliefs[at]);
@@ -631,5 +642,22 @@ mod tests {
         assert!(world.players[3].beliefs.iter().any(|belief|belief.key==FactKey {kind,a:0,b:1}));assert_eq!(world.players[2].group.unwrap().backing,None);
         world.bought_vote(PlayerId(2),GroupId(0),PlayerId(0),event).unwrap();assert_eq!(world.validate_bought_vote(PlayerId(2),GroupId(0),PlayerId(0)),Err(Failure::InvalidParams));
         world.validate_invariants().unwrap();
+    }
+}
+
+#[cfg(test)]
+mod joined_tests {
+    use super::*;
+
+    #[test]
+    fn places_are_joined_exactly_where_ways_lead_from_one_to_the_other() {
+        let at=|places:&[(u16,u16)]|places.iter().map(|&(from,to)|(LocationId(from),LocationId(to))).collect::<Vec<_>>();
+        // Ways come in the pack's order, so a chain may be read from its far end.
+        let mut joined=joined_places(8,at(&[(6,5),(4,5),(1,2),(4,2)]).into_iter());
+        let here=first_of(&mut joined,LocationId(6));
+        let reached:Vec<u16>=(0..8).filter(|&place|first_of(&mut joined,LocationId(place))==here).collect();
+        assert_eq!(reached,[1,2,4,5,6]);
+        let mut apart=joined_places(3,std::iter::empty());
+        assert_ne!(first_of(&mut apart,LocationId(0)),first_of(&mut apart,LocationId(2)));
     }
 }
