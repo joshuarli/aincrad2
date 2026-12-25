@@ -432,3 +432,34 @@ So wounds that never mend are worth as much as the fresh ones, and lost parts li
 searched is not searched again: fewer people walk where the hidden ways are. The two were never tried apart in a fresh world.
 
 Both unchanged worlds clear floor 25 in canon's band (days 156 and 159) with 182 and 187 of 1,000 dead by day 30, as the world of 10,000 people did.
+
+**Result of Question 21: `mend` misses its rule by four deaths.**
+
+| Seed, arm | Dead by day 30 | Floor 1 | Floor 5 | Floor 25 | Floors by day 170 | Dead from day 120 to 170 | Ready on day 170 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 781, unchanged | 182 | 27.0 | 59.7 | 156.3 | 27 | 117 | - |
+| 781, `mend` | 203 | 26.2 | 60.8 | 159.4 | 26 | 100 | 91 |
+| 783, unchanged | 187 | 24 | 56 | 159 | 26 | 126 | 84 |
+| 783, `mend` | 178 | 24.2 | 55.0 | 158.8 | 27 | 86 | 122 |
+
+186 die late where 243 did, 23.5% fewer where 25% was asked, for the same 53 floors. It is the best result of any form so far, and it does not pass, so it is not in the game. The reason given for it was also too strong. The 31 fights fought again above are the ones the world happened to keep.
+Of all 200 people of level 18 or more who died after day 125 in the two unchanged worlds, 181 had no mending wound older than their death.
+
+**What kills them instead.** Healthy people of the right level were sent, as days 150 and 170 of the unchanged worlds have them, against every group of creatures on floors 14 to 28 (16 people, six or eight meetings each), first without the way a meeting opens in the world, then with it.
+
+- Without the opening nobody dies. With it, a few groups kill many people who are alone: two Race Harpooners at The Stand 260 of 1,000 meetings, a Gorge Fisher at Firstword 146, two Gorge Eagles at The Head 125, two Leaf Mantises on floor 20 about 125. Most groups kill nobody.
+- One to six levels more hardly help. The same groups killed nobody in any trial against two people walking together, or three. (The trials for company put each group in one place only, so the places above were not all tried with company.)
+- By place, somebody alone dies in 0 to 10 of 1,000 meetings on floors 14, 21, 22, 24, 27 and 28, and in up to 60 on floor 23 and 46 on floor 26. What people are told of all these places is their level, which is 25 to 33 and rises evenly.
+- So floors 23 and 26 are a step up that nobody can see coming. It is ours and not canon's: canon's floor 25 is known for its boss.
+
+## Question 22: a guidebook that says where people have died alone
+
+*Written before its runs.* What a place has done to people who went alone is knowable: in canon the Monument of Life names the dead and how they died. A guidebook that gives only a level leaves it out.
+
+**Selection.** `toll`: the weekly guidebook of Question 20, on all floors, with want of practice counted by each reader, and with two changes.
+- It also tells, for a floor's places where people fighting alone have died, how many levels worse the place is for somebody alone: 0 up to 5 dead in 1,000 such fights, 2 levels at 10, 4 at 20, 6 at 40. Every place is taken to have seen 100 fights end well first. A reader adds those levels only when nobody is with them, and may look for company because of them, as they do for labyrinths.
+- What costs floors is taken out: ground others have searched still counts as worth searching.
+
+No creature is made easier, and no floor is named.
+**The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against unchanged worlds, with the rule of Question 21: deaths from day 120 to 170 down by a quarter over both, no more than one floor fewer in all, as many or more ready for the next boss on day 170, floor 1 on day 23 to 35, and 150 to 250 of 1,000 dead by day 30 on average.
+If it passes, a third fresh seed is run with and without it before it goes into the game, because these two worlds have now judged four forms.
