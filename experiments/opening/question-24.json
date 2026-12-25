@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "name": "healed-wounds",
+  "version": 1,
+  "class": "content",
+  "profile": "reference",
+  "change": "mend",
+  "worlds": {"players": 1000, "floors": 100, "grown_days": 0, "days": 170},
+  "seeds": {"development": [781, 783], "confirmation": [787, 789, 791], "reserve": [10787, 10789, 10791]},
+  "measures": [
+    {"name": "late-deaths", "domain": "mortality", "worse": "more"},
+    {"name": "floors", "domain": "front", "worse": "fewer"},
+    {"name": "ready", "domain": "replenishment", "worse": "fewer"},
+    {"name": "floor-1-day", "domain": "opening", "worse": "neither"},
+    {"name": "early-deaths", "domain": "opening", "worse": "neither"}
+  ],
+  "rule": [
+    {"measure": "late-deaths", "over": "sum", "at-most-share": 750},
+    {"measure": "floors", "over": "sum", "at-least-more": -1},
+    {"measure": "ready", "over": "sum", "at-least-more": 0},
+    {"measure": "floor-1-day", "over": "each", "between": [23, 35]},
+    {"measure": "early-deaths", "over": "mean", "between": [150, 250]}
+  ]
+}
