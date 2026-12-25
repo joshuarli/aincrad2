@@ -1,5 +1,5 @@
 Prefix: AINC
-Next: 15
+Next: 16
 
 ### AINC-10 · P3 · Roster diagnostic can credit a choice against a rival whose steps cannot bind
 
@@ -10,7 +10,6 @@ Next: 15
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
-
 ### AINC-11 · P3 · Known-craft metrics rescan every observer's relations for each maker
 
 - **Area:** Metrics performance
@@ -19,7 +18,6 @@ Next: 15
 - **Recommendation:** Measure this phase, then tally qualifying observers in one pass over living players' relations, capped at KNOWN_BY per eligible maker. Preserve distinct observers, exclude self/dead players, require the maker's actual craft career and matching observed occupation, and avoid double-counting duplicate relation entries. Keep counts local to this measurement. Verify exact known.<career> values on boundary cases and a representative saved world, and report extraction time and allocation before and after.
 - **Fix with:** make-it-fast
 - **Effort:** M
-
 
 ### AINC-12 · P3 · Fact sheets and rankings present bundle prices as individual fact proceeds
 
@@ -30,3 +28,14 @@ Next: 15
 - **Fix with:** correct
 - **Effort:** M
 - **Design:** docs/rfc/AINC-12-bundled-fact-prices.md
+
+### AINC-15 · P3 · No version output to name the installed build
+
+- **Area:** Owned-tool CLI
+- **Where:** `crates/help/src/lib.rs`; `crates/help/src/contract.rs`; https://github.com/joshuarli/usr/blob/728d4a2b/dotfiles/base/.agents/standards/design-cli.md#owned-tools
+- **Problem:** `a2-cardinal`, `a2-cards`, `a2-gateway`, `a2-server`, `battlelab` and `worldlab` have no `--version`, so nothing on the command line says which build is installed. They share one help crate, so one change can cover all six.
+- **Recommendation:** Print the name, the version and the source revision embedded at build time for `--version`, and end it with the maintainer footer once when stdout is a terminal. Keep the redirected output one plain line. Test both on a PTY and redirected.
+- **Acceptance:** A PTY test and a redirected test cover the version output, and the next release prints it.
+- **Fix with:** none
+- **Effort:** S
+
