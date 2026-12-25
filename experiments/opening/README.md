@@ -858,3 +858,18 @@ Floor 34 fell in the second day of the fork, though it had stood for eleven. Flo
 What it does not mend: floor 34 fell to 17 people of the right strength who had been there all along. So the front above floor 30 waited for agreement and not for strength, and the lords from here on will meet companies sooner than this world's dates suggest. Those dates were bought with scattered calls and are not to be calibrated on.
 
 Seeds 781 and 783 follow, from day 0 to 170.
+
+**Result in the small worlds: by the rule it does not land from them.** Seed 781 clears 22 floors, as many as before, floor 1 on day 25.7 and floor 5 on day 54.4; 182 are dead by day 30 and 92 die from day 120 to 170, where 99 had. But 81 are ready on day 170 where 113 were, and the two worlds had to keep 249 between them. So 168 would be needed in seed 783, and it was stopped on its eighth day. (The disk ran full on day 163 of seed 781, which went on with `extend` from day 150.)
+
+## Question 34: does staying together do harm in a whole world, from its first day?
+
+*Written before its run.*
+
+**What the small worlds can tell.** This is the third change in a row to miss the 249, and the three changes have little in common. Worlds of 1,000 under rules as good as the same had 68 to 113 late dead and 69 to 136 ready for the next lord on day 170, and `ramp`, whose two worlds set the bound, was taken because its two were good. A bound of "not one fewer" set by a lucky pair turns away most changes that do nothing at all. The old verdict stands as it was written: from seeds 781 and 783 `stay` does not land. The question goes to a world that can answer it. In 10,000 people chance weighs a third as much, and there are companies of twelve to speak of.
+
+**The test**: `stay` with 10,000 people, seed 793, production, day 0 to 170, beside the natural world of Question 28, which is the same seed under the rules without it. The two part at the first call for a lord, so they are two worlds and not one. It lands if
+- floor 1 falls on day 23 to 35 and floor 5 on day 48 to 65, 150 to 250 of 1,000 are dead by day 30, and floor 25 does not fall before day 125;
+- from day 120 to 170 no more than 177 die, which is 15 percent more than the 154 without it. Two equal worlds would differ by that much one time in ten;
+- on day 170 at least 445 are ready for the next lord, which is 15 percent fewer than 523.
+
+**What it is for besides.** If it lands, this is the world that goes on toward floor 50, with the healed wounds of Question 24 tried beside it in small worlds or after it. Floor 25 fell on day 191.7 without the change; when it falls with it is a finding and is not judged.
