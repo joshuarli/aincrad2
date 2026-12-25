@@ -1062,28 +1062,33 @@ The world's hash is the same. The cost grew with each floor opened, so the young
 
 What they decide is mostly small. 22,424 decisions, 12.4 s, end in waiting in town: more than everything decided afield, 9.7 s. Setting out from a town is the next, 9.8 s.
 
-**Who the memory goes to**, by `state-memory` on the same day:
+**Who the memory goes to**, by `state-memory` after that day, with the closed past on disk as a run keeps it:
 
 | | MB |
 |---|---:|
-| The people, living and dead | 474 (beliefs 166, relationships and their memories 108, inline 43, cognition 45, incidents 34, maps 26) |
-| Who told whom what (`propagation`) | 326 |
-| Promises and messages, nearly all long settled | 155 |
-| Old events, sealed | 881 |
-| Old events still open, because something names them | 508 |
-| Everything else | 140 |
+| The people | 485 (beliefs 159, relationships and their memories 100, cognition metrics 70, inline 43, incidents 31, maps 26) |
+| Promises, open or being settled | 40 |
+| Everything else in the world | 146, of which packs are 15 |
+| Events of the last days, open | about 70 for each day kept, two to three of them |
 
-**The two changes that matter most.** Neither target can be met by going on shaving: 58 s has to become 4.5, and some 2.4 GB has to become 300 MB.
+That is some 850 MB asked for and 1.26 GB resident; the 2.3 GB peak of the long run came at a save. The past itself, 326 MB of who told whom what, 881 MB of sealed
+events and 110 MB of settled promises and messages, is on disk already and cost the run nothing but its places. An earlier form of this note counted it as memory, because a world
+restored without a page file holds it.
 
-1. **Let the past live on disk.** Four fifths of the memory is what has happened, and it is the only part that grows with every day played. The people themselves are 474 MB, where all of a younger world was 499 on day 50. Told facts, settled promises,
-   read messages and closed events would go to the save as they settle, and what still asks for them (a tie's memory, the cause of a deed, the journal) would ask by id and get the time and kind from a small index, as sealed events already
-   allow. That is about 1.9 GB of 2.4, nothing in the world changes, and every hash can prove it. Then the people have to be halved, and beliefs come first.
-2. **Let a quiet day be one decision.** Three in four of the living are below level 11 and take more than half the time to wait, eat, make and set out. The accelerated profile already lives such days by rule, at 0.46 of the reference, but what it changes about
-   friendships and promises keeps it out of production. The step beyond is to plan the day once in the morning and wake a person only for what breaks the plan: a message that needs them, a wound, an empty purse, the player. At one or two decisions a day in place of 12 they would cost
-   3 to 6 s instead of 28.
+**The change that matters most: let a quiet day be one decision.** Going on shaving meets neither target: 58 s has to become 4.5, and 850 MB has to become 300. Three in four of the living are below level 11. They take
+half the time to wait, eat, make and set out, and two thirds of the people's memory, because somebody who may be asked anything within the hour can never be put to sleep: a nap every hour or every four was tried and cost 50 to 100 percent more time.
+Both have one cause, so one change answers both. Plan such a day once, in the morning; live it by rule; wake the person only for what breaks the plan, which is a message that needs them, a wound, an empty purse, or the player coming near. Then
 
-Both together leave the front: some 1,500 people for 20 s. There a decision has to become cheaper, by reading only what changed since the last one, and that is the third step and the least certain. The first is certain and comes first, because
-a phone that runs out of memory never gets to be slow.
+- 55,000 decisions become some 5,000 to 10,000, 3 to 6 s in place of 28;
+- they sleep packed or on disk from one morning to the next, as the dead do now, and only the thousand or two who are awake are held in full.
+
+The accelerated profile already lives such days by rule at 0.46 of the reference. What it changes about friendships and promises keeps it out of production, and that is the problem to solve: chance meetings, invitations and gossip have to come to a planned day as
+what they are for the people in it, and not as an average.
+
+**The second: a decision at the front that reads only what changed.** Some 1,500 people of level 11 and up take 20 s in 22,000 decisions. Each builds the whole view of its person anew. What a person knows, owes and holds rarely changes between two decisions an hour apart, and every place where it can
+change is known to the engine. This is the less certain of the two, and hashes can prove each step of it.
+
+Small and certain beside them: the cognition metrics are measurement and need not be held in a game, 70 MB; and a save that writes people as it goes would take the peak away.
 
 ## The copy routine, qualified on its own (2026-12-22)
 
