@@ -691,6 +691,27 @@ Floors 26 to 40 take 8.6 days each on average; floor 28 (14.9) and floor 34 (19.
 
 Together 45 floors against 44, 175 late dead against 179, and 190 ready against 249. In 783 floors 1 and 5 fall just before their bands open, and fewer are ready, so by its own rule it does not land from this. The fork in the large world is still to say whether it does what it was made for.
 
+**Result in the fork: half of what was asked.** Everyone of level 8 to 12 who hunts for a living was followed decision by decision for one day (`tmp_wait`, 636 people on day 220 without the change, 624 on day 210 with it):
+
+| hours a day | without | with |
+|---|---|---|
+| waiting | 13.0 | 10.1 |
+| hunting | 1.04 | 1.58 |
+| resting | 2.1 | 3.5 |
+| making, travelling, foraging, company | 4.9 | 5.6 |
+
+They hunt half as long again, and twice was asked. The cause named above is real and is not the whole of it. The rest shows in the same decisions, by the plan each person held while they waited:
+
+- **Alone, having asked somebody along: 2,153 hours without the change, 1,056 with it.** They sit for up to six hours. The person asked is busy, and nothing ends the wait.
+- **Already leading company, and asking one more: 1,734 hours, and 651 with it.** The plan to gather company and hunt begins by asking somebody, whoever is there already. So two people who could set out ask a third and sit down again, for hours, all day.
+- Just joined, waiting for whoever leads: 782 hours, and 308 with it.
+
+**Second form, written before its run** (`gather`, on top of the change above):
+1. **Whoever leads company sets out with it.** The plan to gather company and hunt counts that part as done. Others can still be asked on the way.
+2. **An invitation to come along now is awaited for an hour**, not six. After that they go without, where the ground suits one person alone, or make another plan.
+
+A company that gathers for the way to a boss's room is left as it is, since there the danger of the place says how many must come. The test is the same: the fork from day 200 to 220, the same people followed on day 220, and twice the hours hunted, 2.1 of them. Then seeds 781 and 783, within the bounds above. If the opening comes too early again, that is looked at as a question of its own: people who waste no days may need the first floors to be what canon says they were.
+
 ## Question 30: why do 400 willing people answer 162 calls?
 
 *Written before any run of it, and tried apart from Question 29.* Floor 28 stood for fifteen days with 424 to 469 people strong enough for a lord who asks twelve. Everyone who was ready and knew of no call they could answer sounded their own, up to 35 on a day, most with twelve hours' notice, and people answer the earliest they know of.
