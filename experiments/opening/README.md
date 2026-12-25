@@ -494,3 +494,41 @@ Every continuation from a stored day in this file and in `experiments/front` and
 **Selection.** `warn`: no guidebook. Each morning a town or village tells of the places on its own floor where people fighting alone have died, by the measure of Question 22 (100 fights taken as read, 2 levels at 10 dead in 1,000, 4 at 20, 6 at 40), and it goes on by talk as any word does. It says nothing of how dangerous a place is otherwise, and want of practice does not count. A reader adds the levels only when nobody is with them.
 **What could go wrong**: the opening. In the unchanged worlds of seeds 781 and 783, 119 and 128 of 1,000 die in the first two days, before anybody could be warned, and 182 and 187 by day 30. Warned from the second morning on, fewer than 150 may die.
 **The test**: seeds 781 and 783, day 0 to 170, against unchanged worlds, by the rule of Question 21. If it passes, it goes on to seeds 787, 789 and 791, whose unchanged worlds Question 24 makes, by the same rule over those three alone, before it goes into the game.
+
+## Question 26: is a floor's lord anything to fear above floor 10?
+
+*The survey was done while Question 23 ran; the test below is written before its runs.*
+
+**Hypothesis.** Canon slows to about 13 days a floor after floor 25, and the world of Question 23 doesn't: it clears one every four days. In canon it is the lords that take the time, with raids of 44 to 48 people and heavy losses on floors 25, 50 and 75. Here they may ask too little.
+
+**Evidence.** Seed 779, 10,000 people, unchanged rules. In 170 days 25 lords fell to companies of 3 to 16, and from floor 6 on to 3 to 9. Every one from floor 6 up fell at the first attempt, and nobody died in a lord's room from floor 11 up. `boss_odds` sends healthy people of the level a lord asks into his room, 16 times for each size (wins, and deaths in each fight):
+
+| Lord of floor (day) | 1 person | 3 | 6 | 12 |
+| --- | --- | --- | --- | --- |
+| 2 (30) | 1, 0.56 | 5, 0.88 | 11, 0.50 | 12, 0.00 |
+| 6 (60) | 1, 0.62 | 8, 0.94 | 14, 0.38 | 16, 0.00 |
+| 16 (120) | 16, 0.00 | 16, 0.00 | 16, 0.00 | 16, 0.00 |
+| 26 (170) | 16, 0.00 | 16, 0.00 | 16, 0.00 | 16, 0.00 |
+
+**Cause.** A person has one point of combat experience and four more for each level, and accuracy, evasion, power and frame all rest on it. The lords of floors 2 to 10 follow the same scale, up to 41. Those of floors 11 to 100 have 12 to 20, while the people before them have 45 to 400: they can hardly hit, or keep from being hit. The ordinary creatures of those floors have the same 11 to 20, so what does kill people there is what strikes before they can defend themselves, as Question 22's survey found on floors 20 to 26. This question leaves the creatures alone and asks only about the lords.
+
+**What was tried on the lord of floor 26**, 8 fights a size, with the experience its level gives (117):
+
+| Force | Staying power | 3 people | 6 | 12 |
+| --- | --- | --- | --- | --- |
+| as now | as now | 8, 0.25 | 8, 0.00 | 8, 0.00 |
+| as now | three times | 4, 1.62 | 8, 0.00 | 8, 0.00 |
+| three times | three times | 0, 1.75 | 7, 1.25 | 8, 0.00 |
+
+The last is nearest to what floors 2 and 6 ask. By the same recipe floor 16's lord is beaten by three 3 times in 8 with 0.50 dead and by six always, and floor 22's by three 5 times in 8 with 1.12 dead and by six always: they differ, as their techniques do.
+
+**Selection.** `lords`: every floor lord from floor 11 up has the experience of a person of his level, three times the force and three times the staying power, and asks a company of six, which is one party in canon, in place of three. What a failed attempt teaches stays as it is: the next company must be a level higher than the one turned back. Lords of open country and all other creatures are unchanged, and so is everything up to floor 10.
+
+**The test**: seeds 781 and 783, 1,000 people, reference, day 0 to 170, against their unchanged worlds (27 and 26 floors). It passes when, in both worlds together,
+
+- somebody dies in a lord's room above floor 10, or some company is turned back there, on at least a quarter of the floors cleared, so that a lord is a danger again;
+- the climb does not stall: at least 20 floors fall in each, and no floor above 10 stands for more than 25 days once its lord's room is known;
+- no more than a tenth more people die from day 120 to 170 than in the unchanged worlds, so that the danger is met by preparing and not paid in lives;
+- as many, or more, people are ready for the next lord on day 170.
+
+If it passes, the next is one new world of 10,000 people, which can say how far it slows the climb; two worlds of 1,000 can't, because they have a tenth of the people to choose a company from.
