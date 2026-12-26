@@ -54,7 +54,6 @@ pub fn suites() -> Vec<Suite> {
 }
 
 /// Runs the suites of the chosen tier, printing one line each. Returns whether all passed.
-#[allow(clippy::print_stdout)]
 pub fn run(lab: &Lab, full: bool, only: Option<&str>) -> bool {
     let mut ok = true;
     for suite in suites() {

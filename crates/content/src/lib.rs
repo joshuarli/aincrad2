@@ -1,5 +1,4 @@
 //! Validated, deterministic content packs with stable direct-indexed tables.
-#![deny(clippy::float_arithmetic)]
 
 use serde::{Deserialize, Serialize};
 

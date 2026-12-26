@@ -153,7 +153,6 @@ pub const MAX_BATCHES:usize=4;
 /// bought has no grade of its own and counts as a plain one; a key is always carried.
 /// Borrow the pantry until a selection consumes it: candidate checks often fail
 /// or spend only carried stacks, without needing a private pantry copy.
-#[allow(clippy::type_complexity)]
 pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn Fn(ItemKindId)->u16,recipe:&RecipeDef)->Result<(Vec<Graded>,Vec<(ItemKindId,u16)>,Option<u8>),Failure> {
     let mut pantry=std::borrow::Cow::Borrowed(held);
     let (mut taken,mut stacks,mut main)=(Vec::<Graded>::new(),Vec::<(ItemKindId,u16)>::new(),None);

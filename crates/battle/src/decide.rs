@@ -33,7 +33,6 @@ pub enum TargetSpec {
 
 // The request is returned by value because the caller owns it across the pause; a fight
 // produces one `Done` and many `Need`s, so boxing the common variant would cost more.
-#[allow(clippy::large_enum_variant)]
 pub enum Step {
     Need(ChoiceRequest),
     Done(Box<Outcome>),

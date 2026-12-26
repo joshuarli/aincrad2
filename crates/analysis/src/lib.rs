@@ -1,5 +1,4 @@
 //! Read-only histories, biographies, causal recognition and integer run metrics.
-#![deny(clippy::float_arithmetic)]
 
 pub mod guilds;
 pub mod countryside;

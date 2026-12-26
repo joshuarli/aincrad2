@@ -480,7 +480,6 @@ impl<'a> Writer<'a, '_> {
 /// Writes every floor a pack describes whole (with its `floor` card). A part that only
 /// adds to a floor the tree already has by hand is named in the notes and left for a
 /// person: what it adds has to be weighed against a floor that is already tuned.
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_frontier::Rewrites<'a>, importer: &mut Importer<'a>, types: &[&'a WeaponTypeCard], plans: &[&'a BodyPlanCard], owned: &BTreeSet<&'a str>, shared: &BTreeSet<&'a str>, files: &mut Vec<Written>) {
     let mut by_floor: BTreeMap<u8, Floor<'a>> = BTreeMap::new();
     let mut names: BTreeMap<(Kind, &'a str), &'a str> = BTreeMap::new();

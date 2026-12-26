@@ -295,7 +295,6 @@ impl Things {
     /// How a thing passed from `from` to `to` at an event: by what else was recorded of
     /// that passing, by where it was before, or by the terms of the agreement between
     /// the two that names it.
-    #[allow(clippy::too_many_arguments)]
     fn how(&self, world: &World, content: &Content, item: ItemId, from: Option<PlayerId>, to: PlayerId, time: SimTime, before: Holder, beside: &[&ChronicleEvent]) -> (How, Option<CommitmentId>) {
         use ChronicleName as N;
         for other in beside {

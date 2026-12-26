@@ -9,7 +9,6 @@
 //!   Hashes are printed for information only; nothing is stored, so a failure
 //!   always means real nondeterminism.
 //! - `ci`: builds the gate's artifacts once, then runs independent checks together.
-#![allow(clippy::print_stdout)]
 
 mod ci;
 mod gate;

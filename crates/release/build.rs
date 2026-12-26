@@ -1,4 +1,3 @@
-#![allow(clippy::print_stdout)]
 #[cfg(not(test))]
 #[path = "../../tools/engine_identity.rs"]
 mod engine_identity;

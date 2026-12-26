@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use std::io::{self,BufRead,Write};
 use std::path::{Path,PathBuf};
 use std::sync::Arc;
-#[expect(clippy::disallowed_types,reason="waits are timed for the report and never enter the game")]
 use std::time::Instant;
 use serde::{Deserialize,Serialize};
 use a2_base::{SimTime,ids::*,time::MINUTES_PER_DAY};
@@ -416,7 +415,6 @@ fn totals(reports:&[Report])->String {
     let said=|counts:BTreeMap<&str,u32>|{let mut counts:Vec<_>=counts.into_iter().collect();counts.sort_by_key(|(name,count)|(std::cmp::Reverse(*count),*name));counts.into_iter().map(|(name,count)|format!("{name} {count}")).collect::<Vec<_>>().join(", ")};
     format!("{} of {} alive at the end\nStops: {}\nRefusals: {}",reports.iter().filter(|report|report.ending!=Some(Ending::Died)).count(),reports.len(),said(stops),said(refusals))
 }
-#[expect(clippy::disallowed_types,reason="waits are timed for the report and never enter the game")]
 fn micros<T>(work:impl FnOnce()->T)->(T,u64) {let start=Instant::now();let done=work();(done,u64::try_from(start.elapsed().as_micros()).unwrap_or(u64::MAX))}
 fn percentile(sorted:&[u64],share:usize)->u64 {if sorted.is_empty() {0} else {sorted[(sorted.len()-1)*share/100]}}
 

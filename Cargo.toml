@@ -56,13 +56,6 @@ crabc-memory = { git = "https://github.com/joshuarli/crabc", rev = "2f238667e9d1
 unsafe_code = "forbid"
 unused_must_use = "deny"
 
-[workspace.lints.clippy]
-all = { level = "warn", priority = -1 }
-dbg_macro = "deny"
-print_stdout = "warn"
-disallowed_types = "deny"
-disallowed_methods = "deny"
-
 [profile.dev]
 overflow-checks = true
 

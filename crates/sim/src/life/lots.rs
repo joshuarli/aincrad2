@@ -88,7 +88,6 @@ impl World {
     /// Tells of a making the world goes on following, where the pack tells of makings:
     /// `item` for a thing that is one of a kind, nothing for a count. `customer` is whoever
     /// it was made for, when that was not its maker.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn note_made(&mut self,maker:PlayerId,customer:Option<PlayerId>,location:LocationId,item:Option<ItemId>,commission:Option<CommitmentId>,recipe:RecipeId,figures:Figures)->Option<EventId> {
         self.content.runtime.chronicle(ChronicleName::Made)?;
         let mut actors=vec![maker];actors.extend(customer.filter(|customer|*customer!=maker));
@@ -96,7 +95,6 @@ impl World {
     }
     /// A count of something has just been made into its maker's pantry. Where it is worth
     /// following, its making is told and the count is followed from here on.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn made_count(&mut self,maker:PlayerId,customer:Option<PlayerId>,location:LocationId,commission:Option<CommitmentId>,recipe:RecipeId,made:Graded,figures:Figures) {
         if !self.kind_is_followed(made.kind) {return;}
         if let Some(origin)=self.note_made(maker,customer,location,None,commission,recipe,figures) {self.follow_lot(maker,made.kind,made.grade,made.qty,origin,figures.of);}

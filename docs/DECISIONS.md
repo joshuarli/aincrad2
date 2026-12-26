@@ -462,7 +462,7 @@ prices must be set again stage by stage.
 The frontier's first stage is built first, then the story campaign, then the rest. The batch is three seeds, and
 a required pattern must occur in two of them (ten seeds of ten floors take too long to run). A missed meeting
 is broken by whoever was elsewhere, not by both parties (counting both made half of each world oathbreakers).
-Clippy is not a gate; what only it enforced of determinism is the token ban `make lint-banned`. The memory
+The fleet does not use Clippy; what only it enforced of determinism is the token ban `make lint-banned`. The memory
 gate is per player and was raised for run length (D75); a fixed cap cannot fit unbounded history, so it
 should become a cap on standing state plus a rate of history per day. Floors 1 to 3 order amended by D72.
 

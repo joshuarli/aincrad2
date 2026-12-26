@@ -1,6 +1,5 @@
 //! What a decision may read, and what resolvers share with it. Nothing here knows the
 //! world: a crate that depends only on this one cannot name it.
-#![deny(clippy::float_arithmetic)]
 pub mod chronicle;
 pub mod pages;
 pub mod state;

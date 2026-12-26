@@ -64,7 +64,6 @@ impl<'a> Ctx<'a> {
     /// where it came from, whose order it was, and what else the chronicle said of it.
     /// `count` is how many were made of a counted thing, and `of` the followed count its
     /// main ingredient was taken from.
-    #[allow(clippy::too_many_arguments)]
     fn making_told(&self,making:&Making,time:SimTime,at:Option<LocationId>,kind:ItemKindId,grade:u8,count:Option<u16>,of:Option<LotId>)->String {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let maker=self.who(making.maker);

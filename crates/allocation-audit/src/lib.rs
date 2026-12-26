@@ -15,7 +15,6 @@
 use std::alloc::{GlobalAlloc, Layout};
 use std::cell::RefCell;
 // Timings are passive tool metadata, outside simulation state and decisions.
-#[allow(clippy::disallowed_types)]
 use std::time::Instant;
 
 /// Forward every request unchanged to the chosen allocator. Installing this as
@@ -168,7 +167,6 @@ struct RunScope { previous: State }
 impl Drop for RunScope {
     fn drop(&mut self) { STATE.with(|cell| {cell.replace(self.previous);}); }
 }
-#[allow(clippy::disallowed_types)]
 struct PhaseScope { phase: Phase, previous_phase: Option<Phase>, previous_depths: [u16; Phase::COUNT], previous_child_nanos: u64, excluded_nanos: u64, started: Instant }
 impl Drop for PhaseScope {
     fn drop(&mut self) {
@@ -186,7 +184,6 @@ impl Drop for PhaseScope {
         });
     }
 }
-#[allow(clippy::disallowed_types)]
 struct ExcludedScope { started: Instant }
 impl Drop for ExcludedScope {
     fn drop(&mut self) {
@@ -214,7 +211,6 @@ pub fn measure_run<R>(operation: impl FnOnce() -> R) -> (R, RunCounts) {
 pub fn measure_phase<R>(phase: Phase, operation: impl FnOnce() -> R) -> R {
     let mut state = STATE.with(|cell| *cell.borrow());
     if !state.active { return operation(); }
-    #[allow(clippy::disallowed_types)]
     let scope = PhaseScope {phase, previous_phase: state.phase, previous_depths: state.depths, previous_child_nanos: state.child_nanos, excluded_nanos: state.excluded_nanos, started: Instant::now()};
     state.depths[phase.index()] = state.depths[phase.index()].checked_add(1).expect("allocation phase nesting exhausted");
     let counts = state.counts.phase_mut(phase);
@@ -232,7 +228,6 @@ pub fn measure_phase<R>(phase: Phase, operation: impl FnOnce() -> R) -> R {
 pub fn unmeasured<R>(operation: impl FnOnce() -> R) -> R {
     let active = STATE.with(|cell| cell.borrow().active);
     if !active { return operation(); }
-    #[allow(clippy::disallowed_types)]
     let scope = ExcludedScope {started: Instant::now()};
     STATE.with(|cell| {cell.borrow_mut().active = false;});
     let _scope = scope;

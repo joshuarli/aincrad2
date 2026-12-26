@@ -1,5 +1,3 @@
-#![allow(clippy::print_stdout)]
-
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 compile_error!("tiered gate execution supports macOS and Linux");
 

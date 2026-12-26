@@ -491,7 +491,6 @@ impl World {
 
     /// Puts what an ordinary making made where it is kept, tells what of it is worth
     /// telling, and hands on what was made to order.
-    #[allow(clippy::too_many_arguments)]
     /// `bad` is the condition every serving of a pot brings on whoever eats it, when its step of
     /// preparation went wrong.
     fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures,own_cask:bool,bad:Option<ConditionId>)->Result<(),Failure> {
@@ -616,7 +615,6 @@ impl World {
     /// Fits the limb just made where the patient lost the part, and takes the fee, or as
     /// much of it as the patient has: a smith does not leave someone one-handed over what
     /// they cannot pay. The thing made is the patient's, and remembers its maker.
-    #[allow(clippy::too_many_arguments)]
     fn fit_limb(&mut self,smith:PlayerId,patient:PlayerId,part:u8,def:&RecipeDef,grade:u8,location:LocationId,figures:Figures) {
         let Made::Item(kind)=def.makes else {unreachable!("a limb is a thing")};
         if smith!=patient {
@@ -785,7 +783,6 @@ pub(crate) mod tests {
             c.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:40,affinity:0,respect:0,familiarity:10,memory:true});
             c.memory_kinds.push(a2_content::MemoryKindDef {id:MemoryKindId(u16::try_from(c.memory_kinds.len()).unwrap()),name:name.into()});
         }
-        #[allow(clippy::too_many_arguments)]
         fn recipe<'a>(c:&'a mut Content,name:&str,craft:SkillId,station:Station,tier:ItemRarity,makes:Made,quantity:u16,difficulty:u16,minutes:u16)->&'a mut RecipeDef {
             let id=RecipeId(u16::try_from(c.recipes.len()).unwrap());
             c.recipes.push(RecipeDef {id,name:name.into(),craft,station,tier,makes,quantity,difficulty,minutes,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});

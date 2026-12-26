@@ -7,7 +7,6 @@
 //!
 //! Integers only, one rounding rule, keyed random streams: a battle reproduces
 //! bit-for-bit from its pack, setup and the intents submitted.
-#![deny(clippy::float_arithmetic)]
 
 pub mod anatomy;
 pub mod decide;
