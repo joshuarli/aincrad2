@@ -1115,6 +1115,55 @@ change is known to the engine. This is the less certain of the two, and hashes c
 
 Small and certain beside them: the cognition metrics are measurement and need not be held in a game. They held 70 MB; a day now takes 6 bytes of each person's record where it took 12, and room is made for 32 days at a time instead of twice as many as before, which leaves **30 MB** (`state-memory`, the same world on day 330, paged) and the saved bytes as they were. And a save that writes people as it goes would take the peak away.
 
+## The baseline for a sixfold cheaper research run (2026-12-26)
+
+The owner asks for qualified research simulations at least six times cheaper, measured on grown worlds of 10,000 people. Gains measured on different workloads cannot be multiplied, so everything from here on is read against one day of one world.
+
+**The baseline, 1×.** Seed 793, the world of [Question 28](../experiments/opening/README.md) from its saved day 360 to day 361: 45 floors known, 6,187 living, 61,718 decisions. Production profile, engine `e227ab477`, `iteration` musl, one worker on E2, no other simulation running.
+A clone of the restored world lives the whole day: **49.2 and 50.1 s**. The hash after it begins `080669c4`, and an exact change has to end there too. Every row added to this table is that same day.
+
+| Day 360 to 361 | Time | Against the baseline | The world |
+|---|---:|---:|---|
+| `e227ab477` | 49.2, 50.1 s | 1 | `080669c4` |
+
+A tenth between two runs is within this machine's moods, so a smaller gain is claimed only from counted instructions, on half an hour of the same day (9:00 to 9:30).
+
+**Small worlds mislead here.** A decision costs 0.23 million instructions in a world of 1,000 on day 60 and about seventeen times that in this one, because people know forty floors and some 2,500 ways. What a small world's profile puts first is not what costs here.
+
+**Where the day goes**, by `perf` over the whole of it (12,563 samples, inclusive, on the working copy that follows `a86da5498`):
+
+| | percent |
+|---|---:|
+| Deciding | 59 |
+| - looking around and at oneself | 19 |
+| - reviewing one's aims | 17 |
+| - choosing what to do | 17 |
+| - weighing stories and offers | 7 |
+| What comes of it: episodes, fights, promises, news | 25 |
+| The turn of the day, half of it packing the past for the disk | 9 |
+| Everything else | 7 |
+
+Finding one's way runs through all of the first part and is the largest single thing in it, 9 to 12 percent. After it nothing alone takes more than 5.
+
+**What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. A day costs 36 to 39 s around day 105, so a world takes some two CPU-hours (estimated) and the verdict about seven to eight: **0.13 an hour.**
+The 2.0 an hour of [S4](roadmap.md) was for worlds of 1,000 people and questions they could settle; since the trial rule those no longer decide anything that saves a fifth of the lives.
+
+### How six could add up
+
+| | What it does | Worth | Needs trust of its own? |
+|---|---|---:|---|
+| Exact work | The same world for less: ask once, ask only what is needed, share what many ask, keep what has not changed | 2, and 2.5 if everything named above halves | No, the hash proves it |
+| Beginning where the question begins | A question about floors 10 to 24 starts from the saved day floor 10 fell, and one unchanged world a seed serves every question | about 1.5 | No, but it says nothing of the opening, which stays a check of its own |
+| [A planned day](rfc/planned-day.md) for those far from the front | Levels 1 to 10 take 42,331 of the 61,718 decisions; living seven in ten of them by the morning's plan nearly halves all decisions | about 1.6 | **Yes**: fresh seeds, and an audit that gives an eighth of it back |
+| Ending when the answer cannot change | A world past its limit of deaths is stopped there | about 1.1 | No |
+
+Together that is 4.6, or 5.8 with the better exact figure. So two things can be said now:
+
+- **Exact work alone does not reach six.** If deciding cost nothing at all, the day would be 2.4 times cheaper, and 4.9 times with all the rest cut in half as well.
+- **Six needs all of it,** and the planned day has to pass its trust test. If it does not, the other three leave 3.3 to 4.1.
+
+These are what is hoped for and not what is measured. Each row is replaced by its measurement as it comes.
+
 ## The copy routine, qualified on its own (2026-12-22)
 
 `crates/worldlab/native/copy.c` replaced musl's `memcpy` and `memmove` in the static x86-64 build until this section. It asks whether it is right,

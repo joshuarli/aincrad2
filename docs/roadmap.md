@@ -209,6 +209,15 @@ and qualified on fresh seeds. R2 stays for the domains it passed, to be judged a
 | 7 | Special events of the game world, with a first and a last day: the smallest mechanic, after 3 and 4 ([D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did)) | Asked for by the owner 2026-12-24. Moments carry a window of days but change nothing; since [D260](DECISIONS.md#d260--a-feast-may-open-a-hunt-that-closes-by-itself) a feast may open a hunt that changes spawns and experience for some days, and no shipped feast does yet; bosses and hazards have nothing of the kind. Candidates: bosses beyond their floor at 25, 50 and 75, the slow stretch after 25, a holiday hunt |
 | 8 | Longer natural worlds of 10,000 people, by stages | Day 170 passed in one world, seed 779: floor 25 on day 168.1, 254 of 1,000 dead, 375 ready ([question 14](../experiments/opening/README.md)). Floor 40 fell there on day 246, where the band opens on day 300, because no lord above floor 10 was any danger; since [D261](DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor) they are. A second world with them, seed 793, clears floor 25 on day 191.7 and floor 40 on day 321.3, inside the band ([question 28](../experiments/opening/README.md)); its front wears thin, and why is next. [What it would cost](PERF.md#what-a-thousand-days-would-cost-2026-12-24) |
 
+### Cheaper simulation first, set by the owner 2026-12-26
+
+From a review of `e227ab477`. How much a simulated day costs is now on the critical path, beside the canon campaign and not after it.
+
+1. **At least six times cheaper qualified research runs** as the next milestone, through exact incremental computation and [thought that costs what it is worth](rfc/adaptive-thought.md). [The baseline, and how six could add up](PERF.md#the-baseline-for-a-sixfold-cheaper-research-run-2026-12-26).
+2. **Measured on grown worlds of 10,000 people,** as correct verdicts per CPU-hour with confirmation and audits counted (S4). Gains from different workloads are not multiplied into one claim.
+3. **No more general research machinery** unless a real experiment shows that something is missing.
+4. The natural climb toward floor 50 and the qualification of raids that hold together go on beside it. The mobile targets stay.
+
 ### Shared research machinery (simlib), set by the owner 2026-12-25
 
 Runs beside the canon campaign and serves it. Research tools take from [simlib](https://github.com/joshuarli/simlib) (pinned at `36a6b8b83`) what is the same for any simulation; the engine, its randomness, formats and every
