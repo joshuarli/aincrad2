@@ -1320,6 +1320,36 @@ More than half of these levels are frontliners, and knowing of better ground mak
 **First the two forks**, against the arms already lived, by the limits of Questions 40 to 43: seed 793 from day 170 to 200 (189 dead, 2.13 levels), seed 797 from day 102.9 to 133 (86 dead, 4.04); over both pairs together at least one and a half times as many levels gained by levels 8 to 17, no more than a tenth more dead, in neither pair more than a fifth more dead. Those two worlds have now judged several ideas, so a pass here only opens the next step.
 **Then a world of its own** from day 0 on the fresh seed 839, by the limits Question 40 sets for its own world. That one decides.
 
+**Result: it does what nothing did before, and fails on one of its limits.** Lived 2026-12-26, one worker, on the engine of the arms without it.
+
+| | Seed 793, day 170 to 200, without | with | Seed 797, day 102.9 to 133, without | with | Both, with against without |
+| --- | --- | --- | --- | --- | --- |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 5.42 | 4.04 | 4.41 | 4.89 against 3.14, 1.56 times; 1.5 asked |
+| Dead | 189 | 181 | 86 | 108 | 289 against 275, 5 percent more; 10 allowed |
+| Dead, against the pair's own | | 4 percent fewer | | **26 percent more; 20 allowed** | |
+| Of them of levels 1 to 7 | 22 | 27 | 54 | 79 | |
+| Floors down at the end | 24 | 25 | 14 | 13 | |
+| Ready as floors 11, 12 and 13 fell | | | 416, 485, 567 | 633, 751, 807 | |
+
+It cost 2,233 CPU seconds, 0.6 of an hour. By the rule it does not go on in this form.
+
+**Who the extra dead are.** On seed 797 hunters went from 15 to 25 and brokers from 11 to 22, and frontliners from 30 to 35. On seed 793 deaths at levels 8 to 10 went from 10 to 26, and of those 26 eleven were out by the plan of people who only want a higher level (`find-training-ground`) and one by the plan of people who train for a boss. So what kills is sending people out who hunt or trade for a living and have no need of better ground.
+**Floors on seed 797 fall four to five days later.** All of it is lost before the first of them: floor 11 falls on day 116.5 and not 111.1, and from there to floor 13 it takes 12.1 days where it took 13.3. On the day the change begins everybody who trains on weak ground leaves to look at once, which a world that has had it from its first day does not do. Whether that is all of it is for that world to show.
+
+## Question 45: and if only those look on who mean to meet a boss?
+
+*Written 2026-12-26, before any run of it, and after the forks of Question 44 were read: it is made from what they showed, so they can't count for it.*
+
+**The change** (`par-boss`): that of Question 44 for those who hold the aim of seeing a boss fall, and for nobody else. A hunter, a broker or a smith trains where it pays, as today, and looks on when nothing does.
+**First a check for harm**, on the two forks of Question 44 against the same arms: no more than a tenth more dead over both pairs and in neither more than a fifth, and over both at least one and a half times the levels. It can stop the change here and speaks for nothing: these worlds chose it.
+**Then the world that decides**: 10,000 people from day 0 on the fresh seed 839, production, to the fall of floor 24 or day 210. It lands if all of these hold, which are Question 40's and one more:
+- floor 1 falls on day 23 to 35, the median day of floor 5 over the natural worlds and this one stays within 48 to 65, and 1,500 to 2,500 are dead by day 30;
+- floor 25 does not fall before day 125, and floor 24 falls by day 203, about a week after it did in the later of the two unchanged worlds (day 197);
+- at most 404 die between the falls of floors 10 and 24;
+- at least 490 are ready as floor 24 falls.
+
+**What I expect**: it lands, with a good deal more than 490 ready. What I am least sure of is the opening, where many who take up the calling of the front would leave floor 1's safer fields sooner.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
