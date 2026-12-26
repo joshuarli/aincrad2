@@ -192,3 +192,51 @@ fn an_experiment_record_agrees_with_the_effect_and_keeps_what_is_missing() {
     assert_eq!((levels.pairs_total, levels.pairs_valid, levels.intervention_missing), (4, 3, 1));
     assert!(report.full_json().contains("no-recorded-world"));
 }
+
+/// Twelve changes the cheaper profile finds nothing in and one it likes. `hidden` helps under the reference.
+fn screened(reference: &[&str]) -> Corpus {
+    let dropped: Vec<String> = (0..12).map(|index| format!("quiet-{index:02}")).chain(["hidden".into()]).collect();
+    let mut rows = Vec::new();
+    for seed in SEEDS {
+        for (profile, share) in [(REFERENCE, 1.0), (CANDIDATE, 0.8)] {
+            rows.push(format!("{profile}\t{UNCHANGED}\t{seed}\t1000\t100\t1"));
+            for change in dropped.iter().map(String::as_str).chain(["liked"]) {
+                if profile == REFERENCE && !reference.contains(&change) { continue; }
+                let gain = match change { "liked" => 30.0 * share, "hidden" if profile == REFERENCE => 20.0, _ => -5.0 };
+                rows.push(format!("{profile}\t{change}\t{seed}\t{}\t100\t1", 1000.0 + gain));
+            }
+        }
+    }
+    let mut corpus = corpus(&rows);
+    corpus.changes = dropped.into_iter().chain(["liked".into()]).collect();
+    corpus
+}
+
+#[test]
+fn a_draw_from_the_dropped_is_fixed_and_waits_for_its_reference_worlds() {
+    let audit = screened(&[]).audit("levels", 0.2).unwrap();
+    assert_eq!((audit.promising.as_slice(), audit.dropped, audit.drawn.len()), (["liked".to_owned()].as_slice(), 13, 3));
+    assert!((audit.chance - 3.0 / 13.0).abs() < 1e-12);
+    assert!(audit.outstanding == audit.drawn && audit.wrong.is_none() && audit.record.is_none());
+    // What the reference has seen so far cannot move the draw.
+    let drawn: Vec<_> = audit.drawn.iter().map(String::as_str).collect();
+    let done = screened(&drawn).audit("levels", 0.2).unwrap();
+    assert!(done.drawn == audit.drawn && done.outstanding.is_empty() && done.wrong.is_some());
+    let partly = screened(&drawn[..2]).audit("levels", 0.2).unwrap();
+    assert_eq!((partly.outstanding.as_slice(), partly.wrong), (&audit.drawn[2..], None));
+    assert!(screened(&[]).audit("levels", 0.19).is_err());
+    assert!(screened(&[]).audit("friends", 0.2).is_err());
+}
+
+#[test]
+fn a_full_audit_finds_the_change_that_was_dropped_by_mistake() {
+    let all: Vec<_> = (0..12).map(|index| format!("quiet-{index:02}")).chain(["hidden".into()]).collect();
+    let audit = screened(&all.iter().map(String::as_str).collect::<Vec<_>>()).audit("levels", 1.0).unwrap();
+    assert_eq!(audit.overturned, ["hidden"]);
+    let (wrong, low, high) = audit.wrong.unwrap();
+    assert!((wrong - 1.0 / 13.0).abs() < 1e-12 && low < wrong && wrong < high && low > 0.0);
+    // Under ten are always all drawn, and one without its cheaper worlds is not passed over.
+    let small = corpus(&rows());
+    assert_eq!(small.audit("levels", 0.2).unwrap().drawn, ["down", "drop", "fall", "sink"]);
+    assert!(corpus(&rows()[..50]).audit("levels", 0.2).unwrap_err().to_string().contains("has not all its accelerated worlds"));
+}

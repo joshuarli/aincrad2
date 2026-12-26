@@ -127,6 +127,9 @@ Commands:
   trust judge <OUT>
       Judge the worlds in OUT/worlds.tsv by the trust rule; writes verdict.tsv, judgment.json and one experiment record a
       profile and change, and says which measures earn a certificate.
+  trust audit <OUT> <MEASURE> [--share <PERCENT>]
+      Say which changes the cheaper profile finds clearly for the better, draw at least a fifth (all, under ten) of those it
+      drops, and count the ones the reference finds for the better. Exits 3 and names the worlds to run while some are missing.
   trust ask <OUT> <MEASURE> --candidate <PROFILE> --class <KIND> --players <N> --floors <N> --grown <DAYS> --days <DAYS>
       Say whether a cheaper profile may answer a question about such worlds under this program and pack. Exits 3 when it must go
       to the reference, and says why.
@@ -280,6 +283,7 @@ Examples:
   worldlab trial judge batches/healed
   worldlab trust begin experiments/trust/gates/study.json batches/trust
   worldlab trust judge batches/trust
+  worldlab trust audit experiments/trust/gates levels
   worldlab trust ask experiments/trust/gates levels --candidate accelerated --class tuning --players 500 --floors 20 --grown 20 --days 8
   worldlab trust table \"deaths:more levels:fewer\" batches/trust/worlds.tsv
   worldlab summary runs/seed-1

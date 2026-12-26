@@ -16,6 +16,7 @@ enum Action {
     Table {measures:Vec<Measure>,worlds:PathBuf},
     Begin {study:PathBuf,output:PathBuf},
     Judge {output:PathBuf},
+    Audit {output:PathBuf,measure:String,share:u32},
     Ask {output:PathBuf,measure:String,candidate:String,class:String,worlds:Setting},
 }
 
@@ -27,7 +28,7 @@ pub(super) fn cli(args:&[OsString])->ExitCode {
 }
 fn parse(args:&[OsString])->ParseResult<Action> {
     let mut parser=lexopt::Parser::from_args(args.iter().skip(1));
-    let mut values=Vec::new();let (mut candidate,mut class)=(None,None);let (mut players,mut floors,mut grown,mut days)=(None,None,None,None);
+    let mut values=Vec::new();let (mut candidate,mut class,mut share)=(None,None,None);let (mut players,mut floors,mut grown,mut days)=(None,None,None,None);
     while let Some(arg)=parser.next()? {
         let asks=values.first().is_some_and(|value|value=="ask");
         match arg {
@@ -38,18 +39,20 @@ fn parse(args:&[OsString])->ParseResult<Action> {
             Long("floors") if asks=>floors=Some(numeric(&mut parser,"--floors")?),
             Long("grown") if asks=>grown=Some(numeric(&mut parser,"--grown")?),
             Long("days") if asks=>days=Some(numeric(&mut parser,"--days")?),
+            Long("share") if values.first().is_some_and(|value|value=="audit")=>share=Some(numeric(&mut parser,"--share")?),
             arg=>return Err(arg.unexpected().into()),
         }
     }
-    if values.is_empty() {return Err("missing argument <ACTION>: table, begin, judge or ask".into());}
+    if values.is_empty() {return Err("missing argument <ACTION>: table, begin, judge, audit or ask".into());}
     let action=values.remove(0).string()?;
     Ok(match action.as_str() {
         "table"=>{let [measures,worlds]=positionals(values,["MEASURES","WORLDS.tsv"])?;Action::Table {measures:measures.split_whitespace().map(measure).collect::<ParseResult<_>>()?,worlds:worlds.into()}}
         "begin"=>{let [study,output]=positionals(values,["STUDY.json","OUT"])?;Action::Begin {study:study.into(),output:output.into()}}
         "judge"=>{let [output]=positionals(values,["OUT"])?;Action::Judge {output:output.into()}}
+        "audit"=>{let [output,measure]=positionals(values,["OUT","MEASURE"])?;Action::Audit {output:output.into(),measure,share:share.unwrap_or(20)}}
         "ask"=>{let [output,measure]=positionals(values,["OUT","MEASURE"])?;Action::Ask {output:output.into(),measure,candidate:required(candidate,"--candidate")?,class:required(class,"--class")?,
             worlds:Setting {players:required(players,"--players")?,floors:required(floors,"--floors")?,grown_days:required(grown,"--grown")?,days:required(days,"--days")?}}}
-        other=>return Err(format!("unknown trust action '{other}': table, begin, judge or ask").into()),
+        other=>return Err(format!("unknown trust action '{other}': table, begin, judge, audit or ask").into()),
     })
 }
 /// `NAME:fewer`, `NAME:more` or `NAME:neither`, by which way is worse.
@@ -115,6 +118,14 @@ fn execute(action:Action)->Result<ExitCode> {
             println!();
             for found in &judged {println!("{}: {}",found.measure,found.certificate.as_ref().map_or_else(||format!("no certificate: {}",found.refused.join("; ")),|digest|format!("certificate {digest}")));}
         }
+        Action::Audit {output,measure,share}=>{
+            let audit=corpus(&output)?.audit(&measure,f64::from(share)/100.0)?;let list=|names:&[String]|if names.is_empty() {"none".to_owned()} else {names.join(" ")};
+            println!("{measure}: {} promising: {}\n{} dropped, {} of them drawn: {}",audit.promising.len(),list(&audit.promising),audit.dropped,audit.drawn.len(),list(&audit.drawn));
+            if !audit.outstanding.is_empty() {println!("run these under the reference: {}",list(&audit.outstanding));return Ok(ExitCode::from(3));}
+            println!("dropped by mistake: {}",list(&audit.overturned));
+            if let Some((share,low,high))=audit.wrong {println!("mistaken drops: {:.0} percent ({:.0} to {:.0})",share*100.0,low*100.0,high*100.0);}
+            write_json(&output.join(format!("audit-{measure}.json")),&audit)?;
+        }
         Action::Ask {output,measure,candidate,class,worlds}=>{
             let corpus=corpus(&output)?;let (engine,content)=present(worlds)?;
             let question=Question {engine,content,candidate_digest:profile_digest(&candidate)?,candidate,class,worlds,measure};
@@ -139,7 +150,7 @@ mod tests {
             let at=whole.iter().position(|word|*word==left_out).unwrap();let mut short=whole.to_vec();short.drain(at..at+2);
             assert!(parsed(&short).is_err_and(|error|error.to_string().contains(left_out)),"{left_out}");
         }
-        assert!(parsed(&["judge","out","--players","5"]).is_err());assert!(parsed(&["weigh"]).is_err());assert!(parsed(&["table","deaths","w.tsv"]).is_err());
+        assert!(parsed(&["judge","out","--players","5"]).is_err());assert!(parsed(&["weigh"]).is_err());assert!(parsed(&["judge","out","--share","50"]).is_err());assert!(matches!(parsed(&["audit","out","deaths"]),Ok(Action::Audit {share:20,..})));assert!(parsed(&["table","deaths","w.tsv"]).is_err());
     }
     #[test]
     fn a_begun_corpus_takes_no_worlds_of_another_program_or_plan() {
