@@ -1117,7 +1117,15 @@ If the second step has fewer dead and not enough ready, `blood` is asked alone. 
 *Written 2026-12-26, before any world of it.* As was said beforehand: fewer dead and not enough ready, so `blood` is asked without `setout`. The two unchanged worlds of this size, seeds 793 and 797, lost 348 and 356 people between the falls of floors 10 and 24, 352 on average, and floor 24 fell on days 183.2 and 189.2. 490 were ready at that minute in the second.
 
 1. *From where the question starts.* The unchanged world of seed 797 goes on from its saved day 100, before its floor 10 fell, with `blood` until floor 24 falls or day 210. **It goes on if** at most **282** die between the falls of floors 10 and 24, a fifth fewer than 352; at least **417** are ready at the fall of floor 24; and that is no later than day **196**, ten days after the average of the two.
-2. *What decides.* `blood` from day 0 with 10,000 people on the fresh seed 827, by the same three limits, and with floor 1 on day 23 to 35, the median day of floor 5 over the natural worlds so far (60, 63, 69) and this one within 48 to 65, and 1,500 to 2,500 dead by day 30. If it keeps them all, `blood` lands. If it lands, `setout` is asked again on top of it, on seeds not used here.
+2. *What decides.* `blood` from day 0 with 10,000 people on the fresh seed 827, by the same three limits, and with floor 1 on day 23 to 35, the median day of floor 5 over the natural worlds so far (60, 63, 69) and this one within 48 to 65, and 1,500 to 2,500 dead by day 30. If it keeps them all, `blood` lands. If it does not, it is dropped in this form.
+
+**When `setout` may be asked again with it**, *written at the same time, so that nobody can say later that a limit was moved.* The miss by six stands and is not looked at again.
+- It is asked again once, and only if `blood` has landed by the rule above. If `blood` is dropped, `setout` waits for something else that brings people up.
+- In two worlds of 10,000 people from day 0, seeds 829 and 831, which nothing has been tried on. What is on main then, with `setout` on top.
+- By the limits of Question 37 as they stand: at most 404 dead between the falls of floors 10 and 24 (15 percent above the 352 of the unchanged worlds without `blood`), at least 417 ready at the minute floor 24 falls, floor 25 not before day 125, floor 1 on day 23 to 35, and 1,500 to 2,500 dead by day 30. **Both worlds have to keep all of them.** The median day of floor 5 over the natural worlds and these two stays within 48 to 65.
+- One world that misses ends it, and the second is then not lived.
+
+**What it costs is written beside the verdict:** the CPU-hours of every world lived for it, against the 3 hours a question that [six could add up](../../docs/PERF.md#how-six-could-add-up) counts on.
 
 ## Is The Stand a worse ground than others?
 
