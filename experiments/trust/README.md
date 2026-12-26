@@ -309,3 +309,14 @@ In production the two worlds gave the verdict of [Question 37](../opening/README
 The dead are counted from day 110 here and from the fall of floor 10 there, because the twins begin on day 110. In production, from day 110 to the fall of floor 24, both worlds' own dead are counted beside them, for the size of the difference; the verdict alone decides.
 
 **What agreement earns** is a second pair, seed 793, and nothing else. Two that agree may be used to *drop* an idea at this size, never to land one. One that disagrees ends it. Such a pair would cost about half a production pair.
+
+**The pair of seed 797: it disagrees, and that ends it** (*2026-12-26; both arms on the second machine, each on the engine its world was made with*).
+
+| From day 110 to the fall of floor 24 | Quick, `setout` | Quick, unchanged | Asked | | In production |
+|---|---:|---:|---:|---|---|
+| Floor 24 falls on day | 188.3 | 197.7 | sooner | agrees | 165.6 against 189.2 |
+| Dead | 253 | 286 | 329 at most | agrees | 261 against 332 |
+| Ready the minute after | 471 | 466 | under 396 | **disagrees** | 366 against 490 |
+
+The quick pair sees that the raids climb faster and cost no more lives, and it misses the one thing that decided the question: that fewer stand ready behind them. The reason is the one found above. Quick worlds pay some people too much on the days they do not live, so the ready never run short there. The lead is less than half as large, too, 9 days for 24.
+An idea with this fault would have been waved through, so neither profile speaks for grown worlds of 10,000 people, not even about which of two is better. Seed 793 is not run.

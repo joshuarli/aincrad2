@@ -1226,7 +1226,7 @@ So the confirmation is in the figure, and nobody is confirmed on the seeds that 
 **So: about five times is within reach by what is known now, without giving up any trust, and six needs a day a fifth cheaper than today's.** Exact work has given 1.28 in a day and is spread so thin that no single part is worth more than 3 percent, finding one's way apart (7). That fifth is likely and not certain.
 
 **Beside it, not counted:**
-- *A cheap pair for dropping ideas.* Whether two worlds of a failed profile still tell [which of two ideas is better](../experiments/trust/README.md#may-a-cheap-pair-speak-for-the-difference-between-two-arms) is being asked. If so the first four of five questions cost about half.
+- *A cheap pair for dropping ideas* is out. Two worlds of a failed profile were asked [which of two ideas is better](../experiments/trust/README.md#may-a-cheap-pair-speak-for-the-difference-between-two-arms), and missed the one point that had decided it.
 - *The selective profile* might have had one fault to mend. It [has two](../experiments/trust/README.md#the-selective-twin-of-seed-793-it-fails-the-same-way), one of them not found, and is left.
 - *A fight before a world.* What bleeding costs was seen in 84,000 fights on two saved days, minutes of work, and not in a world.
 - *Several cores* shorten the wait and save no hour, so they are not in the table. Deciding in parallel was tried and dropped.
