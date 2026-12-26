@@ -225,7 +225,9 @@ fn a_save_that_is_not_a_whole_game_of_this_format_is_refused() {
 fn what_is_offered_freely_can_be_done() {
     let mut grown=world(51);grown.run_until(SimTime(0).plus_minutes(a2_base::time::MINUTES_PER_DAY*20));
     let leader=grown.groups.iter().filter(|group|group.dissolved.is_none()).max_by_key(|group|group.members.len()).and_then(|group|group.leader);
-    let people=leader.into_iter().chain((0..100).step_by(9).map(PlayerId)).filter(|id|grown.players[id.index()].is_alive());
+    // Few carry something the shop where they stand would buy, so one who does is looked for and not left to who is asked.
+    let seller=(0..100).map(PlayerId).find(|id|Play::new(grown.clone(),*id).ok().and_then(|play|play.decision().ok()).is_some_and(|decision|decision.offers.iter().any(|offer|offer.blocked.is_none()&&offer.key.starts_with("sell:"))));
+    let people=leader.into_iter().chain(seller).chain((0..100).step_by(9).map(PlayerId)).filter(|id|grown.players[id.index()].is_alive());
     let mut refused=std::collections::BTreeMap::<String,(u32,u32,std::collections::BTreeSet<String>)>::new();
     for id in people {
         let Ok(play)=Play::new(grown.clone(),id) else {continue;};let Ok(decision)=play.decision() else {continue;};

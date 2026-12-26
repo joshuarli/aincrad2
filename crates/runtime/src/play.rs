@@ -8,7 +8,7 @@ use a2_base::{ids::*,SimTime,time::MINUTES_PER_HOUR};
 use a2_agent::PursuitState;
 use a2_battle::BattlePack;
 use a2_content::Content;
-use a2_protocol::{Act,Action,ActionOutcome,Failure,FactRef,JournalEntry,MessageContent,MindStatus,Observation,Proposal,Turn};
+use a2_protocol::{Act,Action,ActionOutcome,Failure,FactRef,Good,JournalEntry,MessageContent,MindStatus,Observation,Proposal,Turn};
 use a2_sim::World;
 use a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS;
 pub use crate::offers::{Danger,Domain,Offer};
@@ -360,6 +360,7 @@ impl Play {
         turn.acts.retain(routine);
         if asking_price(view,&turn)>left {
             turn.acts.retain(|act|asking_price(view,&Turn {acts:vec![act.clone()],action:Action::Explore})==0);
+            hang_what_is_held(view,&mut turn.acts);
             if asking_price(view,&turn)>left||turn.acts.is_empty()&&matches!(turn.action,Action::Wait {..}) {return Some(Stop::SpendLimit);}
         }
         self.send(method,turn);None
@@ -436,6 +437,13 @@ fn routine(act:&Act)->bool {
         |Act::Read {..}|Act::SetSkillSlot {..}|Act::Tell {..}|Act::NpcService {..}|Act::Consume {..}|Act::Collect {..}|Act::Stow {..}|Act::Take {..}|Act::AnnounceRaid {..}|Act::ThrowTreat {..}
         |Act::PostMenu {..}|Act::Order {..}
         |Act::Propose {proposal:Proposal::PartyInvite|Proposal::RaidSignup {..}|Proposal::Meet {..}|Proposal::Exchange {..}|Proposal::Commission {..}|Proposal::Pay {..},..})
+}
+/// Leaves on the belt only what is carried or taken along from home, once what was to be bought for it is not.
+fn hang_what_is_held(view:&Observation,acts:&mut Vec<Act>) {
+    let held:Vec<(ItemKindId,u8)>=view.me.larder.pantry.iter().map(|held|(held.kind,held.grade))
+        .chain(acts.iter().flat_map(|act|if let Act::Take {goods}=act {goods.goods.as_slice()} else {&[]}).filter_map(|good|if let Good::Graded {kind,grade,..}=good {Some((*kind,*grade))} else {None})).collect();
+    for act in acts.iter_mut() {if let Act::Belt {places}=act {places.retain(|place|held.contains(&(place.kind,place.grade)));}}
+    acts.retain(|act|!matches!(act,Act::Belt {places} if places.is_empty()));
 }
 /// What the turn costs at the prices the person can see. What no one here quotes counts for nothing until it is paid.
 fn asking_price(view:&Observation,turn:&Turn)->u64 {
