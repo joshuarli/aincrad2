@@ -16,6 +16,8 @@ impl<From, Answer: Clone> Kept<From, Answer> {
         *kept = Some((from, answer.clone()));
         answer
     }
+    /// Something about the kept answer, if there is one, whether or not what it rests on still holds.
+    pub(crate) fn kept<T>(&self, about: impl FnOnce(&Answer) -> T) -> Option<T> { self.lock().as_ref().map(|(_, answer)| about(answer)) }
     fn lock(&self) -> MutexGuard<'_, Option<(From, Answer)>> { self.0.lock().expect("a kept answer was being worked out when its asker panicked") }
 }
 impl<From, Answer> Default for Kept<From, Answer> { fn default() -> Self { Self(Mutex::new(None)) } }

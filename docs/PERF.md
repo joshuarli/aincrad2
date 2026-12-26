@@ -1128,6 +1128,7 @@ A clone of the restored world lives the whole day: **49.2 and 50.1 s**. The hash
 | `e227ab477` | 49.2, 50.1 s | 1 | `080669c4` |
 | A map and a larder read once, a road looked for only as far as asked, promises that are over not read | 42.3 s, with the profiler on | **1.17** | `080669c4` |
 | Gates between towns passed once, and no road sought to where one would not dare to go | 40.6 s, 41.0 with the profiler on | **1.22** | `080669c4` |
+| Settled promises kept as they were seen, what a place always holds read once a day | 38.8 s, right after 40.7 without the second | **1.28** | `080669c4` |
 | Three small mends of the same kinds, and built as `release` (thin LTO, one codegen unit) instead of `iteration` | 36.0 s | **1.38** | `080669c4` |
 
 A tenth between two runs is within this machine's moods, so a smaller gain is claimed only from counted instructions, on half an hour of the same day (9:00 to 9:30).
@@ -1149,14 +1150,17 @@ A tenth between two runs is within this machine's moods, so a smaller gain is cl
 
 Finding one's way runs through all of the first part and is the largest single thing in it, 9 to 12 percent. After it nothing alone takes more than 5.
 
-**A look around, taken apart** (every one of the 7,376 living of seed 797 on its saved day 190 looks once, in shuffled order; three rounds, a reading of a saved state and no day). The digest of all that was seen has to stay the same.
+**A look around, taken apart** (every one of the 7,376 living of seed 797 on its saved day 190 looks once, in shuffled order; a reading of a saved state and no day). The digest of all that was seen has to stay the same.
 
-| | microseconds a look |
-|---|---:|
-| before | 98.9, 85.1, 97.9 |
-| promises settled for good kept as they were seen, and unpacked pages found by their place | 62.3, 68.8, 67.5 |
+| | microseconds a look: least | middle of 23 to 42 rounds |
+|---|---:|---:|
+| before | 74 | 110 |
+| promises settled for good kept as they were seen, and unpacked pages found by their place | 52 | 70 |
+| shelves and the lie of the plots worked out once a day, halls gathered once a look | 37 | 59 |
 
-A person lists 5.5 promises and four of them are over for good, each found by walking a list of 1,666 unpacked pages from the front. They are kept as seen, at most four to a person; such a promise can never change again.
+The machine's mood moves these figures by half from one minute to the next, so the three programs were held in memory together and took turns of two seconds, beside a running world.
+
+A person lists 5.5 promises and four of them are over for good, each found by walking a list of 1,666 unpacked pages from the front. They are kept as seen, at most four to a person; such a promise can never change again. What a shop asks before anybody haggles, and which plots lie where, is the pack's and the day's alone. A crop, a home, a mark and a posted menu are read as they are at every look, which a test holds one change after another.
 
 **What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. The unchanged world of seed 797 took 11,578 CPU-seconds to day 190, 3.2 hours, so the verdict costs about thirteen: **0.08 an hour.** (A first estimate here said 0.13.)
 The 2.0 an hour of [S4](roadmap.md) was for worlds of 1,000 people and questions they could settle; since the trial rule those no longer decide anything that saves a fifth of the lives.
