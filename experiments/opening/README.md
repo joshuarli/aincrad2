@@ -652,7 +652,7 @@ Next is a new world of 10,000 people, which has ten times the people to choose a
 
 178 of 1,000 are dead by day 30, where the band is 150 to 250, and 206 by day 70. The risk of a day falls from 16.2 in 1,000 living in the first ten days to 1.2 in the next ten and to between 0.65 and 1.2 after that. Floor 5 falls near the late edge of its band in both worlds, eight days after canon's.
 
-**On day 170** (same run): 22 floors down, where seed 779 had 25, so floor 25 misses its band, as expected.
+**On day 170** (same run): 21 floors down (22 stood here first; floor 22 fell on day 171.5), where seed 779 had 25, so floor 25 misses its band, as expected.
 
 | Days | 0 to 30 | 30 to 60 | 60 to 90 | 90 to 120 | 120 to 150 | 150 to 170 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -892,3 +892,28 @@ Seeds 781 and 783 follow, from day 0 to 170.
 - on day 170 at least 445 are ready for the next lord, which is 15 percent fewer than 523.
 
 **What it is for besides.** If it lands, this is the world that goes on toward floor 50, with the healed wounds of Question 24 tried beside it in small worlds or after it. Floor 25 fell on day 191.7 without the change; when it falls with it is a finding and is not judged.
+
+**Result: it does not land.** The opening and the pace hold; the two counts of the late days miss, both by far. Engine and content of main at 3781d82fd with `stay`; x86-64 cloud machine of 15 GB, one worker.
+
+| | `stay` | Without it (Question 28) | Rule | Held? |
+|---|---:|---:|---|---|
+| Floor 1 falls on day | 26.7 | 26.7 | 23 to 35 | yes |
+| Floor 5 falls on day | 59.3 | 63.0 | 48 to 65 | yes |
+| Dead of 1,000 by day 30 | 179 | 178 | 150 to 250 | yes |
+| Floors down on day 170 | 24 | 21 | 25 not before day 125 | yes |
+| Dead on days 120 to 170 | 239 | 154 | at most 177 | **no** |
+| Ready for the next lord on day 170 | 230 | 523 | at least 445 | **no** |
+
+- **Most of the extra dead died on ground the other world had not reached.** Of people of level 18 and above, 143 died where 73 had, and 63 of the 143 died on floor 23, 46 of them on The Stand. The other world opened that floor on day 171.5 and then lost 61 people on The Stand by day 200. Below level 18, 96 died where 81 had.
+- **For the same floors about as many died.** From day 120 to 170 `stay` went from 15 floors to 24 and lost 239. The other world went from 14 floors on day 120 to 23 on day 180 and lost 240.
+- **So the climb is paid for in people, and this change makes it quicker, not dearer.** That is seen after the fact, on one world a side, and does not mend the verdict. The rule compared two worlds on the same day, which is the wrong measure for a change whose point is to climb without waiting. The count of the ready suffers from the same thing: it is taken against floor 25's lord here and floor 22's there.
+- **What follows.** `stay` stays out. A next question about it compares worlds on the same floors, in a world of its own, with the rule written before. And the ground of floor 23 needs its own answer; the warnings of Question 25 are the first.
+
+## Question 35: does the natural world climb on to floor 50?
+
+*Written before the run.*
+
+**What runs**: the world of Question 28 (seed 793, 10,000 people, production, one worker), under the rules it has had from its first day, which are main's, and with nothing tried in it. It goes on with `extend` from its stored day 330, when 41 floors were down.
+**How far**: ten days past the fall of floor 50, or to day 480, the last day of the band, or 40 days without a floor, or 11 GB of memory, or 2.5 GB of disk left, whichever comes first.
+**What is asked**: floor 50 on day 390 to 480; canon has day 414. Besides that: days a floor, deaths for each 1,000 living, how many are ready, and what a floor waits for. Floors 41 to 49 are not tuned for this run and will not be while it runs.
+**What I expect**: floor 50 between day 400 and 430 if the pace of eight days a floor holds. Floor 50's lord is one of the three great ones and may throw a company back. 272 were ready on day 330 where 429 were on day 270, so what could stop it is too few people, and not the way up.
