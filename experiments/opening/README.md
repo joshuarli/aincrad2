@@ -917,3 +917,21 @@ Seeds 781 and 783 follow, from day 0 to 170.
 **How far**: ten days past the fall of floor 50, or to day 480, the last day of the band, or 40 days without a floor, or 11 GB of memory, or 2.5 GB of disk left, whichever comes first.
 **What is asked**: floor 50 on day 390 to 480; canon has day 414. Besides that: days a floor, deaths for each 1,000 living, how many are ready, and what a floor waits for. Floors 41 to 49 are not tuned for this run and will not be while it runs.
 **What I expect**: floor 50 between day 400 and 430 if the pace of eight days a floor holds. Floor 50's lord is one of the three great ones and may throw a company back. 272 were ready on day 330 where 429 were on day 270, so what could stop it is too few people, and not the way up.
+
+## Question 36: do people who gather for a lord get there, and what does it cost on the same floors?
+
+*Written before its runs.*
+
+**What suggested it.** Two ignored tests of guild raids (`make mechanisms`) failed since [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), because they sent five to eight people to lords who now ask twelve. With guilds large enough they went on failing, and showed what the large world shows too: of 48 raids that gathered for floors 26 to 42 in the world of Question 28, 23 came to the lord's room.
+**The change** (`kept-word`), on top of `stay`:
+- **A caller wants raiders.** Volunteers were weighed by the caller's own ambition, so one of little ambition turned everybody away. A fit volunteer is now refused only for what is held against them, and a guildmate who writes from elsewhere is taken at their word.
+- **A gathered raid is a promise still being kept.** Coming to the muster counted as all a raider had promised, so any meeting with a friend that evening weighed more. The word now weighs on the way what it weighed on the call: with their loyalty, the caller, the others who came and their own wish to see the lord dead. It holds while what the leader does serves the raid. Whoever is hurt, shaken, not up to the door or cares more for something else still leaves.
+- **The leader sets out.** A leader carried on with the plan they had before the raid gathered, an evening at the tavern in the test. That plan now gives way to the raid unless it is worth more to them.
+
+**First, whether it does what it is for**: the world of Question 28 from its stored day 300 to 330, 10,000 people, against its own past. At least three in four gathered raids come to the room, and no more raiders die for each lord felled than before. If not, it goes no further.
+**Then what it costs**: a new pair of worlds from day 0, seed 797, 10,000 people, production, one with `kept-word` and `stay` and one without. They are compared **on the same floors and not on the same days**, as Question 34 taught. It lands if
+- in the changed world floor 1 falls on day 23 to 35 and floor 5 on day 48 to 65, 150 to 250 of 1,000 are dead by day 30, and floor 25 does not fall before day 125;
+- from the fall of floor 10 to the fall of floor 24 no more than 15 percent more people die than in the other world;
+- on the first stored tenth day after floor 24 falls, no more than 15 percent fewer are ready for the next lord.
+
+The world without the change is also the third of the natural worlds that the bands' medians need.
