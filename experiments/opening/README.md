@@ -936,6 +936,20 @@ Seeds 781 and 783 follow, from day 0 to 170.
 **What is asked**: floor 50 on day 390 to 480; canon has day 414. Besides that: days a floor, deaths for each 1,000 living, how many are ready, and what a floor waits for. Floors 41 to 49 are not tuned for this run and will not be while it runs.
 **What I expect**: floor 50 between day 400 and 430 if the pace of eight days a floor holds. Floor 50's lord is one of the three great ones and may throw a company back. 272 were ready on day 330 where 429 were on day 270, so what could stop it is too few people, and not the way up.
 
+**Result: it stalls below floor 50.** Lived 2026-12-26 on the x86-64 cloud machine of 15 GB, production, one worker, 35 to 70 seconds a day, 1.4 GB. The eight floors after day 330 fell on days 336, 342, 353, 360, 366, 375, 392 and 397 (floors 42 to 49), 8 days each on average, and none in the forty days after, so it ended on day 437 by its own rule. The band is still open, so this is no miss of the band; it is a front that has run out.
+
+| | Day 330, floor 42 is next | Day 430, floor 50 is next |
+|---|---|---|
+| Level enough for the next lord | 272 | 126 |
+| Of them frontliners | 111 | 34 |
+| Of them scouts | 120 | 58 |
+| Frontliners alive, of any level | 287 | 102 |
+| Hunters alive of level 10 to 19 | 724 | 630 |
+| Hunters alive of level 20 and up | 16 | 144 |
+
+**What floor 50 waits for is people.** Three raids gathered for it in thirty days. Fourteen set out on day 401 and never came; thirteen of level 60 to 62 came to the lord on day 407, fought and withdrew, nobody dead; twelve gathered on day 424 and did not come either. Of the 126 only 28 want this lord dead.
+**The front is one generation.** Nearly everybody near it stands at level 60 to 62, and only 30 people stand between levels 50 and 59, and 31 between 45 and 49. In those hundred days 219 frontliners died and about 34 people took up the calling. The hunters below gain a few levels in a hundred days. That was the finding of Question 28 at floor 40, and the cause of it looked for in Question 29 is still there. Question 40 takes it up again.
+
 ## Question 36: do people who gather for a lord get there, and what does it cost on the same floors?
 
 *Written before its runs.*
@@ -1126,6 +1140,66 @@ If the second step has fewer dead and not enough ready, `blood` is asked alone. 
 - One world that misses ends it, and the second is then not lived.
 
 **What it costs is written beside the verdict:** the CPU-hours of every world lived for it, against the 3 hours a question that [six could add up](../../docs/PERF.md#how-six-could-add-up) counts on.
+
+### What `blood` did alone
+
+*Lived 2026-12-26 on the second machine, one worker, by the engine of a51255547 with the doctrines of `blood` at 550, from the state of the unchanged world of seed 797 on day 102.9.*
+
+| | Asked | With `blood` | The unchanged world itself |
+| --- | --- | --- | --- |
+| Dead between the falls of floors 10 and 24 | at most 282 | **313** | 356 |
+| Ready as floor 24 falls | at least 417 | 615 | 490 |
+| Floor 24 falls | by day 196 | **196.2** | 189.2 |
+
+**It misses two of three limits, so `blood` is dropped in this form.** 12 percent fewer died, where a fifth was asked, and the world took a week longer. The second step, seed 827, is not lived, and `setout` is not asked again on top of it. More people are ready, which fits: nobody who runs is dead, and nobody who runs has won either. That is a reading, not something this world shows by itself.
+
+**Beside the same state without it, on the same engine**, as the rule says, and deciding nothing:
+
+| From floor 10, day 102.9, to the fall of floor 24 | With `blood` | Without |
+| --- | --- | --- |
+| Floor 24 falls | 196.2 | 197.0 |
+| Dead | 313 | 383 |
+| Ready as it falls | 615 | 571 |
+| Floors 15 and 20 fall | 137.7, 170.2 | 136.1, 167.2 |
+| CPU seconds | 3,942 | 3,498 |
+
+18 percent fewer dead, 8 percent more ready and the same pace, in one pair of one seed. **The limits came from the older worlds**, 352 dead on average, and this engine's own world without `blood` lost 383: a fifth fewer than that would have been 306, and 313 misses that too. So the verdict does not hang on it. The lesson for the next rule: a limit that depends on the engine is set against an unchanged arm of the same engine, lived beside it, and not against a number from an older one. `blood` may be asked again only by a new rule, on fresh seeds.
+
+**What it cost**: 7,440 CPU seconds, 2.1 hours for the pair, where the plan counts on 3 for a question. It stayed below that because both arms start from a saved floor and the miss made the second step needless. A pass would have cost some 1.5 to 2 hours more for the world from day 0.
+
+## Question 39: a shield that takes the weapon out of one's hands
+
+*Found 2026-12-26, looking for how people of levels 7 to 13 die.* A shield took one hand for the whole fight, and a greatsword, a two-handed axe, a halberd and a staff take two. So whoever owned both a shield and such a weapon could not use the weapon at all, and fought with bare hands. In trial fights with every second fighter of a grown world of 10,000 people, day 150 of the world of seed 797 with `setout`, all but two of the 102 with such a pair struck with their fists, and one of the 83 with such a weapon and no shield. No rule and nobody in the world meant it, and nobody in it could find out.
+
+They died of it. Of the people of levels 6 to 13 alive on day 150 of that world:
+
+| Weapon | Shield | People | Dead by day 170 |
+| --- | --- | --- | --- |
+| for two hands | yes | 166 | 11 (6.6%) |
+| for two hands | no | 92 | 1 (1.1%) |
+| for one hand | yes | 1,123 | 7 (0.6%) |
+| for one hand | no | 583 | 3 (0.5%) |
+
+So a twelfth of them were half of the dead, in that one stretch of one world. A person with a weapon for two hands and both hands to hold it with now keeps the shield on their back in a fight. It stays theirs, unworn, and comes out again beside a weapon for one hand or when a hand is lost. People still buy a shield they will not hold, which costs them its price: that is left as it is, and said.
+
+This is a mend of a flaw, not a change of balance, and it lands on its tests. What it does to a world is measured all the same, *and this is written before any world of it is lived*: the natural world of seed 793 is lived on from its day 360 to day 390 with the mend, beside the same thirty days without it. The mend works if, of the people of levels 6 and up alive on day 360, those with a shield and a weapon for two hands die at no more than half the rate they die at without it. If more people die in all, by over a tenth, that is a harm to be explained before anything is built on it.
+
+Question 38 and what follows from it are lived to their end by the engine they began with, without this mend, so that `blood` gets no credit for it.
+
+## Question 40: may the middle ranks hunt, now that their weapons work?
+
+*Written 2026-12-26, before any run of it.* The third form of Question 29 (`undaunted`) doubled the hours that people of levels 8 to 12 hunt, and was dropped because 147 died in the fork's twenty days where 136 were allowed. Twenty-four more died up to level 17 than without it, and one fewer above. It was to be asked again only with something that makes hunting safer. Question 39 is that: of the people of levels 6 to 13, those who carried a shield and a weapon for two hands were a twelfth, and half of the dead.
+
+**The change**: `undaunted` as it was, all three forms, on main with the shield mended. Nothing else.
+**First a fork**: the natural world of seed 793 from its day 170 to day 200, once with it and once without, both with the shield mended, 10,000 people, production, one worker. It goes on if both hold:
+- the people of levels 8 to 17 on day 170 who live to day 200 gain at least one and a half times as many levels, on average, as without it;
+- no more than a tenth more people die in the thirty days than without it.
+
+The first is asked of levels and not of hours this time, because levels are what the front runs out of.
+*Added the same day, while the first arm without the change was running and before any day with it:* the same is asked of a second world, seed 797 from the fall of its floor 10 on day 102.9 to day 133, on the second machine. The two limits then hold for both pairs taken together, and in neither pair alone may more than a fifth more people die.
+
+**Then a world of its own**: 10,000 people from day 0 on the fresh seed 833 to the fall of floor 24 or day 210. It lands if floor 1 falls on day 23 to 35, the median day of floor 5 over the natural worlds and this one stays within 48 to 65, 1,500 to 2,500 are dead by day 30, floor 25 does not fall before day 125, at most 404 die between the falls of floors 10 and 24 (15 percent above the 352 of the unchanged worlds), and at least 490 are ready as floor 24 falls, as many as in the unchanged world that was counted.
+**What I expect**: the fork passes on levels and is close on deaths. If it fails on deaths again, it is dropped for good in this form.
 
 ## Is The Stand a worse ground than others?
 
