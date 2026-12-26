@@ -557,9 +557,11 @@ impl World {
         let from=if self.chronicle.is_sealed()&&from==self.chronicle.first_recent() {0} else {from};
         let mut told=self.journal_from(player,from);told.retain(|entry|entry.time.day()>=day);told
     }
-    pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {
-        let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
-        self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)
+    pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {!self.offer_rests(offer.storylet,&offer.cast)}
+    /// Whether a storylet was taken up with this cast too short a while ago to be offered to it again.
+    pub(crate) fn offer_rests(&self,storylet:StoryletId,with:&[PlayerId])->bool {
+        let mut cast=[u32::MAX;4];for (slot,player) in with.iter().take(4).enumerate(){cast[slot]=player.0;}
+        self.storylet_cooldowns.get(&(storylet,cast)).is_some_and(|until|*until>self.time)
     }
     pub(crate) fn offer_opportunities(&self,view:&Observation)->Vec<Opportunity> {
         self.offer_opportunities_view(&crate::view::AgentView::from_observation(view))
@@ -568,7 +570,8 @@ impl World {
         crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).map(|offer|self.offered_in_words(offer)).collect()
     }
     pub(crate) fn counted_offer_opportunities_view_cached(&self,view:&crate::view::AgentView<'_>,diagnostics:&crate::instrumentation::DecisionTallies,cache:&crate::agent::DeliberationCache)->Vec<Opportunity> {
-        crate::storylet::offers_counted_view_cached(view,&self.content,self.seed,diagnostics,cache).into_iter().filter(|offer|{let available=self.offer_available(offer);diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if available {Ok(())}else{Err(crate::instrumentation::Reason::Duplicate)});available}).map(|offer|self.offered_in_words(offer)).collect()
+        let counted=|rests:bool|{diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if rests {Err(crate::instrumentation::Reason::Duplicate)}else{Ok(())});rests};
+        crate::storylet::offers_counted_view_cached(view,&self.content,self.seed,diagnostics,cache,&|storylet,cast|self.offer_rests(storylet,cast)&&counted(true)).into_iter().filter(|offer|!counted(self.offer_rests(offer.storylet,&offer.cast))).map(|offer|self.offered_in_words(offer)).collect()
     }
     /// An offer as it is shown: its description is the words of the template its storylet presents itself as,
     /// or that template's name where the world has no words.

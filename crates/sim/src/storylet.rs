@@ -278,7 +278,10 @@ fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> b
 
 #[derive(Default)]
 struct OfferFacts {
-    shared: Vec<BeliefStatus>,
+    /// The news a tale is taken from, worked out at the first friend it could be told to.
+    shared: OnceCell<Vec<BeliefStatus>>,
+    /// How many statements that news holds at least, as far as beliefs alone show.
+    sharable: OnceCell<usize>,
     /// What is for sale to a buyer who is not a frontliner, worked out at the first such buyer.
     valuable: OnceCell<Vec<BeliefStatus>>,
     /// The boss room and held route sold whole to a frontliner, worked out at the first
@@ -286,13 +289,24 @@ struct OfferFacts {
     navigation: OnceCell<Option<Vec<FactRef>>>,
 }
 
+/// How many of the best items of news are looked out for a tale: the handful it carries, and as many as one listener can be presumed to hold.
+fn news_limit(content: &Content) -> usize { usize::from(content.tuning.gossip_facts) + usize::from(content.tuning.presumed_limit) }
+
+fn worth_telling(content: &Content, kind: FactKindId, confidence: a2_base::Permille) -> bool {
+    confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].news.get() > 0
+}
+
 impl OfferFacts {
-    fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
-        match storylet.offer {
-            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => Self { shared: news_to_share(view, content), ..Self::default() },
-            // What is for sale is worked out when a buyer is first cast.
-            _ => Self::default(),
-        }
+    /// Whether there is surely something to tell `to`, found without weighing the news: it holds more statements than what `to` is taken to
+    /// hold can strike out. A fact strikes out one statement, or two where a map shows it and it is believed besides. `false` says nothing.
+    fn surely_tells(&self, view: &AgentView<'_>, content: &Content, to: PlayerId) -> bool {
+        if content.tuning.gossip_facts == 0 { return false; }
+        let news = *self.sharable.get_or_init(|| view.beliefs.outlines().filter(|(_, held)| worth_telling(content, held.fact.kind, held.confidence)).take(news_limit(content)).count());
+        let struck: usize = presumed_of(view, to).iter().map(|held| match &held.what {
+            a2_protocol::PresumedWhat::Fact { fact, .. } if view.map_kinds(content).contains(&Some(fact.kind)) => 1 + usize::from(view.beliefs.outlines_of_kind(fact.kind).any(|held| held.fact == *fact)),
+            _ => 1,
+        }).sum();
+        news > struck
     }
 }
 
@@ -306,9 +320,9 @@ impl OfferFacts {
 fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     // Where a kept item comes from: a fact the map shows, or a belief projected only if it is kept.
     enum Known { Map(BeliefStatus), Belief(usize) }
-    let limit = usize::from(content.tuning.gossip_facts) + usize::from(content.tuning.presumed_limit);
+    if content.tuning.gossip_facts == 0 { return Vec::new(); }
+    let limit = news_limit(content);
     let context = crate::topics::TopicContext::from_agent_view(view); let scorer = crate::topics::TopicScorer::new(content, &context);
-    let worth_telling = |kind: FactKindId, confidence: a2_base::Permille| confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].news.get() > 0;
     let mut best: Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)> = Vec::with_capacity(limit + 1);
     // Whether a fact that scores no more than this comes after everything kept: most of a long memory does.
     let past = |best: &[((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)], score: i64, fact: &FactRef, order: usize|
@@ -320,14 +334,14 @@ fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     };
     // Between equal keys the order is what `knowledge` gives: the map first, then beliefs. Beliefs are weighed first all the same, since the few
     // best of them often leave nothing for the map's thousands of statements to do.
-    for (index, held) in view.beliefs.outlines().filter(|(_, held)| worth_telling(held.fact.kind, held.confidence)) {
+    for (index, held) in view.beliefs.outlines().filter(|(_, held)| worth_telling(content, held.fact.kind, held.confidence)) {
         let order = usize::MAX / 2 + index;
         if !past(&best, scorer.ceiling(&held.fact, held.learned), &held.fact, order) {
             let score = scorer.score(&held.fact, held.value, held.learned);
             if !past(&best, score, &held.fact, order) { keep(&mut best, (std::cmp::Reverse(score), held.fact.kind, held.fact.a, held.fact.b, order), Known::Belief(index)); }
         }
     }
-    for kind in view.map_kinds(content).into_iter().flatten().filter(|kind| worth_telling(*kind, a2_base::Permille::ONE)) {
+    for kind in view.map_kinds(content).into_iter().flatten().filter(|kind| worth_telling(content, *kind, a2_base::Permille::ONE)) {
         // What the map shows was all seen as it is now, so facts of one kind can score no more than one another.
         let most = scorer.ceiling(&FactRef { kind, a: 0, b: 0 }, context.time);
         if best.len() == limit && best.last().is_some_and(|(last, _)| most < last.0.0) { continue; }
@@ -373,7 +387,7 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
     }
     if *kind == OfferKind::ShareFacts {
         // What this listener is taken to hold already, at the value held, is left out before the few are kept.
-        let told: Vec<Assertion> = facts.shared.iter().filter(|belief| !crate::agent::presumes_fact(presumed_of(view, to), &belief.fact, belief.value))
+        let told: Vec<Assertion> = facts.shared.get_or_init(|| news_to_share(view, content)).iter().filter(|belief| !crate::agent::presumes_fact(presumed_of(view, to), &belief.fact, belief.value))
             .take(usize::from(content.tuning.gossip_facts)).map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect();
         if told.is_empty() { return None; }
         return Some(Act::Tell { to, facts: told, incidents:Vec::new(),via: Some(storylet.id) });
@@ -465,6 +479,8 @@ struct OfferExpansion<'a> {
     claimed: Option<&'a Act>,
     description: &'a str,
     available: &'a dyn Fn(&Opportunity) -> bool,
+    /// Whether this storylet rests for a cast. It is asked, and an offer that rests counted, only where whoever matches passes it.
+    resting: Option<&'a dyn Fn(&[PlayerId]) -> bool>,
 }
 
 impl OfferExpansion<'_> {
@@ -477,6 +493,12 @@ fn expand(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast:
     if expansion.finished() { return; }
     let role = cast.len() - 1;
     if role == storylet.roles.len() {
+        // A tale to a friend told one a while ago is not put together, for it would be passed over. That there is one to tell has to be known all
+        // the same: it counts among the storylet's matches.
+        if storylet.offer == Some(OfferKind::ShareFacts) && let Some(&to) = cast.get(1) && facts.surely_tells(view, content, to) && expansion.resting.is_some_and(|resting| resting(cast)) {
+            expansion.count += 1;
+            return;
+        }
         if let Some(act) = build(view, content, storylet, cast, facts) {
             expansion.count += 1;
             if expansion.claimed.is_none_or(|claimed| *claimed == act) {
@@ -497,30 +519,30 @@ fn expand(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast:
 
 /// Cooldowns are filtered by the resolver after matching; history never supplies a predicate.
 pub(crate) fn offers_view(view: &AgentView<'_>, content: &Content, seed: u64) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true, None, None)
+    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true, None, None, None)
 }
 
 pub fn raid_signup_offers_before_cooldown(observation: &a2_protocol::Observation, content: &Content, seed: u64) -> Vec<Opportunity> {
     let storylets = content.storylets.iter().filter(|storylet| storylet.offer == Some(OfferKind::RaidSignup));
-    match_storylets(&AgentView::from_observation(observation), content, seed, storylets, None, &|_| true, None, None)
+    match_storylets(&AgentView::from_observation(observation), content, seed, storylets, None, &|_| true, None, None, None)
 }
 
 /// Validation repeats only the claimed offer's matching against the current view.
 pub(crate) fn offers_for_storylet_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true, None, None)
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true, None, None, None)
 }
 
 // Validation keeps the same successful-cast budget as a complete expansion and
 // materializes only matching acts, returning the first available cast in ascending ID order.
 pub(crate) fn matching_offer_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId, act: &Act, available: impl Fn(&Opportunity) -> bool) -> Option<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available, None, None).into_iter().next()
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available, None, None, None).into_iter().next()
 }
 
-pub(crate) fn offers_counted_view_cached(view:&AgentView<'_>,content:&Content,seed:u64,diagnostics:&crate::instrumentation::DecisionTallies,cache:&crate::agent::DeliberationCache)->Vec<Opportunity> {
-    match_storylets(view,content,seed,content.storylets.iter(),None,&|_|true,Some(diagnostics),Some(cache))
+pub(crate) fn offers_counted_view_cached(view:&AgentView<'_>,content:&Content,seed:u64,diagnostics:&crate::instrumentation::DecisionTallies,cache:&crate::agent::DeliberationCache,resting:&dyn Fn(StoryletId,&[PlayerId])->bool)->Vec<Opportunity> {
+    match_storylets(view,content,seed,content.storylets.iter(),None,&|_|true,Some(diagnostics),Some(cache),Some(resting))
 }
 
-fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool, diagnostics: Option<&crate::instrumentation::DecisionTallies>, cache: Option<&crate::agent::DeliberationCache>) -> Vec<Opportunity> {
+fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool, diagnostics: Option<&crate::instrumentation::DecisionTallies>, cache: Option<&crate::agent::DeliberationCache>, resting: Option<&dyn Fn(StoryletId, &[PlayerId]) -> bool>) -> Vec<Opportunity> {
     crate::allocation::phase(crate::allocation::Phase::Offers, || {
     let mut result = Vec::new();
     let selectors: [OnceCell<Vec<&PlayerId>>; 6] = std::array::from_fn(|_| OnceCell::new());
@@ -575,10 +597,11 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
         // An offer matched here names its presentation; the world puts it into words when it is shown.
         let description = storylet.present.as_str();
         let matches_start = result.len();
-        let mut expansion = OfferExpansion { matches: &mut result, matches_start, count: 0, claimed, description, available };
+        let rests = resting.map(|resting| move |cast: &[PlayerId]| resting(storylet.id, cast));
+        let mut expansion = OfferExpansion { matches: &mut result, matches_start, count: 0, claimed, description, available, resting: rests.as_ref().map(|rests| rests as &dyn Fn(&[PlayerId]) -> bool) };
         // Every storylet of one offer kind reads the same facts from the same view.
         let slot = match storylet.offer { Some(OfferKind::ShareFacts) => 0, Some(OfferKind::SellFact) => 1, _ => 2 };
-        let facts = offer_facts[slot].get_or_init(|| OfferFacts::for_storylet(view, content, storylet));
+        let facts = offer_facts[slot].get_or_init(OfferFacts::default);
         cast_buf.clear();
         cast_buf.push(view.me.id);
         expand(view, content, storylet, &mut cast_buf, &mut expansion, facts, &roles_buf[..role_count]);
@@ -1320,6 +1343,40 @@ mod tests {
         same(&world);
         let made: Vec<_> = content.storylets.iter().map(|storylet| (storylet.name.as_str(), made[storylet.id.index()])).collect();
         assert!(made.iter().all(|(_, offers)| *offers > 0), "{made:?}");
+    }
+    /// A tale that rests is counted without being put together, so what is left and what is counted have to be as if each had been.
+    #[test]
+    fn tales_that_rest_are_counted_and_left_out_as_if_they_had_been_put_together() {
+        use crate::instrumentation::{DecisionTallies, Reason, Stage, Tallies};
+        let mut content = crate::tests::shipped_pack().clone();
+        content.population.count = 150;
+        content.resolve_runtime().unwrap();
+        let mut world = crate::World::new(&content, crate::combat::tests::battle_pack(), 7);
+        let (mut skipped, mut rested, mut left) = (0u64, 0u64, 0usize);
+        for at in 1..=12 {
+            world.run_until(SimTime(at * 480));
+            for person in world.players.iter().filter(|person| person.is_alive()) {
+                let view = world.observe_view_minding(person.id, person.mind.status());
+                let tally = |local: &mut DecisionTallies| { let mut tallies = Tallies::new(content.bosses.len()); tallies.merge(local); tallies };
+                let mut counted = DecisionTallies::default();
+                let offers = world.counted_offer_opportunities_view_cached(&view, &counted, &crate::agent::DeliberationCache::default());
+                let mut whole = DecisionTallies::default();
+                let every = offers_counted_view_cached(&view, &content, world.seed, &whole, &crate::agent::DeliberationCache::default(), &|_, _| false);
+                let some = offers_counted_view_cached(&view, &content, world.seed, &DecisionTallies::default(), &crate::agent::DeliberationCache::default(), &|storylet, cast| world.offer_rests(storylet, cast));
+                let kept: Vec<_> = every.iter().filter(|offer| {
+                    let available = world.offer_available(offer);
+                    whole.note(Stage::OfferCooldown, None, if available { Ok(()) } else { Err(Reason::Duplicate) });
+                    available
+                }).map(|offer| (offer.storylet, offer.cast.clone(), offer.act.clone())).collect();
+                assert_eq!(offers.iter().map(|offer| (offer.storylet, offer.cast.clone(), offer.act.clone())).collect::<Vec<_>>(), kept, "{:?} at {:?}", person.id, world.time);
+                let whole = tally(&mut whole);
+                assert_eq!(tally(&mut counted), whole, "{:?} at {:?}", person.id, world.time);
+                skipped += u64::try_from(every.len() - some.len()).unwrap();
+                rested += whole.count(Stage::OfferCooldown).attempts - whole.count(Stage::OfferCooldown).passed;
+                left += kept.len();
+            }
+        }
+        assert!(skipped > 100 && rested > skipped && left > 1000, "{skipped} skipped of {rested} at rest, {left} left");
     }
     #[test]
     fn a_storylet_that_weighs_a_consideration_is_matched_on_a_whole_look() {
