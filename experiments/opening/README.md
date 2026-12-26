@@ -956,7 +956,7 @@ The world without the change is also the third of the natural worlds that the ba
 
 ## What can a trial of 1,000 people see at all?
 
-*2026-12-26. No new worlds. A finding about our own tests, and at its end a proposed rule for the next ones. It changes no verdict: a dropped change comes back only by a new question on new worlds.*
+*2026-12-26. No new worlds. A finding about our own tests, and at its end the rule for the next ones. It changes no verdict: a dropped change comes back only by a new question on new worlds.*
 
 **How much equal worlds differ.** The five unchanged worlds under today's rules (engine of D261 and after, reference, day 0 to 170) differ in nothing but their seed:
 
@@ -1025,15 +1025,18 @@ The three of Questions 29, 32 and 33 are changes to how companies wait and gathe
 
 **Verdicts that stand by themselves:** the first fix of Question 11 (88 and 79 dead where 289 and 261 were), `guide` in Question 17 (384 dead by day 30, ten times the spread off), `fields` in Question 18 (seven floors fewer in its one world), Question 26 (nine floors fewer in its one world), and `warn` in Question 25 (141 late dead, p 0.02, though from one world and picked by its result). Question 5 fails on floors by two in two worlds; how much the first 60 days differ between equal worlds is not measured here.
 
-**Proposed rule for small trials.** *Proposed only. It becomes the rule once the canon campaign has agreed.*
+**The rule for small trials.** *Agreed with the canon campaign on 2026-12-26. It holds for questions written after that day.*
 
-> **A trial of 1,000 people looks for harm and for large effects. It ends in one of three words, *better*, *worse* or *not seen*, and *not seen* is no verdict on the change.**
+> **A trial of 1,000 people looks for large harm, and checks that a change does what it is built to do. It ends in one of three words, *better*, *worse* or *not seen*. *Not seen* lands nothing and reopens nothing.**
 >
-> 1. One sum is named before the runs as the one that decides, with the size of change hoped for. If the table above says that the worlds planned would not see that size four times in five, no small trial is run: the question goes to a fork of a large world, to fights fought again, or to a pair of 10,000.
-> 2. At least three changed worlds on fresh seeds, read against **every** unchanged world under the same rules, five or more. Unchanged worlds are kept and added to for as long as the rules stay the same.
-> 3. *Better* or *worse* is a t-test at 5%, two-sided, on that sum, with the spread of all the worlds in the trial. Every other sum may only stop the change, and only when it is *worse* by the same test at 1%. A sum that is merely a little lower stops nothing.
-> 4. The ready are counted when a floor named beforehand falls and not on day 170. Late dead are always shown beside the floors reached.
-> 5. A trial may be stopped early only by an opening outside canon's bands on average, or by a changed world further from the mean of the unchanged than four times their spread.
-> 6. After *not seen* the change lands or not on what it was made for, measured there, and the record says so.
+> 1. **What it is for.** Large harm, and the change's own work counted at its cause, such as raids that reach their lord. An idea hoped to change deaths by 20 to 30 percent goes straight to 10,000 people.
+> 2. **The sum that decides** is named before the runs, with the size of change hoped for. If the worlds planned would not see that size four times in five, no small trial is run.
+> 3. **The worlds.** At least three changed worlds on fresh seeds, read against **every** unchanged world under the same rules, five or more. Unchanged worlds are kept and added to for as long as the rules stay the same.
+> 4. **The spread** is worked out again from every unchanged world under the same rules. Until there are ten, the larger of the new figure and today's (19 percent for late dead) is used.
+> 5. **The tests** are two-sided. *Better* or *worse* is a t-test at 5% on the deciding sum. Every other sum may only stop the change, and only when it is *worse* at 1%. A sum that is merely a little lower stops nothing.
+> 6. **Lives and the ready are compared on the same floors**, named beforehand, and not on the same days. The dead are shown beside the floors reached.
+> 7. **Stopping early** is only for an opening outside canon's bands on average, or for a changed world further from the mean of the unchanged than four times their spread.
 
-What it costs: a change that saves a quarter of late lives cannot be shown by any small trial we can afford (about 10 worlds a side). That was as true under the old rule, which did not say so.
+*An estimate, not measured:* in 10,000 people chance should weigh about a third as much, so late dead would differ by some 6 percent between equal worlds, and one pair would see about a quarter. Seed 797 is to help check that.
+
+What it costs: a change that saves a quarter of late lives cannot be shown by any trial of 1,000 people we can afford (about 10 worlds a side). That was as true under the old rule, which did not say so.
