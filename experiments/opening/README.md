@@ -505,6 +505,25 @@ The run broke off on day 216, when floor 35's field boss called creatures into a
 **The test**: `mend` and unchanged on fresh seeds 787, 789 and 791, 1,000 people, reference, day 0 to 170. None of the three has been run before. It passes when, over the three alone, deaths from day 120 to 170 are down by a quarter, no more than one floor fewer falls in all, as many or more are ready for the next boss on day 170, floor 1 falls on day 23 to 35, and 150 to 250 of 1,000 are dead by day 30 on average. Seeds 781 and 783 are not counted.
 *Added 2026-12-25, still before any of its runs*: both arms run on main with [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), whose lords can wound for good too. The rule stays.
 
+**Result: it does not pass, and stays out of the game.** Main at `c3e14ed83`, 1,000 people, reference, day 0 to 170, frozen before its runs as [a trial](question-24.json) and judged by [`worldlab trial`](../../docs/worldlab.md#trials) ([its table](question-24-verdict.tsv), 2026-12-26).
+
+| Seed | Dead on days 120 to 170 | Floors | Ready on day 170 | Floor 1 falls on day | Dead by day 30 |
+|---|---|---|---|---|---|
+| 787, unchanged | 65 | 19 | 150 | 25.3 | 195 |
+| 787, `mend` | 76 | 20 | 122 | 22.5 | 211 |
+| 789, unchanged | 68 | 20 | 135 | 25.0 | 206 |
+| 789, `mend` | 76 | 21 | 152 | 23.4 | 197 |
+| 791, unchanged | 95 | 23 | 101 | 23.5 | 152 |
+| 791, `mend` | 57 | 18 | 169 | 24.1 | 156 |
+| All unchanged | 228 | 62 | 386 | | 184 a world |
+| All `mend` | 209 | 59 | 443 | | 188 a world |
+
+Three of the five things asked are missed: late deaths are down by 8 percent where a quarter was asked, three floors fewer fall where one was allowed, and floor 1 falls half a day early in seed 787. More are ready, 443 against 386, and the opening is as deadly as before.
+In two of three seeds *more* die late. All the gain is in seed 791, whose changed world also cleared five floors fewer, so its people met less. With the four deaths by which Question 21 missed, healed wounds have now missed on five worlds: whatever they do is smaller than what
+three worlds can show, and smaller than what was wanted of them.
+
+**What it cost**: 2.70 CPU-hours for one verdict, at most 503 MiB. No cheaper profile is [certified](../trust/README.md#certificates) for this engine, so every world ran on the reference. The three unchanged worlds, half the cost, serve Question 25 as well: floor 5 fell in them on days 54.4, 59.5 and 49.1, and floor 25 did not fall by day 170.
+
 ## Question 25: does a plain word of who died alone help, if it comes in time?
 
 *Written before its runs.* The books of Questions 20 and 22 were in the right and came late, and both made beginners grow more slowly.

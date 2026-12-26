@@ -1162,3 +1162,6 @@ What the research tools' move to simlib must not change. `2ce712a7f`, `iteration
 
 `checkpoints/town` continues on all three days, but its pack, checkpoints and next days (`077247fd5f472554` to `28dbc039252a6742`, `41bc26bcbc3de8d3` to `bb14a55c6007b430`, `9e46a1f2313ebb49` to `3ba18459dd6fb05d`) are not those of
 `experiments/checkpoints.tsv`: the manifest was last recorded before the canon campaign changed the pack.
+
+**After (2026-12-26, `7bded25ca` with trials):** all four hashes are the same, production with three workers as well. The tools' own cost: `trust judge` on 456 worlds takes 0.03 s (`trust.awk` 0.01 s), `trial judge` about 14 s a world of 1,000 people and 170 days, which it
+restores and hashes, against half an hour to make one.
