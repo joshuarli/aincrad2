@@ -57,7 +57,34 @@ pub(crate) fn drawn_positions(count:usize,quota:usize,rng:impl FnOnce()->a2_base
     result
 }
 
+/// What the pack says of each place today, the same for whoever looks: what each shop has on its shelves, with what is asked
+/// for it and what is paid for its like before anybody haggles, and which plots lie where.
+pub(crate) struct Fixtures {
+    pub(crate) shelves:Vec<Vec<(ItemKindId,u32,u32)>>,
+    /// The plots anybody may work, by place, and those of a home, by home; each list in plot order.
+    pub(crate) commons:Vec<Vec<PlotId>>,pub(crate) gardens:Vec<Vec<PlotId>>,
+}
+/// They rest on the pack itself, held so that no other can take its place unseen, and on the day.
+pub(crate) type KeptFixtures=crate::kept::Kept<(std::sync::Arc<a2_content::Content>,u32),std::sync::Arc<Fixtures>>;
+
 impl World {
+    pub(crate) fn fixtures(&self)->std::sync::Arc<Fixtures> {
+        let today=self.time.day();
+        self.fixtures.answer(|(pack,day)|std::sync::Arc::ptr_eq(pack,&self.content)&&*day==today,||{
+            let content=&self.content;
+            // A shop's books are for sale beside what it stocks.
+            let shelves=content.vendors.iter().map(|vendor|vendor.stock.iter().map(|stock|(stock.item,stock.price)).chain(content.books_sold(vendor.id).filter(|(book,_)|!vendor.stock.iter().any(|stock|stock.item==book.item)).map(|(book,price)|(book.item,price)))
+                .map(|(item,price)|(item,self.shelf_price(item,u32::from(price)),u32::from(content.items[item.index()].sell_price))).collect()).collect();
+            let (mut commons,mut gardens)=(vec![Vec::new();content.locations.len()],vec![Vec::new();content.dwellings.len()]);
+            for plot in &content.garden.plots {
+                match plot.holder {
+                    a2_content::PlotHolder::Town {..}|a2_content::PlotHolder::Commons=>commons[plot.location.index()].push(plot.id),
+                    a2_content::PlotHolder::Dwelling(home)=>gardens[home.index()].push(plot.id),
+                }
+            }
+            ((std::sync::Arc::clone(content),today),std::sync::Arc::new(Fixtures {shelves,commons,gardens}))
+        })
+    }
     /// What a player is called. A view carries who, never what they are called: whoever shows
     /// a view to a person asks for the name then.
     pub fn player_name(&self,id:PlayerId)->&str {&self.content.names[self.players[id.index()].name.index()]}
@@ -230,7 +257,8 @@ impl World {
         let vendors=if show_vendors {
             let haggle=std::cell::OnceCell::new();
             let buyback=std::cell::OnceCell::new();
-            let build=|v:&a2_content::VendorDef|self.vendor_status_shared(v,player,&haggle,&buyback);
+            let fixtures=self.fixtures();
+            let build=|v:&a2_content::VendorDef|self.vendor_status_shared(v,&fixtures.shelves[v.id.index()],player,&haggle,&buyback);
             match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
                 Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(build).collect(),
                 None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(build).collect(),
@@ -314,9 +342,9 @@ impl World {
     }
     #[cfg(test)]
     fn vendor_status(&self,vendor:&a2_content::VendorDef,player:&Player)->VendorStatus {
-        self.vendor_status_shared(vendor,player,&std::cell::OnceCell::new(),&std::cell::OnceCell::new())
+        self.vendor_status_shared(vendor,&self.fixtures().shelves[vendor.id.index()],player,&std::cell::OnceCell::new(),&std::cell::OnceCell::new())
     }
-    fn vendor_status_shared(&self,vendor:&a2_content::VendorDef,player:&Player,haggle:&std::cell::OnceCell<i32>,buyback_cache:&std::cell::OnceCell<Vec<BuybackQuote>>)->VendorStatus {
+    fn vendor_status_shared(&self,vendor:&a2_content::VendorDef,shelf:&[(ItemKindId,u32,u32)],player:&Player,haggle:&std::cell::OnceCell<i32>,buyback_cache:&std::cell::OnceCell<Vec<BuybackQuote>>)->VendorStatus {
         // Every price quoted is this person's own: what the vendor would charge or pay them.
         // The player is frozen for all quotes. Evaluate haggling at the first price
         // so an empty quote list does not read stats or introduce a failure.
@@ -340,9 +368,7 @@ impl World {
                 services.push(NpcServiceQuote::Upgrade {item,plus,fee:u32::from(self.content.tuning.npc_upgrade_fee),recipe:recipe.id,success:a2_base::Permille::new(i32::try_from(chance).expect("chance fits"))});
             }
         }
-        // A shop's books are for sale beside what it stocks.
-        let shelves=vendor.stock.iter().map(|stock|(stock.item,stock.price)).chain(self.content.books_sold(vendor.id).filter(|(book,_)|!vendor.stock.iter().any(|stock|stock.item==book.item)).map(|(book,price)|(book.item,price)));
-        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(self.shelf_price(item,u32::from(price)),-1),sell_price:sale(item)}).collect(),buyback,services}
+        VendorStatus {vendor:vendor.id,stock:shelf.iter().map(|&(item,asked,paid)|VendorStock {kind:item,buy_price:quote(asked,-1),sell_price:if player.renown.mark==Mark::Clear {quote(paid,1)}else{sale(item)}}).collect(),buyback,services}
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}

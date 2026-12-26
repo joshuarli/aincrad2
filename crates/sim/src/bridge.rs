@@ -63,6 +63,8 @@ pub struct Links {
     pub technique_fact:Option<FactKindId>,
     /// For each world item kind, the made part it is in a fight, if it is one.
     pub prosthetics:Vec<Option<ProstheticId>>,
+    /// Those kinds alone, by the made part and then the kind.
+    pub limbs:Vec<(ProstheticId,ItemKindId)>,
     /// For each world boss, which of the battle pack's boss mappings it fights as.
     pub bosses:Vec<Option<u16>>,
     pub boss_patterns:Vec<Vec<(PatternId,a2_battle::TagId)>>,
@@ -116,7 +118,7 @@ impl Links {
         }).collect();
         let fishing_bouts=content.items.iter().map(|item|battle.work.iter().position(|def|def.fish.as_deref()==Some(item.name.as_str())).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))).collect();
         let game_bouts=content.game.iter().map(|game|battle.work.iter().position(|def|def.kind==a2_battle::work::Kind::Stalk&&def.game.contains(&game.name)).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))).collect();
-        Links {cooking_bouts,fishing_bouts,game_bouts,treat_enraged:battle.statuses.iter().position(|status|status.name=="berserk").map(|at|StatusId(u16::try_from(at).expect("statuses fit"))),
+        let mut links=Links {cooking_bouts,fishing_bouts,game_bouts,treat_enraged:battle.statuses.iter().position(|status|status.name=="berserk").map(|at|StatusId(u16::try_from(at).expect("statuses fit"))),
             trap_wounds:a2_content::TrapKind::ALL.iter().map(|kind|content.trap_kind(*kind).and_then(|def|trap_wound(&def.wound))).collect(),
             monster_foul:monsters.iter().map(|species|crate::life::medicine::creature_foul(content,battle,*species)).collect(),
             boss_foul:content.bosses.iter().map(|boss|crate::life::medicine::creature_foul(content,battle,battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map(|mapped|mapped.species))).collect(),
@@ -135,10 +137,14 @@ impl Links {
             boss_patterns:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map_or_else(Vec::new,|mapping|mapping.patterns.iter().map(|(name,tag)|(content.patterns.iter().find(|pattern|pattern.name==*name).unwrap_or_else(||panic!("missing world boss pattern {name}")).id,*tag)).collect())).collect(),
             boss_drops:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map_or_else(Vec::new,|mapping|mapping.drops.iter().map(|(tag,name)|(*tag,content.items.iter().find(|item|item.name==*name).unwrap_or_else(||panic!("missing world boss drop {name}")).id)).collect())).collect(),
             prosthetics:content.items.iter().map(|item|battle.prosthetics.iter().position(|prosthetic|prosthetic.mirrors.as_deref()==Some(item.name.as_str())).map(|index|ProstheticId(u8::try_from(index).expect("prosthetics fit")))).collect(),
+            limbs:Vec::new(),
             conditions:content.conditions.iter().map(|condition|battle.statuses.iter().position(|status|status.mirrors.as_deref()==Some(condition.name.as_str())).map(|index|StatusId(u16::try_from(index).expect("statuses fit")))).collect(),
             fight_attributes:std::array::from_fn(|index|battle.attributes.iter().position(|name|name==FightAttribute::ALL[index].name()).map(|at|AttributeId(u8::try_from(at).expect("attributes fit")))),
             family_types:battle.families.iter().map(|family|content.weapon_types.iter().find(|kind|kind.name==family.name).map(|kind|kind.id)).collect(),
-        }
+        };
+        links.limbs=links.prosthetics.iter().zip(0..).filter_map(|(made,kind)|made.map(|id|(id,ItemKindId(kind)))).collect();
+        links.limbs.sort_unstable();
+        links
     }
     pub fn monster(&self,id:MonsterId)->SpeciesId {self.monsters[id.index()].expect("every world monster has a battle counterpart")}
     /// The kind of item a smith makes for a lost `part` of a person: the first made part,
@@ -147,8 +153,7 @@ impl Links {
         let body=&battle.bodies[battle.species[battle.bridge.as_ref()?.player_species.index()].body.index()];
         let tags=&body.parts.get(usize::from(part))?.tags;
         let fits=|id:ProstheticId|battle.prosthetics[id.index()].part_tags.iter().all(|tag|tags.contains(tag));
-        let (kind,_)=self.prosthetics.iter().enumerate().filter_map(|(kind,made)|made.filter(|id|fits(*id)).map(|id|(kind,id))).min_by_key(|(_,id)|*id)?;
-        Some(ItemKindId(u16::try_from(kind).expect("item kinds fit")))
+        self.limbs.iter().find(|(id,_)|fits(*id)).map(|(_,kind)|*kind)
     }
 }
 
