@@ -122,3 +122,21 @@ fn the_record_names_what_ran_and_does_not_move_with_what_it_cost() {
     other.releases.insert("mend".into(), "3".repeat(64));
     assert_ne!(before, record(&other, &runs));
 }
+
+#[test]
+fn a_rule_of_figures_alone_needs_no_unchanged_world_and_is_broken_as_soon_as_a_sum_is_past() {
+    let mut trial = healed();
+    for (clause, bound) in trial.rule.iter_mut().zip([(0, 171), (61, 300), (386, 3000)]) { clause.bound = Bound::Between(bound.0, bound.1); }
+    trial.validate().unwrap();
+    assert_eq!(trial.jobs().collect::<Vec<_>>(), [("mend", 787), ("mend", 789), ("mend", 791)]);
+    let world = |late: f64| finished(&[late, 21.0, 130.0, 25.0, 195.0]);
+    let mut runs: Runs = [(("mend".to_owned(), 787), world(90.0))].into();
+    let holds = |runs: &Runs| trial.judge(runs).unwrap().iter().map(|found| found.holds).collect::<Vec<_>>();
+    assert_eq!(holds(&runs), [Undecided; 5]);
+    runs.insert(("mend".into(), 789), world(82.0));
+    // Fewer floors than asked so far may still be made up, and deaths cannot be taken back.
+    assert_eq!(holds(&runs), [No, Undecided, Undecided, Undecided, Undecided]);
+    runs.insert(("mend".into(), 791), world(40.0));
+    assert_eq!(holds(&runs), [No, Yes, Yes, Yes, Yes]);
+    assert!(!trial.table(&runs, &trial.judge(&runs).unwrap()).contains("unchanged"));
+}

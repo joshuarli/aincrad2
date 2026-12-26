@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "name": "morning-warnings-first",
+  "version": 1,
+  "class": "engine",
+  "profile": "reference",
+  "change": "warn",
+  "worlds": {"players": 1000, "floors": 100, "grown_days": 0, "days": 170},
+  "seeds": {"development": [779], "confirmation": [781, 783], "reserve": [787, 789, 791]},
+  "measures": [
+    {"name": "late-deaths", "domain": "mortality", "worse": "more", "read": {"deaths": [120, 170]}},
+    {"name": "floors", "domain": "front", "worse": "fewer", "read": "floors"},
+    {"name": "ready", "domain": "replenishment", "worse": "fewer", "read": "ready"},
+    {"name": "floor-1-day", "domain": "opening", "worse": "neither", "read": {"floor-day": 1}},
+    {"name": "early-deaths", "domain": "opening", "worse": "neither", "read": {"deaths": [0, 30]}}
+  ],
+  "rule": [
+    {"measure": "late-deaths", "over": "sum", "between": [0, 134]},
+    {"measure": "floors", "over": "sum", "between": [43, 1000]},
+    {"measure": "ready", "over": "sum", "between": [249, 10000]},
+    {"measure": "floor-1-day", "over": "each", "between": [23, 35]},
+    {"measure": "early-deaths", "over": "mean", "between": [150, 250]}
+  ]
+}
