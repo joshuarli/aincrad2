@@ -61,6 +61,7 @@ impl World {
         self.day_counters();
         self.day_feasts();
         self.day_patronage();
+        self.fixtures();
     }
     /// What daily life gives a person as they enter the world, once everyone is in it.
     pub(crate) fn life_spawn(&mut self,player:PlayerId) {

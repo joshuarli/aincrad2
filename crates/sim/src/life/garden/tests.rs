@@ -80,6 +80,33 @@ fn common_ground_is_open_at_its_location_and_costs_no_rent() {
     assert_eq!(world.start_garden(Q,plot,GardenWork::Sow {seed}),Err(Failure::TargetUnavailable));
 }
 
+/// Which plots someone sees, asked of every plot there is.
+fn seen_one_by_one(world:&World,id:PlayerId)->Vec<PlotId> {
+    let player=&world.players[id.index()];
+    world.content.garden.plots.iter().filter(|plot|crop(world,plot.id).is_some_and(|crop|crop.owner==id)||match plot.holder {
+        PlotHolder::Town {..}|PlotHolder::Commons=>plot.location==player.body.location,PlotHolder::Dwelling(_)=>world.plot_usable(id,plot)
+    }).map(|plot|plot.id).collect()
+}
+#[test]
+fn the_plots_seen_are_those_here_at_home_and_wherever_a_crop_of_theirs_stands() {
+    let mut world=world();
+    let seen=|world:&World|{let seen:Vec<PlotId>=world.observe_plots(&world.players[P.index()]).iter().map(|plot|plot.plot).collect();assert_eq!(seen,seen_one_by_one(world,P));seen};
+    let here=seen(&world);assert!(!here.is_empty());
+    // A garden that goes with a home is seen from anywhere by whoever lives there, and by nobody else.
+    let (garden,home)=world.content.garden.plots.iter().find_map(|plot|if let PlotHolder::Dwelling(home)=plot.holder {Some((plot.id,home))}else{None}).expect("a home with a garden");
+    assert!(!here.contains(&garden));
+    world.players[P.index()].home.dwelling=Some(home);
+    let with_home=seen(&world);assert!(with_home.contains(&garden));
+    // A crop is seen by its owner from afar, once, also where the plot is seen anyway.
+    let far=world.content.garden.plots.iter().find(|plot|!with_home.contains(&plot.id)).expect("a plot elsewhere").id;
+    for plot in [far,garden] {world.garden.plots[plot.index()].crop=Some(Crop {owner:P,crop:CropId(0),sown:world.time,ready:world.time,tended:world.time,care:0,dry:0});}
+    assert_eq!(seen(&world).len(),with_home.len()+1);
+    // Another pack is never answered from what the last one said.
+    let content=std::sync::Arc::make_mut(&mut world.content);
+    content.garden.plots[here[0].index()].holder=PlotHolder::Dwelling(home);world.players[P.index()].home.dwelling=None;
+    assert!(!seen(&world).contains(&here[0]));
+}
+
 #[test]
 fn nothing_is_sown_out_of_its_seasons_without_seed_or_rent_elsewhere_or_in_a_garden_not_ones_own() {
     let mut world=world();
@@ -262,4 +289,50 @@ fn a_failed_harvest_empties_the_plots_and_leaves_nobody_unfed() {
     let share=|blighted:bool|{let (fed,days)=worlds.iter().filter(|world|world.0==blighted).fold((0,0),|(fed,days),(_,_,(_,f,d))|(fed+f,days+d));fed*1000/days};
     let (normal_fed,failed_fed)=(share(false),share(true));
     assert!(failed_fed+30>=normal_fed,"a failed harvest leaves people as fed as a good one, near enough: {failed_fed} against {normal_fed} per mille");
+}
+
+/// Everything kept from one look to the next is worked out anew in a copy of the world, which starts with nothing kept.
+#[test]
+fn a_world_that_has_been_looked_at_all_day_is_seen_as_a_fresh_copy_of_it_is() {
+    let mut content=crate::tests::shipped_pack().clone();
+    content.population.count=120;content.resolve_runtime().unwrap();
+    let mut world=World::new(&content,crate::combat::tests::battle_pack(),7);
+    let same=|world:&World,what:&str|{
+        let fresh=world.clone();
+        for person in &world.players {assert!(world.observe_projection(person.id,Default::default())==fresh.observe_projection(person.id,Default::default()),"{:?} after {what} at {:?}",person.id,world.time);}
+    };
+    let (mut sown,mut shopped)=(0,0);
+    for at in 1..=8 {
+        let had:Vec<u32>=world.players.iter().map(|person|person.wallet).collect();
+        world.run_until(a2_base::SimTime(at*288));
+        same(&world,"some hours of living");
+        sown=sown.max(world.garden.plots.iter().filter(|plot|plot.crop.is_some()).count());
+        shopped+=world.players.iter().zip(had).filter(|(person,had)|person.wallet<*had).count();
+    }
+    assert!(sown>0&&shopped>0,"sown {sown}, spent {shopped}");
+    // What changes within the day, one thing after another, with everything already looked at.
+    let (garden,home)=world.content.garden.plots.iter().find_map(|plot|if let PlotHolder::Dwelling(home)=plot.holder {Some((plot.id,home))}else{None}).expect("a home with a garden");
+    let plot=|world:&World|world.observe_projection(P,Default::default()).me.making.plots.into_iter().find(|seen|seen.plot==garden);
+    world.players[P.index()].home.dwelling=None;same(&world,"moving out");assert!(plot(&world).is_none());
+    world.players[P.index()].home.dwelling=Some(home);same(&world,"moving in");assert!(plot(&world).is_some_and(|seen|seen.crop.is_none()));
+    world.garden.plots[garden.index()].crop=Some(Crop {owner:P,crop:CropId(0),sown:world.time,ready:world.time,tended:world.time,care:0,dry:0});
+    same(&world,"sowing");assert!(plot(&world).is_some_and(|seen|seen.crop.is_some()));
+    world.garden.plots[garden.index()].crop.as_mut().expect("it was sown").care=300;
+    same(&world,"tending");assert!(plot(&world).is_some_and(|seen|seen.crop.is_some_and(|crop|crop.care.get()==300)));
+    world.garden.plots[garden.index()].crop=None;same(&world,"harvest");assert!(plot(&world).is_some_and(|seen|seen.crop.is_none()));
+    // Shops close to the marked in a town, and one's own counter shows what is posted at it now.
+    let town=world.content.vendors.iter().find(|vendor|world.content.locations[vendor.location.index()].kind==a2_content::LocationKind::Town).expect("a town with a shop").location;
+    for id in [P,Q] {world.players[id.index()].activity=None;world.players[id.index()].body.location=town;}
+    let shops=|world:&World|world.observe_projection(P,Default::default()).here.vendors;
+    let open=shops(&world);same(&world,"coming to town");assert!(!open.is_empty());
+    world.players[P.index()].renown.mark=a2_protocol::Mark::Orange;same(&world,"being marked");assert!(shops(&world).is_empty());
+    world.players[P.index()].renown.mark=a2_protocol::Mark::Clear;same(&world,"being cleared");assert!(shops(&world)==open);
+    let dish=kind(&world.content,"Black Bread");
+    for price in [3,9] {
+        world.players[Q.index()].counter=Some(crate::life::Counter {at:town,kind:a2_protocol::CounterKind::Stall,menu:vec![a2_protocol::MenuLine {kind:dish,price}],shift:0,opened:world.time.day(),tally:Default::default(),rumours:Vec::new()});
+        same(&world,"posting a menu");
+    }
+    assert!(world.players[P.index()].is_alive());
+    world.players[P.index()].body.hp=0;world.die(P,town,&[],&[],&[],crate::state::DeathCause::Unknown);
+    same(&world,"a death");assert!(shops(&world).is_empty());
 }

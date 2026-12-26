@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        presence, wanted_board: _, guild_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
+        presence, wanted_board: _, guild_board: _, fixtures, chartered, guild_deed_totals, episode_company, pending_wakes,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
@@ -66,7 +66,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, made_best: _, lots, cook_offs, traps, rooms, patronage,
     } = world;
     let crate::state::CommitmentHistory {commitments, messages} = &**standing;
-    bytes(1, size_of::<World>())
+    bytes(1, size_of::<World>()) + fixtures.kept(|fixtures|bytes(1, size_of::<crate::observation::Fixtures>() + 2 * size_of::<usize>()) + table(&fixtures.shelves,vec_backing) + table(&fixtures.commons,vec_backing) + table(&fixtures.gardens,vec_backing)).unwrap_or(0)
         + shared_header(work) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + rows_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + pending_wakes.backing() + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
         + table(scheduler_watched, |(_,turn)| turn.as_ref().map_or(0,turn_backing))
         + vec_backing(wallet_debits)
@@ -189,7 +189,7 @@ fn content_allocation(content: &Content, battle: &a2_battle::BattlePack, telling
     bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
         + bytes(1, size_of::<a2_content::telling::TellingPack>()) + table(&telling.words.templates, template_def_backing) + table(&telling.words.sentences, string_backing) + bytes(2,size_of::<usize>())
-        + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.trap_wounds)
+        + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.limbs) + vec_backing(&links.trap_wounds)
         + vec_backing(&links.cooking_bouts) + vec_backing(&links.fishing_bouts) + vec_backing(&links.game_bouts)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
         + vec_backing(&links.conditions) + vec_backing(&links.family_types)
