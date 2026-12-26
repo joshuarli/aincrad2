@@ -976,6 +976,25 @@ Once a raid broke up in the lord's own room, while its people made ready. Each o
 
 **What is left.** The three mends stay on their branch. A further question would have to ask what a raid does that is one or two short: today it cannot wait for others, nor choose to go on.
 
+### The world without the change, seed 797
+
+*2026-12-26. 10,000 people, production, day 0 to 191, engine and content of main at `fe2c344f7`, run beside the campaign on a second machine.*
+
+| | Seed 797, unchanged |
+|---|---:|
+| Floors 1, 5, 10 and 24 fell on day | 27.6, 69.0, 102.9 and 189.2 |
+| Dead by day 30 | 1,848 |
+| Dead from the fall of floor 10 to that of 24 | 356 |
+| Ready for the next lord when floor 24 fell | 490 |
+| Ready on day 190, the first stored tenth day after | 511 |
+| Dead of level 18 and up, day 120 to 190 | 184, of them 65 on The Stand |
+
+Floor 5 falls four days after its band. The median of the three natural worlds (60, 63 and 69) stays inside it. Floor 25 is past its band here as in seed 793.
+
+**One sum of the rule is read otherwise from here on**, for this question's pair and so for Question 37. The ready were to be counted on the first stored tenth day after floor 24 falls. In this world that count says above all how long ago the last floor fell: 584, 301 and 404 on days 150, 160 and 170,
+but 528, 490, 462, 537, 535 and 490 when floors 19 to 24 fell. So the ready are counted **on the saved state of the fall of floor 24**: 490 here, so at least 417 in the changed world. The other count is still shown beside it (511, at least 435). It decides nothing. The dead may be 409 at most, as written.
+This was changed while the world with `setout` stood at day 71 and seven floors, before any count of its ready was looked at.
+
 ## Question 37: does a raid set out whole when its people weigh the road and their aim as raiders?
 
 *Written before its runs.*
@@ -994,6 +1013,8 @@ Who dislikes the leader still goes. That a raid does not override an unwilling r
 
 **First, whether it does what it is for**: the same world from day 300 to 330 against its own past, as in Question 36 and by the same rule. At least three in four gathered raids come to the room, a raid forestalled by another's victory left out, and no more raiders die for each lord felled than the 1.2 of its past (field lords counted on both sides). This world has suggested the change, so a pass here says only that the change does its work and proves nothing about its price.
 **Then what it costs**: a pair of worlds of seed 797, as in Question 36 and by its rule.
+**And once more**, *added on 2026-12-26 before it was begun*: a world with `setout` from day 0 on seed 793, whose unchanged world is that of Question 28 (but for the raid that breaks up in the lord's room, mended since). One pair of this size sees a change of about a quarter at best, so this one is a check on the first and does not replace it.
+The pair of seed 797 decides by the rule above. If the second world leaves one of the opening's bands, or loses over 15 percent more people from the fall of floor 10 to that of 24 than the two unchanged worlds do on average, the change does not land, or is taken out again if it has landed.
 
 ### The first step
 
