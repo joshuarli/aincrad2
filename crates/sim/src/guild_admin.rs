@@ -224,10 +224,16 @@ impl World {
         let next=self.content.guilds.levels.get(usize::from(guild.level)+1);
         GuildStatus {level:guild.level,capacity:u8::try_from(self.guild_capacity(group.id)).expect("bounded guild"),prestige:told_prestige(guild.prestige),registration_shortfall:told_prestige(u64::from(self.content.guilds.registration_fame).saturating_sub(guild.prestige)),registration_members:self.content.guilds.registration_members,registration_fee:self.content.guilds.registration_fee,rule:guild.rule.unwrap_or(GuildRule::Founder),officers:guild.officers.clone(),halls:guild.halls.clone(),works:guild.works.clone(),combat_commands:guild.combat_commands.clone(),standards:guild.standards.clone(),standards_changed:guild.standards_changed,squads:guild.squads.clone(),aim:guild.aim.clone(),probation_days:guild.probation_days,open_admission:guild.open_admission,shelter:guild.shelter,red:guild.red,rank:self.guild_rank(who),attack_order:member.attack_order.filter(|(_,target)|self.blood_order(who,*target)),knowledge_day:member.knowledge_day,standing:self.guild_standing(who),backing:member.backing,grievances:member.last_grievance.map(|(event,reason)|vec![(self.chronicle.time_of(event.index()).expect("a member's grievance is kept"),reason)]).unwrap_or_default(),meeting:guild.meeting.clone(),stances:guild.stances.clone(),pool_count:u8::try_from(guild.pool.len()).expect("bounded pool"),missed_fees:guild.missed_fees,next_level_fee:next.map(|level|level.fee),next_level_mark:next.map(|level|level.prestige)}
     }
-    pub(crate) fn guild_registry(&self,location:LocationId)->Vec<GuildRegistryEntry> {
-        if self.content.locations[location.index()].kind!=a2_content::LocationKind::Town{return Vec::new();}
-        let mut groups:Vec<_>=self.chartered_groups().map(|group|GuildRegistryEntry {leader:group.leader,group:group.id,name:group.title(&self.content.bands),level:group.guild.level,prestige:told_prestige(group.guild.prestige),red:group.guild.red}).collect();
-        groups.sort_by_key(|group|(std::cmp::Reverse(group.prestige),group.group));groups
+    /// The guilds that stand, the most told of first, as every town's register lists them.
+    pub(crate) fn guild_registry(&self,location:LocationId)->std::sync::Arc<[GuildRegistryEntry]> {
+        if self.content.locations[location.index()].kind!=a2_content::LocationKind::Town{return Default::default();}
+        let standing=||self.chartered_groups().map(|group|StandingGuild {group:group.id,leader:group.leader,level:group.guild.level,prestige:told_prestige(group.guild.prestige),red:group.guild.red});
+        self.guild_board.answer(|from|standing().eq(from.iter().copied()),||{
+            let from:Vec<_>=standing().collect();
+            let mut entries:Vec<_>=from.iter().map(|guild|GuildRegistryEntry {leader:guild.leader,group:guild.group,name:self.groups[guild.group.index()].title(&self.content.bands),level:guild.level,prestige:guild.prestige,red:guild.red}).collect();
+            entries.sort_by_key(|entry|(std::cmp::Reverse(entry.prestige),entry.group));
+            (from,entries.into())
+        })
     }
 }
 
@@ -496,4 +502,8 @@ impl crate::World {
 }
 
 /// A guild's standing as a person is told it: the wire carries 32 bits, and a standing past that is told as its most.
+/// What a line of the register rests on. A guild's title is given it once and never changes.
+#[derive(Clone,Copy,PartialEq,Eq)]
+pub(crate) struct StandingGuild {group:a2_base::ids::GroupId,leader:Option<a2_base::ids::PlayerId>,level:u8,prestige:u32,red:bool}
+pub(crate) type GuildBoard=crate::kept::Kept<Vec<StandingGuild>,std::sync::Arc<[GuildRegistryEntry]>>;
 fn told_prestige(prestige:u64)->u32 {u32::try_from(prestige).unwrap_or(u32::MAX)}

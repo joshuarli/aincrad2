@@ -90,26 +90,49 @@ pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) 
 /// then least location id. Equal routes use the first step with the least id.
 pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> std::rc::Rc<RouteTable> {
     if never_dungeon(view,content) {return std::rc::Rc::new(search_routes(view,content,&known_routes(view,content,false),None).0);}
-    let asked=RouteQuestion {start:view.me.location,col:view.me.col,places:content.locations.len(),gathered:gathered_routes(view,content,false)};
-    LAST_ROUTES.with_borrow_mut(|last| {
-        if let Some((question,table))=last.as_ref()&&*question==asked {return std::rc::Rc::clone(table);}
-        let table=std::rc::Rc::new(search_routes(view,content,&settled_routes(asked.gathered.clone()),None).0);
-        *last=Some((asked,std::rc::Rc::clone(&table)));
-        table
-    })
+    let known=gathered_routes(view,content,false);
+    let asked=route_question(view,content,&known);
+    let at=usize::from(u16::from_le_bytes([asked[0],asked[1]]))%KEPT_ROUTES;
+    if let Some(table)=ROUTES.with_borrow(|kept|kept.get(at).and_then(|held|held.as_ref()).filter(|(question,_)|*question==asked).map(|(_,table)|std::rc::Rc::clone(table))) {return table;}
+    let table=std::rc::Rc::new(search_routes(view,content,&settled_routes(known),None).0);
+    ROUTES.with_borrow_mut(|kept| {
+        if kept.is_empty() {kept.resize_with(KEPT_ROUTES,||None);}
+        kept[at]=Some((asked,std::rc::Rc::clone(&table)));
+    });
+    table
 }
 
-#[derive(PartialEq, Eq)]
-struct RouteQuestion {start:LocationId,col:u32,places:usize,gathered:Vec<KnownWay>}
-thread_local! {static LAST_ROUTES:std::cell::RefCell<Option<(RouteQuestion,std::rc::Rc<RouteTable>)>>=const {std::cell::RefCell::new(None)};}
+/// Everything an answer rests on, as one digest: where the person stands, the ways they know and what they can pay. Fares are paid once for
+/// each way walked, so more col than all of them together opens nothing further.
+fn route_question(view:&AgentView<'_>,content:&Content,known:&[KnownWay])->[u8;32] {
+    let fares=known.iter().fold(0u32,|sum,way|sum.saturating_add(way.3));
+    let mut asked=Vec::with_capacity(16+12*known.len());
+    asked.extend_from_slice(&view.me.location.0.to_le_bytes());
+    asked.extend_from_slice(&view.me.col.min(fares).to_le_bytes());
+    asked.extend_from_slice(&u32::try_from(content.locations.len()).expect("a pack's places fit their ids").to_le_bytes());
+    for &(from,to,minutes,fee) in known {
+        asked.extend_from_slice(&from.0.to_le_bytes());asked.extend_from_slice(&to.0.to_le_bytes());
+        asked.extend_from_slice(&minutes.to_le_bytes());asked.extend_from_slice(&fee.to_le_bytes());
+    }
+    *blake3::hash(&asked).as_bytes()
+}
 
-/// Forgets the last route question, so that what a measured run costs does not depend on the
+/// How many answers are kept: about as many as people ask in two hours of a day with thousands of them.
+const KEPT_ROUTES:usize=8192;
+type KeptRoutes=Vec<Option<([u8;32],std::rc::Rc<RouteTable>)>>;
+thread_local! {
+    /// Answers by the digest of their question. Someone who waits, works or comes home asks again what they asked hours ago, and
+    /// people of one town who know the same ways ask the same.
+    static ROUTES:std::cell::RefCell<KeptRoutes>=const {std::cell::RefCell::new(Vec::new())};
+}
+
+/// Forgets the route questions kept, so that what a measured run costs does not depend on the
 /// run before it on the same thread.
-pub fn forget_last_routes() {LAST_ROUTES.set(None);}
+pub fn forget_last_routes() {ROUTES.set(Vec::new());}
 
-/// Asks on an observer's behalf, leaving the last route question as it was: what is only
+/// Asks on an observer's behalf, leaving the kept route questions as they were: what is only
 /// watched costs what it would have cost unwatched.
-pub(super) fn aside<R>(watch:impl FnOnce()->R)->R {let held=LAST_ROUTES.take();let seen=watch();LAST_ROUTES.set(held);seen}
+pub(super) fn aside<R>(watch:impl FnOnce()->R)->R {let held=ROUTES.take();let seen=watch();ROUTES.set(held);seen}
 
 fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
     view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon))
@@ -1174,6 +1197,25 @@ mod tests {
         actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[3],None);
         actor.map.ways.clear();actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
         let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[1],None,"zero minutes cannot invent a same-floor teleport");
+    }
+
+    #[test]
+    fn a_kept_route_answers_the_same_question_and_no_other() {
+        let mut content=pack();content.tuning.gate_fee=5;
+        let town=content.locations[0].clone();
+        content.locations.push(LocationDef {id:LocationId(3),name:"hub-3".into(),..town});
+        let floor=|number,locations|FloorDef {number,locations,boss:None,monsters:Vec::new(),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)])];
+        let mut actor=view();actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(1),minutes:20,fee:0}];
+        forget_last_routes();
+        let asked=|actor:&Observation|{let seen=subjective(actor,&mut content);let kept=shortest_routes(&seen,&content);
+            assert_eq!(*kept,search_routes(&seen,&content,&known_routes(&seen,&content,false),None).0,"what is kept is what a search finds");kept};
+        actor.me.col=5;let first=asked(&actor);
+        actor.me.col=500;assert!(std::rc::Rc::ptr_eq(&first,&asked(&actor)),"more col than every fare together opens nothing further");
+        actor.me.col=4;assert!(!std::rc::Rc::ptr_eq(&first,&asked(&actor)));
+        actor.me.col=5;assert!(std::rc::Rc::ptr_eq(&first,&asked(&actor)),"an answer outlives the questions asked after it");
+        actor.here.routes[1].minutes=30;assert!(!std::rc::Rc::ptr_eq(&first,&asked(&actor)));
+        forget_last_routes();actor.here.routes[1].minutes=20;assert!(!std::rc::Rc::ptr_eq(&first,&asked(&actor)));
     }
 
     #[test]

@@ -241,7 +241,7 @@ fn the_curious_review_what_they_ate_at_a_counter_once_and_nobody_else_does() {
     // Someone not given to it does not; nor anyone whose review of that house is already up.
     assert!(decided(&fresh_from_a_counter(300), &content, super::critics::candidates).is_empty());
     let mut posted = critic.clone();
-    posted.me.registry = Some(RegistryStatus { day: 0, names: Vec::new(), guilds: Vec::new(), reviews: vec![ReviewPosting { keeper: KEEPER, critic: posted.me.id, stars: 4, day: 0 }] });
+    posted.me.registry = Some(RegistryStatus { day: 0, names: Vec::new(), guilds:Default::default(), reviews: vec![ReviewPosting { keeper: KEEPER, critic: posted.me.id, stars: 4, day: 0 }] });
     assert!(decided(&posted, &content, super::critics::candidates).is_empty());
     // A meal too long ago is not reviewed, nor anywhere but a town.
     let mut stale = critic.clone();

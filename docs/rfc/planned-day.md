@@ -103,6 +103,8 @@ And going on is seldom silent. Of the 25,987 only 7,105 did nothing but take the
 
 So their days are already made of some nine stretches of one to eight hours, and the common decision stands where one ends and another begins. Letting a road or a stint run on without asking would change nothing about the person and save at most a seventh of the decisions, so there is no cheap exact form of this design, and what an agenda can win is the cost of a step's end and not their number. Waiting is the largest single piece. People seldom change their minds on the road: of the 785, 360 had a plan the day no longer allowed, mostly practice at a bench.
 
+**And going on is not the plan's own next step**: only half the time is what they do next what the plan alone would have them do, because meals, sleep and the bench come between. [Thought that costs what it is worth](adaptive-thought.md) has the count, and this design is now one part of that one. An agenda has to hold daily life with its hours, or its people starve.
+
 **The step after it** is an agenda of one calling, townsfolk who keep a counter or a bench, whose days are the most regular, in 1,000-person worlds against the reference. Hunters come last, because their deaths are what the last try lost.
 
 ## What it could be worth

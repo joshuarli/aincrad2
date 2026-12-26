@@ -6,7 +6,7 @@
 //! from what they hold and what the shops where they stand sell: plain fare needs no craft
 //! and a fire is found in every town and in the open.
 
-use a2_base::ids::ItemKindId;
+use a2_base::ids::{ItemKindId, SkillId};
 use a2_content::{Content, IngredientNeed, ItemKind, RecipeDef};
 use a2_protocol::{Act, Action};
 use super::Candidate;
@@ -202,13 +202,21 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
         });
         groups.binary_search_by_key(&kind, |(held, _)| *held).map_or_else(|_| content.food_group(kind), |at| groups[at].1)
     };
+    // How fast the person works at a craft is one answer for every recipe of it.
+    let speeds = std::cell::RefCell::new(a2_base::FixedVec::<(SkillId, i64), 4>::new());
+    let speed_at = |craft: SkillId| {
+        if let Some((_, speed)) = speeds.borrow().iter().find(|(held, _)| *held == craft) { return *speed; }
+        let speed = i64::from(view.stat(content, a2_content::stats::Stat::Speed(craft), 1000).max(1));
+        let _ = speeds.borrow_mut().try_push((craft, speed));
+        speed
+    };
     let without_craft = craft_proficiency(view, cooking).is_none()
         && !view.me.making.handed_down.iter().any(|handed| content.recipes.get(handed.recipe.index()).is_some_and(|recipe| recipe.craft == cooking));
     let plain = without_craft.then(|| content.runtime.plain_fare_recipes().iter().map(|id| &content.recipes[id.index()])).into_iter().flatten();
     plain.chain((!without_craft).then(|| a2_model::craft::followed_recipes(view, content, cooking)).into_iter().flatten()).filter(|recipe| recipe.batch_days == 0 && wanted(recipe) && can_follow(view, content, recipe))
         .filter_map(|recipe| {
             let fee = u64::from(station_here(view, recipe.station)?);
-            let speed = i64::from(view.stat(content, a2_content::stats::Stat::Speed(recipe.craft), 1000).max(1));
+            let speed = speed_at(recipe.craft);
             let minutes = a2_base::fixed::ceil_div(i64::from(recipe.minutes) * 1000, speed).max(1);
             let hours = a2_base::fixed::ceil_div(minutes, 60);
             let mut cost = fee.checked_mul(u64::try_from(hours).ok()?)?;

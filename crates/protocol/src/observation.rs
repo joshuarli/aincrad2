@@ -351,7 +351,7 @@ contract! {
     #[derive(Copy)]
     pub enum FameRung {Unknown,HeardOfHere,KnownOnFloor,KnownEverywhere}
     pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
-    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>,pub guilds:Vec<crate::GuildRegistryEntry>,
+    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>,pub guilds:std::sync::Arc<[crate::GuildRegistryEntry]>,
         /// The reviews standing on the town's notice board, one a keeper, ascending by keeper.
         #[serde(default)] pub reviews:Vec<ReviewPosting>}
     /// A review on a town's notice board: whose counter, who rated it, the stars (1 to 5) and the day.

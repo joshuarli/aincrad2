@@ -164,7 +164,7 @@ mod tests {
         let world=World::new(&content,&a2_battle::BattlePack::default(),42);
         let player=PlayerId(0);
         let mut observation=world.observe_state(player);
-        observation.me.registry=Some(RegistryStatus {reviews:Vec::new(),guilds:Vec::new(),day:4,names:vec![RegistryEntry {person:PlayerId(1),deed:DeedKindId(0),count:7}]});
+        observation.me.registry=Some(RegistryStatus {reviews:Vec::new(),guilds:Default::default(),day:4,names:vec![RegistryEntry {person:PlayerId(1),deed:DeedKindId(0),count:7}]});
         observation.me.nerve.marks=vec![SheetTrait {kind:TraitId(0),level:2}];
         observation.me.pack.belt=vec![Graded {kind:ItemKindId(1),grade:3,qty:2}];
         observation.me.leisure.lifestyle=vec![SheetTrait {kind:TraitId(0),level:2}];

@@ -1056,6 +1056,11 @@ The world's hash is the same. The cost grew with each floor opened, so the young
 where a guild member could sleep if they left was asked by walking their whole map over and over until nothing new was reached. The first now reads the index of guilds, and the second joins the map's places in one pass, and only
 where there is a bed to be had. The homes of a town come from the pack's own list. The same day, on the same machine with other builds beside it: **56.9 → 54.3 s**, and the same hash.
 
+**Asked again and answered again.** Three more questions were worked out from nothing at every decision, though their answers seldom move ([thought that costs what it is worth](rfc/adaptive-thought.md) counts how seldom).
+The register of guilds that every town shows was written out for each onlooker, titles and all; it is now written once and shared until a guild changes. The roads from where somebody stands were searched for anew;
+an answer is now kept by a digest of the whole question, in 8,192 places, and somebody who waits or comes home finds theirs again. And how fast a person cooks was reckoned for each recipe.
+Together, six rounds side by side in one process, two hours from ten in the morning of day 330: **6.17 → 5.49 s** at the median, 11 percent, and the same hash. A single run of a day cannot show it, since this machine's own speed moves by a fifth between hours.
+
 **Who the time goes to.** The day takes 78,658 decisions, 12.4 for each living person at 0.61 ms, and those are 47.8 of the 58 s. The rest is fights, events and the day's turn.
 
 | Levels | Living | Decisions | Time |

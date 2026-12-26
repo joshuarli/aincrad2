@@ -262,3 +262,19 @@ fn full_guild_pool()->(World,Vec<FactRef>) {
     assert_eq!(world.players[1].beliefs[0].evidence.observed_at(),Some(SimTime::ZERO));
     let held=world.players[1].beliefs.clone();world.time=SimTime(120);world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs,held);
 }
+
+#[test]
+fn the_register_every_town_shares_follows_each_change_to_what_it_lists() {
+    let mut world=world();let town=world.players[0].body.location;
+    let shown=|world:&World|{let kept=world.guild_registry(town);assert_eq!(kept,world.clone().guild_registry(town),"a clone starts without the kept one and works it out");kept};
+    assert!(shown(&world).is_empty());
+    register(&mut world,GuildRule::Founder);
+    let first=shown(&world);assert_eq!((first.len(),first[0].leader),(1,Some(PlayerId(0))));
+    assert!(std::sync::Arc::ptr_eq(&first,&world.guild_registry(town)),"nothing changed, so nothing is worked out");
+    world.groups[0].guild.prestige=9;assert_eq!(shown(&world)[0].prestige,9);
+    world.groups[0].guild.red=true;assert!(shown(&world)[0].red);
+    world.groups[0].leader=Some(PlayerId(1));assert_eq!(shown(&world)[0].leader,Some(PlayerId(1)));
+    accept(&mut world,PlayerId(2),PlayerId(3));world.give_purse(PlayerId(2),100).unwrap();world.register_guild(PlayerId(2),GuildRule::Founder).unwrap();
+    assert_eq!(shown(&world).len(),2);
+    world.groups[0].dissolved=Some(world.time);assert_eq!(shown(&world).iter().map(|entry|entry.group).collect::<Vec<_>>(),[GroupId(1)]);
+}

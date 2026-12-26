@@ -2,6 +2,7 @@
 #![deny(clippy::float_arithmetic)]
 pub mod rng;
 pub mod shared;
+mod kept;
 pub mod event_queue;
 pub mod chance;
 pub mod renown;

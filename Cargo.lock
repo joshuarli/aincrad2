@@ -10,6 +10,7 @@ dependencies = [
  "a2-content",
  "a2-model",
  "a2-protocol",
+ "blake3",
  "serde",
 ]
 
