@@ -1,0 +1,14 @@
+arm	seed	world	late-deaths	floors	ready	floor-1-day	early-deaths	tries	CPU s	wall s	peak MiB
+unchanged	787	completed	65	19	150	25.3	195	1	1776.7	1754.0	445
+mend	787	completed	76	20	122	22.5	211	1	1499.4	1589.7	443
+unchanged	789	completed	68	20	135	25.0	206	1	1601.8	1582.0	457
+mend	789	completed	76	21	152	23.4	197	1	1683.7	2442.5	441
+unchanged	791	completed	95	23	101	23.5	152	1	1607.2	1572.7	486
+mend	791	completed	57	18	169	24.1	156	1	1562.9	1525.2	503
+
+late-deaths: broken, 228 unchanged and 209 changed over all seeds, asked at most 750 thousandths of unchanged in all
+floors: broken, 62 unchanged and 59 changed over all seeds, asked at least unchanged -1 in all
+ready: holds, 386 unchanged and 443 changed over all seeds, asked at least unchanged +0 in all
+floor-1-day: broken, 73.8 unchanged and 70.1 changed over all seeds, asked 23 to 35 in each
+early-deaths: holds, 553 unchanged and 564 changed over all seeds, asked 150 to 250 on average
+mend does not pass
