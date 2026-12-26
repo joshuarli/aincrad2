@@ -85,6 +85,39 @@ fn battle_armor_world(count:u16) -> World {
     world
 }
 
+/// Someone who owns a shield and a weapon for both hands fights with the weapon. Held, the
+/// shield would keep a hand from it, and they would fight bare-handed for the whole fight.
+#[test]
+fn a_shield_stays_on_the_back_of_whoever_fights_with_both_hands() {
+    static PACK:std::sync::OnceLock<a2_content::Content>=std::sync::OnceLock::new();
+    let pack=PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap());
+    let mut content=crate::combat::tests::fixture_content(1);content.tuning.max_episode_minutes=360;
+    for name in ["Mesa Guard","Recruit's Practice Greatsword"] {
+        let mut definition=pack.items.iter().find(|item|item.name==name).unwrap().clone();
+        definition.id=ItemKindId(u16::try_from(content.items.len()).unwrap());content.items.push(definition);
+    }
+    let mut world=crate::combat::tests::world_of(&content);let me=PlayerId(0);
+    world.players[0].controller=Controller::External(0);
+    let shield=world.create_item(ItemKindId(4),me,crate::ledger::Source::Birth);equip(&mut world,shield);
+    let one_handed=world.players[0].weapon;
+    let held=|world:&World|world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(0),0).combatants[0].equipment.iter().map(|gear|ItemId(gear.provenance-1)).collect::<Vec<_>>();
+    assert!(one_handed.is_some()&&held(&world).contains(&shield),"beside a weapon for one hand the shield is held");
+    let great=world.create_item(ItemKindId(5),me,crate::ledger::Source::Birth);equip(&mut world,great);
+    assert_eq!(world.players[0].weapon,Some(great));
+    assert!(held(&world).contains(&great)&&!held(&world).contains(&shield));
+    let setup=world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(0),0);
+    let entered=a2_battle::Battle::new(&world.battle,&setup,a2_battle::Recorder::Off);
+    let gear=entered.state().actors[0].gear.iter().find(|gear|gear.provenance==great.0+1).unwrap();
+    assert!(gear.usable&&gear.grips.count_ones()==2,"both hands close on the weapon: {gear:?}");
+    let outcome=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),a2_battle::Recorder::Off);
+    world.wear_equipment(me,world.players[0].body.location,&outcome.carryover[0],&setup.combatants[0]);
+    assert_eq!((world.players[0].armor.shield,world.items[shield.index()].owner.clone()),(Some(shield),ItemOwner::Player(me)),"what stayed on the back is still theirs");
+    let body=world.battle.species[world.bridge().player_species.index()].body;
+    let off=world.battle.bodies[body.index()].parts.iter().position(|part|part.slots.iter().any(|slot|world.battle.slots[slot.index()]=="off-hand")).unwrap() as u8;
+    let mut loss=crate::bridge::Wounding::fresh(off,None,3,true,true,world.time,None);loss.detached=true;world.add_wounding(me,loss);
+    assert!(!world.fights_two_handed(me),"with one hand left the weapon cannot be used at all");
+}
+
 #[test]
 fn all_five_armor_slots_enter_battle_and_arm_coverage_protects_both_hands() {
     let world=battle_armor_world(1);let me=PlayerId(0);

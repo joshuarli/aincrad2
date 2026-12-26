@@ -501,9 +501,11 @@ impl World {
         if let Some((family,known))=self.hand_proficiency(id) {
             match proficiency.iter_mut().find(|(held,_)|*held==family) {Some(entry)=>entry.1=known,None=>proficiency.push((family,known))}
         }
+        let slung=self.fights_two_handed(id);
         for &item in player.armor.iter() {
             let kind=self.links.equipment[self.items[item.index()].kind.index()].expect("equipped armor has a battle counterpart");
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);
+            if slung&&pack.slots[def.slot.index()]=="off-hand" {continue;}
             let mount=player.fighting.equipment.iter().find(|(held,_)|*held==item).map(|(_,mount)|*mount).unwrap_or(crate::fighting::EquippedMount {slot:def.slot,part:None,visor_open:false});
             equipment.push(Equipped {visor_open:mount.visor_open,part:mount.part,slot:mount.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:i32::try_from(self.grade_quality(instance.grade)).expect("quality fits"),provenance:item.0+1});
         }
@@ -670,6 +672,25 @@ impl World {
             if known.condition==a2_battle::record::Condition::Gone&&known.wound.is_some() {known.open_until=None;known.infected=false;}
             true
         });
+    }
+
+    /// Whether the weapon in hand takes both hands, and there are two that can close on it. A
+    /// shield then stays on the back: held, it would keep a hand from the weapon for the whole
+    /// fight, and its owner would fight bare-handed.
+    pub(crate) fn fights_two_handed(&self,id:PlayerId)->bool {
+        let (pack,player)=(&self.battle,&self.players[id.index()]);
+        let Some(needed)=player.weapon.and_then(|item|self.links.equipment[self.items[item.index()].kind.index()]).and_then(|kind|match &pack.equipment[kind.index()].kind {EquipKind::Weapon(weapon)=>Some(usize::from(weapon.hands)),_=>None}) else {return false;};
+        if needed<2 {return false;}
+        let body=&pack.bodies[pack.species[self.bridge().player_species.index()].body.index()];
+        let ruined=|part:usize|{
+            let mut at=Some(part);
+            while let Some(part)=at {
+                if player.fighting.injuries.iter().any(|injury|usize::from(injury.part)==part&&injury.prosthetic.is_none()&&injury.condition>=a2_battle::record::Condition::Crippled) {return true;}
+                at=body.parts[part].parent.map(|parent|parent.index());
+            }
+            false
+        };
+        body.parts.iter().enumerate().filter(|(part,def)|def.capacities.iter().any(|(capacity,amount)|Some(*capacity)==pack.core.grip&&*amount>0)&&!ruined(*part)).count()>=needed
     }
 
     pub(crate) fn wear_equipment(&mut self,id:PlayerId,location:LocationId,carry:&Carryover,entered:&CombatantSetup) {
