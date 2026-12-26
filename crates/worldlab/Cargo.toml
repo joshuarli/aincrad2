@@ -39,6 +39,8 @@ a2-story.workspace = true
 a2-cardinal = { workspace = true, optional = true }
 a2-release.workspace = true
 lexopt.workspace = true
+sim-experiment.workspace = true
+sim-fidelity.workspace = true
 minijinja = { workspace = true, optional = true }
 
 [[example]]

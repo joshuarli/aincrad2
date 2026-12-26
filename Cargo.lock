@@ -242,6 +242,8 @@ dependencies = [
  "postcard",
  "serde",
  "serde_json",
+ "sim-experiment",
+ "sim-fidelity",
 ]
 
 [[package]]
@@ -534,6 +536,34 @@ checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
 dependencies = [
  "errno",
  "libc",
+]
+
+[[package]]
+name = "sim-core"
+version = "0.1.0"
+source = "git+https://github.com/joshuarli/simlib?rev=36a6b8b837608fc2a878f4a3d80596cd421ab37e#36a6b8b837608fc2a878f4a3d80596cd421ab37e"
+
+[[package]]
+name = "sim-evidence"
+version = "0.1.0"
+source = "git+https://github.com/joshuarli/simlib?rev=36a6b8b837608fc2a878f4a3d80596cd421ab37e#36a6b8b837608fc2a878f4a3d80596cd421ab37e"
+
+[[package]]
+name = "sim-experiment"
+version = "0.1.0"
+source = "git+https://github.com/joshuarli/simlib?rev=36a6b8b837608fc2a878f4a3d80596cd421ab37e#36a6b8b837608fc2a878f4a3d80596cd421ab37e"
+dependencies = [
+ "sim-core",
+]
+
+[[package]]
+name = "sim-fidelity"
+version = "0.1.0"
+source = "git+https://github.com/joshuarli/simlib?rev=36a6b8b837608fc2a878f4a3d80596cd421ab37e#36a6b8b837608fc2a878f4a3d80596cd421ab37e"
+dependencies = [
+ "sim-core",
+ "sim-evidence",
+ "sim-experiment",
 ]
 
 [[package]]

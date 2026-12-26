@@ -1,0 +1,19 @@
+# name<TAB>domain it is aimed at<TAB>tuning lines, as in interventions-late.tsv. For the engine that pauses between gates.
+control-gate	none	gate-fee 6
+control-repair	none	npc-repair-fee 21
+few-strangers	raids	curve local-attention-strangers 0 6 1000 6
+meeker-levels	mortality	curve risk-levels-by-boldness 0 0 1000 0
+notice-days	raids	raid-notice-minutes 2880
+notice-long	raids	raid-notice-minutes 1080
+offers-choosy	society	offer-threshold 700
+hunts-tire	mortality	emergency-hp 700; emergency-fatigue 500
+half-ready	raids	curve readiness-needed 0 1000 1 1000; curve readiness-met 0 1000 1 1000
+loners	mortality	curve dungeon-caution-by-companions 0 4 1 3 2 2
+crowds-hard	mortality	encounter-group-danger-after 1; encounter-group-danger-cap 6
+friends-hard	society	curve friendship-eligibility 0 0 799 0 800 1000 1000 1000
+forgetful	society	relationship-familiarity-decay 20; relationship-trust-decay 20; relationship-affinity-decay 10
+wary-of-no	society	approach-floor 500
+doubting	raids	assumption-confidence 950
+unsure	raids	assumption-confidence 800
+gate-dear	raids	gate-fee 300
+hp-more	raids	hp-per-level 480

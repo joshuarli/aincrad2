@@ -209,6 +209,20 @@ and qualified on fresh seeds. R2 stays for the domains it passed, to be judged a
 | 7 | Special events of the game world, with a first and a last day: the smallest mechanic, after 3 and 4 ([D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did)) | Asked for by the owner 2026-12-24. Moments carry a window of days but change nothing; since [D260](DECISIONS.md#d260--a-feast-may-open-a-hunt-that-closes-by-itself) a feast may open a hunt that changes spawns and experience for some days, and no shipped feast does yet; bosses and hazards have nothing of the kind. Candidates: bosses beyond their floor at 25, 50 and 75, the slow stretch after 25, a holiday hunt |
 | 8 | Longer natural worlds of 10,000 people, by stages | Day 170 passed in one world, seed 779: floor 25 on day 168.1, 254 of 1,000 dead, 375 ready ([question 14](../experiments/opening/README.md)). Floor 40 fell there on day 246, where the band opens on day 300, because no lord above floor 10 was any danger; since [D261](DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor) they are. A second world with them, seed 793, clears floor 25 on day 191.7 and floor 40 on day 321.3, inside the band ([question 28](../experiments/opening/README.md)); its front wears thin, and why is next. [What it would cost](PERF.md#what-a-thousand-days-would-cost-2026-12-24) |
 
+### Shared research machinery (simlib), set by the owner 2026-12-25
+
+Runs beside the canon campaign and serves it. Research tools take from [simlib](https://github.com/joshuarli/simlib) (pinned at `36a6b8b83`) what is the same for any simulation; the engine, its randomness, formats and every
+target above stay as they are, and no simulation crate may depend on it.
+
+| | Work | State |
+|---|---|---|
+| A0 | What is shared and what is ours | *Ours:* the median bootstrap of `ablate`, `sweep` and `compare`, averaged controls and the t interval of the trust corpora, the trust rule, frozen release experiments with BLAKE3 identities. *Shared:* seeds sealed by use, experiment manifests, records of what ran and what is missing, certificates and why they lapse, audits of what a screen drops. The baseline is in [PERF](PERF.md#before-simlib-2026-12-25) |
+| A2 | Trust with certificates | `worldlab trust` and [the corpora kept whole](../experiments/trust/README.md#certificates). `trust.awk` is gone. No question about today's world is certified. Next: an audit of dropped candidates |
+| A1 | Trials written down, run and judged as simlib experiments | Next |
+| A3 | A question of the canon campaign answered through it | [Question 24](../experiments/opening/README.md) handed over by the canon campaign; its six worlds run on this campaign's own host |
+| A4 | First divergence and grades of evidence, only where they add something | After A3 |
+| A5 | Final checks | After A4 |
+
 ### Priorities set by the owner, 2026-12-23
 
 From a review of `fc6e2c37a` that the owner passed on. It orders the work below and leaves every target where it is.

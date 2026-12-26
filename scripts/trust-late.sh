@@ -3,7 +3,10 @@
 # deaths and what people are to one another? The rule is experiments/trust/README.md's, under "Grown worlds".
 #
 #   scripts/trust-late.sh OUT SEEDS [--changes FILE] [--only NAME,NAME] [--reference-only]
+#   scripts/trust-late.sh OUT --study STUDY.json
 #
+# A study (experiments/trust/README.md, "Certificates") says the seeds, the changes, the worlds and the cheaper profile itself. OUT
+# then holds the worlds of one program, pack and profile, and the verdict comes with its certificates.
 # SEEDS is a range such as 21..28. Each seed's world grows once under the reference profile, to OUT/worlds/SEED, and every
 # arm of both profiles continues that same world. A finished row is kept, with all its metrics beside it, so an interrupted call goes on where it stopped.
 # One world runs at a time. WORLDLAB names a program to use instead of building one.
@@ -11,9 +14,16 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-usage() { echo "usage: scripts/trust-late.sh OUT A..B [--changes FILE] [--only NAME,NAME] [--reference-only]" >&2; exit 2; }
-[ $# -ge 2 ] && [[ $2 =~ ^([0-9]+)\.\.([0-9]+)$ ]] || usage
-out=$1 first=${BASH_REMATCH[1]} last=${BASH_REMATCH[2]}; shift 2
+usage() { echo "usage: scripts/trust-late.sh OUT A..B [--changes FILE] [--only NAME,NAME] [--reference-only] | OUT --study STUDY.json" >&2; exit 2; }
+[ $# -ge 2 ] || usage
+out=$1 study= candidate=accelerated players=500 floors=20 grown=20 days=8; shift
+if [ "$1" = --study ]; then
+  [ $# -eq 2 ] && [ -f "$2" ] || usage
+  study=$2; shift 2
+  seeds=$(jq -r '.seeds.confirmation[]' "$study") candidate=$(jq -r .candidate "$study")
+  read -r players floors grown days < <(jq -r '.worlds | "\(.players) \(.floors) \(.grown_days) \(.days)"' "$study")
+elif [[ $1 =~ ^([0-9]+)\.\.([0-9]+)$ ]]; then seeds=$(seq "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"); shift
+else usage; fi
 changes=experiments/trust/interventions-late.tsv only= profiles="reference accelerated"
 while [ $# -gt 0 ]; do
   case $1 in
@@ -23,7 +33,7 @@ while [ $# -gt 0 ]; do
     *) usage;;
   esac
 done
-grown=20 days=8
+if [ -n "$study" ]; then changes=$(jq -r .changes "$study"); fi
 
 if [ -n "${WORLDLAB:-}" ]; then worldlab=$WORLDLAB
 else
@@ -31,14 +41,15 @@ else
   worldlab=${CARGO_TARGET_DIR:-target}${CARGO_BUILD_TARGET:+/$CARGO_BUILD_TARGET}/iteration/worldlab
 fi
 export A2_WORKERS=1
+if [ -n "$study" ]; then "$worldlab" trust begin "$study" "$out"; fi
 mkdir -p "$out/worlds" "$out/packs" "$out/reference" "$out/accelerated"
 
-for seed in $(seq "$first" "$last"); do
+for seed in $seeds; do
   world=$out/worlds/$seed
   if [ -f "$world/DONE" ]; then continue; fi
   rm -rf "$world"
   echo "$(date +%H:%M:%S) growing $seed" >&2
-  timeout 900 "$worldlab" world --no-history --profile reference --seed "$seed" --players 500 --floors 20 \
+  timeout 900 "$worldlab" world --no-history --profile reference --seed "$seed" --players "$players" --floors "$floors" \
     --day-cap "$grown" -o "$world" >"$out/worlds/$seed.log" 2>&1
   find "$world/snapshots" -name '*.bin' ! -name "$(printf 'd%03d.bin' "$grown")" -delete
   rm -f "$world"/{fights,weekly,tuning}.bin
@@ -73,12 +84,12 @@ while IFS=$'\t' read -r name _ lines; do
   made=
   for profile in $profiles; do
     mkdir -p "$out/$profile/$name"
-    for seed in $(seq "$first" "$last"); do
+    for seed in $seeds; do
       row=$out/$profile/$name/$seed.tsv
       if [ -s "$row" ]; then continue; fi
       if [ -z "$made" ]; then pack "$name" "$lines"; made=1; echo "$(date +%H:%M:%S) $name" >&2; fi
       began=${EPOCHREALTIME/./}
-      timeout 900 "$worldlab" diagnose-from "$out/worlds/$seed" "$grown" "$days" --profile "$profile" \
+      timeout 900 "$worldlab" diagnose-from "$out/worlds/$seed" "$grown" "$days" --profile "${profile/accelerated/$candidate}" \
         --tuning "$out/packs/$name" --fork --measure </dev/null >"$out/answer.json"
       took=$((${EPOCHREALTIME/./}-began))
       # Days each floor won in the window stood open; fighters at a boss's muster; deaths; promises kept; friendships; levels; money held.
@@ -97,5 +108,5 @@ while IFS=$'\t' read -r name _ lines; do
 done <<<"$arms"
 
 cat "$out"/reference/*/*.tsv "$out"/accelerated/*/*.tsv 2>/dev/null >"$out/worlds.tsv" || true
-awk -F'\t' -v titles="clears raiders deaths kept friends levels money" -v worse="-1 -1 1 -1 -1 -1 -1" -f scripts/trust.awk \
-  "$out/worlds.tsv" | tee "$out/verdict.tsv"
+if [ -n "$study" ]; then "$worldlab" trust judge "$out"
+else "$worldlab" trust table "clears:fewer raiders:fewer deaths:more kept:fewer friends:fewer levels:fewer money:fewer" "$out/worlds.tsv" | tee "$out/verdict.tsv"; fi

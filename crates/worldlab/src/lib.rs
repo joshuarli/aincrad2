@@ -18,6 +18,7 @@ pub mod decisions;
 #[cfg(feature="authoring")]
 pub mod tuning_catalogue;
 pub mod ready;
+pub mod research;
 pub mod weekly;
 
 #[cfg(test)]

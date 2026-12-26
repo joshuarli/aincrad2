@@ -154,3 +154,36 @@ ask of the day) and *floors* cleared. Also reported: levels and deaths of those 
 above (for *deaths* more is worse, for the others less). Five clear effects are needed, but with six changes a measure with three or four that all agree is called *leaning* and may screen, never decide.
 
 **Trusted** for a measure that agrees in the plain story and passes on changes. Trust is for worlds of about a thousand people; a larger one leans on it.
+
+## Certificates
+
+A verdict says that a profile passed. It does not say for which engine, worlds or kind of change, and nobody is stopped from leaning on it after those have moved. Since 2026-12-25 a corpus is therefore
+frozen before its first world, and what it earns is a certificate that names all of it. The machinery is [simlib](https://github.com/joshuarli/simlib)'s; the rule above is unchanged and still decides trust alone.
+
+A **study** (`gates/study.json`) names the cheaper profile, the kind of change asked about (`class`), the people, floors, days grown and days run, the seeds by use, the file of changes and the measures.
+`scripts/trust-late.sh OUT --study STUDY.json` and `scripts/trust.sh OUT PROFILE.kdl --study STUDY.json` freeze it with the engine, program, pack and profiles in OUT, run it, and refuse to go on in an OUT that
+another program or pack began. Before, a corpus stopped halfway and taken up after a rebuild mixed two engines in one table without a word.
+
+A measure earns a certificate when it is trusted by the rule and, further:
+
+- every declared world is there, and no other. The table by itself passes over a world that is missing;
+- the clear effects on the reference hold a change for the better *and* one for the worse. "No clearly harmful change is promoted" says nothing where none was tried;
+- the study did not withhold it beforehand, as `gates` does for promises kept, which failed another corpus.
+
+`worldlab trust ask OUT MEASURE ...` says whether a question may go to the cheaper profile under the program and pack of today. Any other engine, pack, profile, population, floors, age, days or kind of change is
+answered with "ask the reference" and the first thing that differs. A certificate is not a file: it is worked out again from the recorded worlds each time.
+
+**What that says of the corpora above.** `gates/` and `careers/` hold the whole table of worlds of the two that carry today's trust; their tables come out as recorded. (Their studies were written into this form afterwards, and the program
+that ran them was not recorded.)
+
+| Measure | By the rule | Certificate |
+|---|---|---|
+| Levels (`gates`) | trusted | yes |
+| Career changes (`careers`) | trusted | yes |
+| Floors cleared (`gates`) | trusted | no: all eight clear effects are for the worse, so nobody knows whether the profile sees a change that helps |
+| Money (`gates`) | trusted | no: all seven are for the worse |
+| Deaths (`gates`, and seeds 401 to 412) | trusted | no: all five, and all six, are for the better, so nobody knows whether it sees a change that kills |
+| Promises kept | passes here | no: withheld |
+
+The two certificates are for engines `27640131a` and `0f2690761`. The engine and the pack have changed since, so **no question about today's world is certified, and all go to the reference** until a corpus is run on it. That corpus needs
+changes that move each measure both ways.

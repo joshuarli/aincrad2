@@ -17,6 +17,8 @@ use release_experiments::screen::{Screen,InvalidState};
 mod json_seed;
 #[cfg(feature="authoring")]
 mod exercise;
+#[cfg(feature="authoring")]
+mod trust_command;
 mod health;
 #[cfg(feature="authoring")]
 mod matrix;
@@ -108,6 +110,17 @@ Commands:
       Execute a frozen experiment bundle offline into a new directory.
   experiment report <BUNDLE> <OUTPUT>
       Check retained experiment outputs and rebuild their machine-readable evidence.json.
+  trust begin <STUDY.json> <OUT>
+      Freeze a trust corpus in OUT before its first world: the study, this program, the pack and both profiles. Refuses an
+      OUT begun with any other.
+  trust judge <OUT>
+      Judge the worlds in OUT/worlds.tsv by the trust rule; writes verdict.tsv, judgment.json and one experiment record a
+      profile and change, and says which measures earn a certificate.
+  trust ask <OUT> <MEASURE> --candidate <PROFILE> --class <KIND> --players <N> --floors <N> --grown <DAYS> --days <DAYS>
+      Say whether a cheaper profile may answer a question about such worlds under this program and pack. Exits 3 when it must go
+      to the reference, and says why.
+  trust table <MEASURES> <WORLDS.tsv>
+      Print the verdict table alone, for worlds no study was written for. MEASURES is a list such as \"deaths:more levels:fewer\".
   summary <RUN>
       Print a saved run's headline metrics.
   diagnose-from <RUN> <DAY|floor:N|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork] [--raid-trace] [--measure]
@@ -251,6 +264,10 @@ Examples:
   worldlab experiment freeze experiments/plan.json -o dist/bundle
   worldlab experiment run dist/bundle -o runs/experiment
   worldlab experiment report dist/bundle runs/experiment
+  worldlab trust begin experiments/trust/gates/study.json batches/trust
+  worldlab trust judge batches/trust
+  worldlab trust ask experiments/trust/gates levels --candidate accelerated --class tuning --players 500 --floors 20 --grown 20 --days 8
+  worldlab trust table \"deaths:more levels:fewer\" batches/trust/worlds.tsv
   worldlab summary runs/seed-1
   worldlab diagnose-from runs/seed-1 30 10 --boss-draws 64
   worldlab policy-capture --control dist/main-control runs/seed-1 day:30 43200 44640 12 target/corpus --players 3,5
@@ -750,9 +767,11 @@ struct BenchRow {
 fn main() -> ExitCode {
     let args:Vec<OsString>=std::env::args_os().skip(1).collect();
     // These commands read their own arguments, so help is answered for them before they run.
-    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")) {a2_help::print(HELP);return ExitCode::SUCCESS;}
+    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")||name=="trust") {a2_help::print(HELP);return ExitCode::SUCCESS;}
     match args.first().and_then(|argument|argument.to_str()) {
         Some("policy-capture" | "policy-prefix" | "policy-checkpoint" | "policy-transition" | "policy-eval" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        #[cfg(feature="authoring")]
+        Some("trust")=>return trust_command::cli(&args),
         _=>{},
     }
     match parse(args) {
@@ -2866,7 +2885,7 @@ mod tests {
         assert!(HELP.contains("keep-decisions <RUN>"));
     }
     /// Commands read by their own modules before `parse` runs; their examples are checked against the documented options only.
-    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-") }
+    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-")||command=="trust" }
     #[test]
     fn every_documented_example_parses_and_every_command_has_one() {
         use a2_help::contract::{entries,entry_of,examples,undocumented_option};
