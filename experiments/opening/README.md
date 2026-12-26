@@ -1201,6 +1201,38 @@ The first is asked of levels and not of hours this time, because levels are what
 **Then a world of its own**: 10,000 people from day 0 on the fresh seed 833 to the fall of floor 24 or day 210. It lands if floor 1 falls on day 23 to 35, the median day of floor 5 over the natural worlds and this one stays within 48 to 65, 1,500 to 2,500 are dead by day 30, floor 25 does not fall before day 125, at most 404 die between the falls of floors 10 and 24 (15 percent above the 352 of the unchanged worlds), and at least 490 are ready as floor 24 falls, as many as in the unchanged world that was counted.
 **What I expect**: the fork passes on levels and is close on deaths. If it fails on deaths again, it is dropped for good in this form.
 
+**Result: it is dropped.** Lived 2026-12-26, one worker, engine f7fc24ea8; seed 793 on the cloud machine of 15 GB, seed 797 on the second one.
+
+| | Seed 793, day 170 to 200, without | with | Seed 797, day 102.9 to 133, without | with | Both, with against without |
+| --- | --- | --- | --- | --- | --- |
+| Dead | 189 | 223 | 86 | 92 | 315 against 275, 15 percent more; 10 allowed |
+| Of them of levels 8 to 17 | 8 | 16 | 32 | 37 | |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 2.47 | 4.04 | 4.02 | 3.28 against 3.14, 1.05 times; 1.5 asked |
+| Floors down at the end | 24 | 26 | 14 | 14 | |
+
+**Hours are not what the middle ranks lack.** In the fork of Question 29 they hunted twice as long with it, and here they gain next to nothing by it, because what they hunt pays a half or a fifth and is often not there. Question 41 follows that. `undaunted` is dropped for good in this form, as was said beforehand.
+**What it cost**: 4,779 seconds, 1.3 CPU-hours for both pairs (this machine's two arms by the clock).
+
+## Question 41: does it help to ask others which ground is worth one's while?
+
+*Written 2026-12-26, before any run of it.*
+
+**What suggested it.** In the arm of Question 40 without its change, 17 hunters of level 11 were followed through day 200. They won 0.032 of a level each and 7 won nothing. 26 of the 29 hours they hunted were spent on creatures a level or two below them, which pay a half and a fifth. 40 to 60 percent of the wild places of floors 4 to 10 were hunted empty, and hardly any of floors 11 to 19. Only two of the 17 held a danger for any ground above their own level. So they were asked about one by one (`tmp_known`, every fourth person of a level, ground as dangerous as they are strong or up to two levels more):
+
+| Level | Know such a field | Know a way there | Know how dangerous it is | Somebody in the same place knows |
+|---|---|---|---|---|
+| 9 | 83% | 83% | 25% | 81% |
+| 10 | 84% | 84% | 27% | 81% |
+| 11 | 94% | 91% | 48% | 89% |
+| 12 | 97% | 97% | 23% | 72% |
+| 13 | 100% | 100% | 5% | 80% |
+
+**It is not the way and not the nerve, it is that nobody says it.** Two facts pass in a talk, chosen by what the speaker cares about. This was half seen before: questions 3, 5 and 7 of [the front trials](../front/README.md) sent people to look for ground or had towns announce it, and were judged under the accelerated profile, which was then found unable to say who comes up.
+**The change** (`ask`): somebody who wants to grow stronger asks whoever they sit with at the tavern. If the other knows ground as dangerous as the asker is strong, or a level more, they name the hardest of it, beside the two facts that pass anyway. It goes by what the speaker holds, right or wrong, and by whether they share such things. Nobody else is told, and whether to go is weighed as ever.
+**What I expect**: the middle ranks gain levels a good deal faster, on fields that stand full, and a few more of them die. In the opening beginners may outgrow floor 1 sooner, which could bring floor 1 forward: that is the danger to the bands.
+**First two forks**, against the arms already lived for Question 40 (seed 793, day 170 to 200: 189 dead, 2.13 levels gained by levels 8 to 17; seed 797, day 102.9 to 133: 86 dead, 4.04 levels), on the same engine with only this added. It goes on by the limits of Question 40: over both pairs together at least one and a half times as many levels, no more than a tenth more dead, and in neither pair more than a fifth more dead.
+**Then a world of its own** from day 0 on the fresh seed 839, by the limits Question 40 sets for its own world.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
