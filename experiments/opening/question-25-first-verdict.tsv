@@ -1,0 +1,10 @@
+arm	seed	world	late-deaths	floors	ready	floor-1-day	early-deaths	tries	CPU s	wall s	peak MiB
+warn	781	completed	141	23	122	27.3	132	1	1977.5	1933.8	620
+warn	783	interrupted	?	?	?	?	?	1	>60.2	>60.1	>238
+
+late-deaths: broken, ? changed over all seeds, asked 0 to 134 in all
+floors: undecided, ? changed over all seeds, asked 43 to 1000 in all (no world for warn 783)
+ready: undecided, ? changed over all seeds, asked 249 to 10000 in all (no world for warn 783)
+floor-1-day: undecided, ? changed over all seeds, asked 23 to 35 in each (no world for warn 783)
+early-deaths: undecided, ? changed over all seeds, asked 150 to 250 on average (no world for warn 783)
+warn does not pass
