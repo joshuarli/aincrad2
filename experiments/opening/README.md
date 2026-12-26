@@ -1280,6 +1280,14 @@ A person holds the danger of at most 40 places. When a 41st comes, the least sur
 **Then a world of its own** from day 0 on the fresh seed 839, by the limits Question 40 sets for its own world.
 **What could go wrong**: the strong forget the low floors and can no longer tell beginners of them, and whoever has lost a low ground's danger may shy from walking through it. Both would show in levels 1 to 7, which are reported beside the rest.
 
+**Result: it stops at its first check.** Lived 2026-12-26, seed 793, day 170 to 175. Of the 529 people of levels 11 to 13, 33 percent are sure how dangerous some fitting field is, where half was asked. The bound is no longer what stops them: of the 40 dangers they hold 33 are still of ground three or more levels below them, so there is room. But they hold 26 fitting fields by hearsay between them where they had 4 talks each with somebody who holds one by day 175.
+
+**The asking reached a quarter of the talk.** `ask` was put where tavern tables talk. Of the 5,508 talks of levels 11 to 13 in those five days about 1,500 fall on the minutes at which a tavern slot ends. The rest are had in the street, one person speaking to another, and there nobody asked anything. That is a hole in the change and not a finding about people.
+
+## Question 43: and if they ask in any talk?
+
+*Written 2026-12-26, before any run of it.* The change of Question 42 with the hole filled (`everytalk`): whoever wants to grow stronger asks whomever they talk with, wherever that is, and whichever of the two began it. Nothing else differs, and everything else stands as Question 42 has it: the same five days with the same half to reach, the same two forks against the same arms with the same limits, the same world on seed 839. It is the third form of one idea on the same two worlds, so a narrow pass of the forks counts for little: it is the world on the fresh seed that decides. If this form fails too, asking after ground is dropped for good.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
