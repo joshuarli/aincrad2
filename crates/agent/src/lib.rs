@@ -7,7 +7,6 @@
 //!
 //! fn inspect_world(_world: &World) {}
 //! ```
-#![deny(clippy::float_arithmetic)]
 pub mod agent;
 pub use agent::*;
 pub use a2_model::{allocation, instrumentation, view};

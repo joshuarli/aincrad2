@@ -190,7 +190,6 @@ fn write(out: &std::path::Path, bytes: Vec<u8>, fingerprint: [u8; 32]) -> Result
         std::fs::create_dir_all(parent)?;
     }
     std::fs::write(out, bytes)?;
-    #[allow(clippy::print_stdout)]
     {
         println!("{} {}", a2_battle::hex(&fingerprint), out.display());
     }
@@ -253,7 +252,6 @@ fn run(cmd: Cmd) -> Result<()> {
                 std::fs::create_dir_all(parent)?;
             }
             std::fs::write(&out, pack.to_bytes())?;
-            #[allow(clippy::print_stdout)]
             {
                 println!(
                     "{} {}",
@@ -272,7 +270,6 @@ fn run(cmd: Cmd) -> Result<()> {
             let content = a2_cardinal::compile(&world)?;
             let pack = a2_cardinal::battle::compile_battle(&battle)?;
             a2_cardinal::battle::check_bridge(&content, &pack)?;
-            #[allow(clippy::print_stdout)]
             {
                 println!("every world monster, weapon, armor, remedy and field tool has one battle counterpart");
             }
@@ -299,7 +296,7 @@ fn run(cmd: Cmd) -> Result<()> {
             if let Some(parent) = out.parent() { std::fs::create_dir_all(parent)?; }
             let bytes = pack.to_bytes();
             std::fs::write(&out, &bytes)?;
-            #[allow(clippy::print_stdout)] { println!("{} {}", a2_battle::hex(&pack.fingerprint()), out.display()); }
+            { println!("{} {}", a2_battle::hex(&pack.fingerprint()), out.display()); }
             Ok(())
         }
         Cmd::BuildCodex { dir, out } => {
@@ -318,14 +315,12 @@ fn run(cmd: Cmd) -> Result<()> {
             let world = a2_cardinal::compile(&dir)?;
             let pack = a2_cardinal::codex::compile(&dir, &world)?;
             let gaps = a2_cardinal::codex::gaps(&world, &pack);
-            #[allow(clippy::print_stdout)]
             { for gap in &gaps { println!("{gap}"); } println!("{} unsaid", gaps.len()); }
             Ok(())
         }
         Cmd::TellingGaps { dir } => {
             let world = a2_cardinal::compile(&dir)?;
             let gaps = a2_cardinal::telling::gaps(&dir, &world)?;
-            #[allow(clippy::print_stdout)]
             { for gap in &gaps { println!("{gap}"); } println!("{} kinds still leave a field unsaid", gaps.len()); }
             Ok(())
         }

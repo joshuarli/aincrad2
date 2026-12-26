@@ -11,7 +11,6 @@ pub struct BenchLine {
 }
 
 // Benchmarks measure wall time by definition; nothing here feeds a simulation.
-#[allow(clippy::disallowed_types)]
 pub fn measure(lab: &Lab, scenario: &a2_battle::scenario::Scenario, fights: u64) -> Vec<BenchLine> {
     let cell = scenario.cells().into_iter().next().expect("a scenario has a cell");
     [("off", Recorder::Off), ("log", Recorder::Log), ("full", Recorder::Full)].into_iter().map(|(name, recorder)| {

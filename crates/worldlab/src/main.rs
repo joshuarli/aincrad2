@@ -1,5 +1,4 @@
 //! Native simulation experiments, persistent runs and causal inspection.
-#![allow(clippy::print_stdout)]
 
 mod boss_draws;
 mod continuation;
@@ -67,7 +66,6 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 // Timing is native harness metadata and never enters causal simulation state.
-#[allow(clippy::disallowed_types)]
 use std::time::Instant;
 
 use a2_analysis::{biography::BiographyIndex,floors,history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories, trait_value};
@@ -720,7 +718,6 @@ struct Stages {
 }
 /// Runs `operation` and adds its wall time to `slot`.
 fn timed<R>(slot:&mut std::time::Duration,operation:impl FnOnce()->R)->R {
-    #[allow(clippy::disallowed_types)]
     let start=Instant::now();
     let result=operation();
     *slot+=start.elapsed();
@@ -1183,14 +1180,12 @@ fn run_with_progress(options:&RunOptions,progress:bool)->Result<MeasuredRun> {
 /// What a story pack recognises in a world as it stands, and how many microseconds finding it took.
 fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
     let program=story.program()?;
-    #[allow(clippy::disallowed_types)]
     let start=Instant::now();
     let recognised=stories::Recognised::of(&program,world,&world.content)?;
     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
 }
 fn recognise_held(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
     let program=story.program()?;
-    #[allow(clippy::disallowed_types)]
     let start=Instant::now();
     let recognised=stories::Recognised::of_chronicle(&program,world,&world.content)?;
     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
@@ -1233,7 +1228,6 @@ fn run_on(options:&RunOptions,packs:RunPacks,store:impl FnOnce(&std::path::Path,
     stages.setup=setup_started.elapsed();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
-        #[allow(clippy::disallowed_types)]
         let before:u64=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum();
         let until=SimTime(day.checked_mul(1440).expect("validated cap"));let mut duration=std::time::Duration::ZERO;
         loop {
@@ -1393,7 +1387,6 @@ impl Default for WorldPage {
 
 fn run_world_with_progress(options:&RunOptions,progress:bool,page:WorldPage)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
-    #[allow(clippy::disallowed_types)]
     let started=Instant::now();
     let measured=run_with_progress(options,progress)?;
     #[cfg(feature="allocation-audit")]
@@ -2058,7 +2051,6 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
     let mut weekly=options.output.as_ref().map(|root|{storage::create_release(root,&release,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
-    #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
     loop {
         advance_play(&mut world,until,options.output.as_deref(),weekly.as_mut(),&mut peak)?;

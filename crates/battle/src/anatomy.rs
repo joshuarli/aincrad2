@@ -23,7 +23,6 @@ impl Battle<'_> {
     pub(crate) fn allocate_injury(&mut self,actor:usize)->InjuryInstanceId {let next=&mut self.st.actors[actor].next_injury;let id=InjuryInstanceId(*next);*next=next.checked_add(1).expect("injury identity fits");id}
 
     /// Applies damage that got past every defense. Returns the vitality lost.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn wound(&mut self, target: usize, part: Option<usize>, delivered: i32, transfer: i32, channel: ChannelId, degree: Degree, by: Option<usize>, cause: EventId, ctx: Ctx, force: i32) -> i32 {
         let pack = self.pack;
         let rules = &pack.rules;

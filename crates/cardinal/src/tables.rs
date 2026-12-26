@@ -663,7 +663,6 @@ fn validate_cast(nodes:&[SourceNode],pack:&Content)->Result<()> {
 }
 
 // Warnings are author-facing diagnostics; they never become simulation state.
-#[allow(clippy::print_stderr)]
 fn warning(source:&SourceNode,message:impl std::fmt::Display) {
     eprintln!("{}:{}: warning: {message}",source.path,source.line);
 }

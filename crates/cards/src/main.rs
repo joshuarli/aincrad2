@@ -210,7 +210,6 @@ fn run(cmd: Cmd) -> Result<()> {
     match cmd {
         Cmd::Inventory { world, battle } => {
             let inventory = cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            #[allow(clippy::print_stdout)]
             {
                 println!("{}", inventory.to_json());
             }
@@ -227,7 +226,6 @@ fn run(cmd: Cmd) -> Result<()> {
             }
             let template = std::fs::read_to_string(&template)?;
             let prompt = cards::prompt(&template, &inventory, &shown, floors)?;
-            #[allow(clippy::print_stdout)]
             {
                 print!("{prompt}");
             }
@@ -238,21 +236,18 @@ fn run(cmd: Cmd) -> Result<()> {
                 pack::Pack::Arsenal(parts, rewrites) => import::into(&into, &parts, &rewrites, &deepen, dry_run)?,
                 pack::Pack::Life(parts) => import_life::into(&into, &parts, dry_run)?,
             };
-            #[allow(clippy::print_stdout)]
             {
                 print!("{}", import_report(&imported.notes, &kept, imported.files.len(), dry_run, verbose));
             }
             Ok(())
         }
         Cmd::IconPrompts { world, stratum, template, out } => {
-            #[allow(clippy::print_stdout)]
             {
                 println!("{}", icons::run(&world, stratum, &template, &out)?);
             }
             Ok(())
         }
         Cmd::OstPrompt(request) => {
-            #[allow(clippy::print_stdout)]
             {
                 println!("{}", ost::run(&request)?);
             }
@@ -282,7 +277,6 @@ fn run(cmd: Cmd) -> Result<()> {
                 pack::Pack::Arsenal(parts, rewrites) => { let own = brought(import::owns)?; let checked = frontier_check::check(&rewrites, &parts, &inventory, &inventory.clone().without(&own), &compiled, &own, &import::taken_over(world, import::any_path)?); (rewrites.len(), rewrites.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed, checked.superseded) }
                 pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?, &import::taken_over(world, import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed, checked.superseded) }
             };
-            #[allow(clippy::print_stdout)]
             {
                 for allowance in &allowed { println!("allowed: {allowance}"); }
                 for card in &superseded { println!("superseded by what the tree keeps by hand: {card}"); }

@@ -23,7 +23,6 @@ checklists.
 aincrad2/
 ├── Cargo.toml              workspace (crates/* and xtask), [workspace.dependencies], [workspace.lints], profiles
 ├── rust-toolchain.toml     pinned nightly
-├── clippy.toml             determinism guards for whoever runs clippy; no gate runs it
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias; mold linker on Linux
 ├── Makefile                developer porcelain (`make help`)
@@ -233,4 +232,4 @@ and make `ld.mold` available. Other targets keep their platform linker.
 - Individual creature, item and floor values belong in content. Application-wide balance and runtime policy defaults belong in `crates/base/src/calibration.rs`; runtime reads compiled pack values, not profiles ([TUNING.md](TUNING.md)).
 - Fights resolve in `a2-battle`; only `a2_sim::bridge` may know both the world and battle engine ([BATTLE.md](BATTLE.md)).
 - Each authored content item has its own file. Bump the owning protocol or pack version when an old file would otherwise be misread (§4).
-- Do not add rustfmt configuration, formatter commands or format targets. Clippy is not a gate.
+- Do not add rustfmt configuration, formatter commands or format targets. Do not add Clippy.

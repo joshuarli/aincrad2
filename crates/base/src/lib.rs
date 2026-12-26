@@ -3,7 +3,6 @@
 //! Everything here is deterministic on every platform:
 //! no floats, no hashing-order dependence, no wall clock, no platform-width
 //! integers in anything serialized.
-#![deny(clippy::float_arithmetic)]
 
 pub mod calibration;
 pub mod condition;

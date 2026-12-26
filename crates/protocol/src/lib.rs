@@ -11,7 +11,6 @@
 //! - Enum variants are kebab-case on the wire; field names stay snake_case.
 //! - No `u64`/`i64`/`usize` fields: JSON numbers stay exact in any consumer.
 //! - Bump [`PROTOCOL_VERSION`] on any breaking change.
-#![deny(clippy::float_arithmetic)]
 
 pub mod observation;
 pub mod turn;

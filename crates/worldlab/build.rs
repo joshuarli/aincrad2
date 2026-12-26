@@ -3,7 +3,6 @@
 //! Speed evidence only counts from a `release` build, and `release` and `iteration`
 //! both disable debug assertions, so the distinction has to come from the output
 //! directory. Nothing here reads sources: the script reruns only when it changes.
-#![allow(clippy::print_stdout)]
 
 use std::path::PathBuf;
 

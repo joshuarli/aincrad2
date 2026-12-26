@@ -7,7 +7,6 @@
 //! [`Dossier`], never the world, and nothing it produces can reach back into a battle.
 //!
 //! Enable `presentation` for HTML, battle sheets and templated explanations.
-#![deny(clippy::float_arithmetic)]
 
 pub mod bounds;
 pub mod dossier;

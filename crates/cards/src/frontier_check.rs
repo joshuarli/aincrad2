@@ -509,7 +509,6 @@ fn technique(check: &Check, part: &str, floor: &Floor, creature: &MonsterCard, c
 }
 
 /// One creature as a card states it, whether an ordinary one or a boss's.
-#[allow(clippy::too_many_arguments)]
 fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, before: &Before, bounds: &Bounds, card: &MonsterCard, boss: Option<bool>) {
     let wrong = |what: String| check.problems.borrow_mut().push(format!("{part} / {kind} {}: {what}", card.id));
     if card.floor != number { wrong(format!("is of floor {} in its card", card.floor)); }
