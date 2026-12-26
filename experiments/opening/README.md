@@ -976,7 +976,7 @@ Once a raid broke up in the lord's own room, while its people made ready. Each o
 
 **What is left.** The three mends stay on their branch. A further question would have to ask what a raid does that is one or two short: today it cannot wait for others, nor choose to go on.
 
-## Question 37: does a raid set out whole when its people weigh the road, their aim and its leader as raiders?
+## Question 37: does a raid set out whole when its people weigh the road and their aim as raiders?
 
 *Written before its runs.*
 
@@ -989,7 +989,8 @@ Once a raid broke up in the lord's own room, while its people made ready. Each o
 - **A road is shared by all who walk it.** It seems one level easier for each full party of six beside somebody. Parties are as they were.
 - **The same aim is no other plan.** Nobody leaves a raid on its way to a lord to make themselves ready for one.
 - **The leader's stove waits** while a raid stands gathered, as their other errands do since `kept-word`.
-- **Dislike weighs, and does not decide.** It was known when the word was given, and is part of what the word is worth.
+
+Who dislikes the leader still goes. That a raid does not override an unwilling relationship is a rule of the world and is kept.
 
 **First, whether it does what it is for**: the same world from day 300 to 330 against its own past, as in Question 36 and by the same rule. At least three in four gathered raids come to the room, a raid forestalled by another's victory left out, and no more raiders die for each lord felled than the 1.2 of its past (field lords counted on both sides). This world has suggested the change, so a pass here says only that the change does its work and proves nothing about its price.
 **Then what it costs**: a pair of worlds of seed 797, as in Question 36 and by its rule.
