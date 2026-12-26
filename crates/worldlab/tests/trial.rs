@@ -48,7 +48,7 @@ fn a_trial_runs_through_and_counts_only_the_worlds_it_froze() {
     write(&plan, &json!({"format": 1, "name": "smallest", "version": 1, "class": "tuning", "profile": "reference", "change": "dearer",
         "worlds": {"players": 60, "floors": 1, "grown_days": 0, "days": 1}, "seeds": {"development": [1], "confirmation": [2, 3], "reserve": [4]},
         "measures": [{"name": "dead", "domain": "mortality", "worse": "more", "read": {"deaths": [0, 1]}}],
-        "rule": [{"measure": "dead", "over": "mean", "between": [0, 60]}]}));
+        "rule": [{"measure": "dead", "over": "sum", "at-least-more": -60}]}));
     let out = work.join("out");
     let (at, arm) = (out.to_str().unwrap(), format!("dearer={}", changed.display()));
     let same = worldlab(&["trial", "begin", plan.to_str().unwrap(), at, "--arm", "unchanged=content", "--arm", "dearer=content"]);
@@ -99,7 +99,7 @@ fn a_trial_runs_through_and_counts_only_the_worlds_it_froze() {
     }
     assert!(worldlab(&["trial", "judge", at]).status.success());
     let mut rule = read(&out.join("trial.json"));
-    rule["rule"][0]["between"] = json!([0, 1]);
+    rule["rule"][0]["at-least-more"] = json!(-120);
     write(&out.join("trial.json"), &rule);
     assert!(said(&worldlab(&["trial", "judge", at])).contains("frozen trial.json was changed"));
     fs::remove_dir_all(work).unwrap();
