@@ -36,11 +36,24 @@ pub(crate) fn shortfall(view: &AgentView<'_>, content: &Content, recipe: &Recipe
     }
     short.other += bill_short(view, content, &recipe.keys).iter().map(|(_, missing)| u32::from(*missing)).sum::<u32>();
     if content.asks_tempering_key(recipe) && tempering_key(view, content).is_none() { short.other += 1; }
-    if !recipe.ingredients.is_empty() && a2_model::reckon::ingredients_from(content, &view.me.larder.pantry, &|kind| u16::try_from(carried(view, kind)).unwrap_or(u16::MAX), recipe).is_err() {
+    if !recipe.ingredients.is_empty() && (wants_an_ingredient(view, content, recipe) || a2_model::reckon::ingredients_from(content, &view.me.larder.pantry, &|kind| u16::try_from(carried(view, kind)).unwrap_or(u16::MAX), recipe).is_err()) {
         // Which line is short does not matter to a decision: the dish cannot be made yet.
         short.other += 1;
     }
     short
+}
+
+/// Whether some line of a recipe cannot be filled whatever the others take: the plain
+/// case, told without sharing out what is held between the lines.
+fn wants_an_ingredient(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> bool {
+    recipe.ingredients.iter().any(|&(need, qty)| {
+        let fits = |kind: ItemKindId| match need {
+            IngredientNeed::Item(asked) => kind == asked,
+            IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) && content.sound_in(recipe.id, kind),
+        };
+        let held = view.me.larder.pantry.iter().map(|held| (held.kind, held.qty)).chain(view.me.inventory.stack_counts());
+        held.filter(|(kind, _)| fits(*kind)).map(|(_, count)| u32::from(count)).sum::<u32>() < u32::from(qty)
+    })
 }
 
 /// What a customer hands a maker for a recipe to be worked from the customer's own
@@ -777,4 +790,34 @@ fn scan_choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, he
         }
     }
 
+    #[test]
+    fn a_line_nobody_could_fill_is_told_without_sharing_out_and_never_wrongly() {
+        use a2_content::{FoodGroup, IngredientDef, IngredientNeed, Origin};
+        use a2_protocol::Graded;
+        let (mut content, mut actor, dish) = smithy();
+        content.recipes[dish.index()].fuel.clear();
+        let kinds: Vec<_> = ["leek", "nettle", "salt"].into_iter().map(|name| {
+            let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
+            let mut def = content.items[0].clone(); def.id = id; def.name = name.into(); def.kind = ItemKind::Ingredient;
+            content.items.push(def);
+            content.ingredients.push(IngredientDef { item: id, group: (name != "salt").then_some(FoodGroup::Greens), from: Origin::Shop(None) });
+            id
+        }).collect();
+        content.recipes[dish.index()].ingredients = vec![(IngredientNeed::Item(kinds[0]), 1), (IngredientNeed::AnyOf(FoodGroup::Greens), 2), (IngredientNeed::Item(kinds[2]), 1)];
+        let (mut told, mut left) = (0, 0);
+        for case in 0u16..4 * 3 * 3 * 2 {
+            let (leeks, nettles, salt, carried_leeks) = (case % 4, case / 4 % 3, case / 12 % 3, case / 36);
+            actor.me.larder.pantry = [(kinds[0], leeks), (kinds[1], nettles), (kinds[2], salt)].into_iter().filter(|(_, qty)| *qty > 0).map(|(kind, qty)| Graded { kind, grade: 1, qty }).collect();
+            actor.me.inventory.retain(|entry| entry.kind != kinds[0]);
+            if carried_leeks > 0 { actor.me.inventory.push(a2_protocol::InventoryEntry { item: None, kind: kinds[0], qty: carried_leeks, plus: 0, durability: 0, grade: 0 }); }
+            let seen = subjective(&actor, &mut content);
+            let recipe = &content.recipes[dish.index()];
+            let wanting = a2_model::reckon::ingredients_from(&content, &seen.me.larder.pantry, &|kind| u16::try_from(carried(&seen, kind)).unwrap(), recipe).is_err();
+            let plain = wants_an_ingredient(&seen, &content, recipe);
+            assert!(wanting || !plain, "case {case} can be made");
+            assert_eq!(shortfall(&seen, &content, recipe).other, u32::from(wanting), "case {case}");
+            told += u32::from(plain); left += u32::from(wanting && !plain);
+        }
+        assert!(told > 0 && left > 0, "some lines are plainly empty ({told}) and some only once shared out ({left})");
+    }
 }

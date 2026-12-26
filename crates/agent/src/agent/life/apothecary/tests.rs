@@ -352,7 +352,7 @@ fn shelf_index_brew_candidates_and_diagnostic_counts_equal_the_full_recipe_scan(
     initial.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::new(400)});
     initial.me.making.recipes=vec![RecipeId(0),RecipeId(4),RecipeId(5)];initial.me.making.stocks[Stock::Hide.index()]=2;
     initial.here.life.stations=vec![forge()];initial.me.col=1000;initial.me.pack.places=6;initial.me.pack.used=0;
-    for case in 0..15 {
+    for case in 0..16 {
         let mut content=scene.content.clone();let mut observed=initial.clone();
         match case {
             1=>observed.me.skills.retain(|skill|skill.skill!=SkillId(1)),
@@ -369,6 +369,8 @@ fn shelf_index_brew_candidates_and_diagnostic_counts_equal_the_full_recipe_scan(
             12=>{content.recipes[0].ingredients=vec![(a2_content::IngredientNeed::Item(herb),1)];},
             13=>content.recipes[0].keys=vec![(book,1)],
             14=>content.apothecary.shelf_stock=2,
+            // Somebody without the craft who was shown one of its recipes.
+            15=>{observed.me.skills.retain(|skill|skill.skill!=SkillId(1));observed.me.making.handed_down=vec![a2_protocol::HandedDown {recipe:RecipeId(0),from:PlayerId(1),event:EventId(3),hands:1,cooked:false}];},
             _=>{},
         }
         let view=AgentView::from_observation(&observed);

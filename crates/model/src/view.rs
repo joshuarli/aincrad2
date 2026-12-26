@@ -593,6 +593,15 @@ impl Inventory<'_> {
             InventoryProjection::Borrowed {stacks,..}=>u32::from(stacks.get(&kind).copied().unwrap_or(0)),
         }
     }
+    /// The kinds carried as stacks with how many of each, a kind perhaps more than once.
+    pub fn stack_counts(&self) -> impl Iterator<Item = (ItemKindId, u16)> + '_ {
+        let (owned, borrowed) = match self.source {
+            InventoryProjection::Owned(entries) => (Some(entries), None),
+            InventoryProjection::Borrowed {stacks,..} => (None, Some(stacks)),
+        };
+        owned.into_iter().flatten().filter(|entry| entry.item.is_none()).map(|entry| (entry.kind, entry.qty))
+            .chain(borrowed.into_iter().flatten().map(|(kind, qty)| (*kind, *qty)))
+    }
     /// Iterates only unique item instances, skipping stackable item kinds on borrowed views.
     pub fn unique_iter(&self) -> impl Iterator<Item = InventoryEntry> + '_ {
         let mut cursor = 0;

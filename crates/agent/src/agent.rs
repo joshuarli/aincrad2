@@ -161,6 +161,8 @@ struct CraftAnswers {
     fuel_recipe: OnceCell<Option<a2_base::ids::RecipeId>>,
     /// The keys the craft would have them hold.
     keys: OnceCell<Vec<(a2_base::ids::ItemKindId, u16)>>,
+    /// Where the person would go for what the craft wants next.
+    material_zone: OnceCell<Option<LocationId>>,
     /// Whether the person has made things or parts to spare to offer.
     wares: OnceCell<bool>,
 }
@@ -206,6 +208,10 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     }
     #[inline]
     pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}
+    /// The same answer about each of `count` things that were passed over together.
+    pub(crate) fn note_amount(&self,stage:crate::instrumentation::Stage,result:Result<(),crate::instrumentation::Reason>,count:usize) {
+        if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note_amount(stage,None,result,u32::try_from(count).expect("a pack's recipes fit"));}
+    }
     /// Asks again what the decision has already asked, leaving the tallies as the first asking left them.
     pub(crate) fn uncounted<T>(&self,ask:impl FnOnce()->T)->T {let before=self.uncounted.replace(true);let answer=ask();self.uncounted.set(before);answer}
     // Diagnostic attribution asks for the same subjective front for many candidates.
@@ -224,7 +230,7 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     /// strain it reads are the deliberation's own and do not change while it lasts.
     fn craft(&self) -> &CraftAnswers {
         let career = self.observation.mind.career;
-        self.cache().craft.iter().map(|slot| slot.get_or_init(|| CraftAnswers { career, fuel_recipe: OnceCell::new(), keys: OnceCell::new(), wares: OnceCell::new() }))
+        self.cache().craft.iter().map(|slot| slot.get_or_init(|| CraftAnswers { career, fuel_recipe: OnceCell::new(), keys: OnceCell::new(), material_zone: OnceCell::new(), wares: OnceCell::new() }))
             .find(|held| held.career == career).expect("a decision knows a person in one career and at most one other")
     }
     /// `craft::fuel_wanted`, reckoned once for the decision.
@@ -262,6 +268,7 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     }
     /// Whether a field is worth stalking for the person at all, sought once a turn.
     pub(in crate::agent) fn any_stalking_ground(&self,seek:impl FnOnce()->bool)->bool {*self.cache().stalking_ground_known.get_or_init(seek)}
+    pub(in crate::agent) fn craft_material_zone(&self,find:impl FnOnce()->Option<LocationId>)->Option<LocationId> {*self.craft().material_zone.get_or_init(find)}
     /// `craft::has_wares`, reckoned once for the decision.
     pub(crate) fn has_wares(&self) -> bool { *self.craft().wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
     pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {

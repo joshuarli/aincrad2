@@ -730,6 +730,8 @@ pub struct RuntimeRefs {
     remedy_positions: Option<Vec<Option<u16>>>,
     /// Static shelf classification retains recipe source order; eligibility stays subjective.
     remedy_recipe_ids: Option<Vec<RecipeId>>,
+    /// The crafts those recipes belong to, ascending.
+    remedy_craft_ids: Vec<SkillId>,
     /// Skill groups include every recipe in source order; live eligibility is not cached.
     recipes_by_skill: Option<Vec<Vec<RecipeId>>>,
     /// Of `recipes_by_skill`, what no book teaches, so that whoever has the skill may follow it.
@@ -854,7 +856,7 @@ impl Default for RuntimeRefs {
         curve_ids: [None; CurveName::ALL.len()],
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
-        remedy_positions: None, remedy_recipe_ids: None,
+        remedy_positions: None, remedy_recipe_ids: None, remedy_craft_ids: Vec::new(),
         recipes_by_skill: None, trade_by_skill: None, taught_by_difficulty: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, gathered: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, quests_by_place: None, errands_by_place: None, place_tables: (0,0,0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
@@ -930,6 +932,7 @@ impl RuntimeRefs {
         bytes += backing(self.trait_steadiness.capacity(), core::mem::size_of::<bool>());
         bytes += backing(self.condition_steadiness.capacity(), core::mem::size_of::<bool>());
         if let Some(values)=&self.remedy_positions { bytes += backing(values.capacity(), core::mem::size_of::<Option<u16>>()); }
+        bytes += backing(self.remedy_craft_ids.capacity(), core::mem::size_of::<SkillId>());
         if let Some(values)=&self.remedy_recipe_ids { bytes += backing(values.capacity(), core::mem::size_of::<RecipeId>()); }
         if let Some(groups)=&self.recipes_by_skill {
             bytes += backing(groups.capacity(), core::mem::size_of::<Vec<RecipeId>>());
@@ -1012,6 +1015,8 @@ impl RuntimeRefs {
     pub fn remedy_recipes(&self)->&[RecipeId] {
         self.remedy_recipe_ids.as_deref().expect("resolve content runtime before querying shelf recipes")
     }
+    /// The crafts of [`Self::remedy_recipes`], ascending.
+    pub fn remedy_crafts(&self)->&[SkillId] {&self.remedy_craft_ids}
     /// A resolved skill's recipes retain all bespoke and retired rows for live filtering.
     #[inline]
     pub fn recipes_for_skill(&self,skill:SkillId)->&[RecipeId] {
@@ -1282,6 +1287,8 @@ impl Content {
             }
         }
         runtime.remedy_positions=Some(remedy_positions);
+        runtime.remedy_craft_ids=remedy_recipe_ids.iter().map(|id:&RecipeId|self.recipes[id.index()].craft).collect();
+        runtime.remedy_craft_ids.sort_unstable();runtime.remedy_craft_ids.dedup();
         runtime.remedy_recipe_ids=Some(remedy_recipe_ids);
         let mut book_recipe_ids:Vec<_>=self.books.iter().flat_map(|book|book.teaches.iter().copied()).collect();
         book_recipe_ids.sort();book_recipe_ids.dedup();
@@ -1954,6 +1961,7 @@ mod tests {
         assert_eq!(loaded.runtime.remedy_index(ItemKindId(3)),None);
         assert_eq!(loaded.runtime.remedy_index(ItemKindId(4)),Some(0));
         assert_eq!(loaded.runtime.remedy_recipes(),[RecipeId(3)]);
+        assert_eq!(loaded.runtime.remedy_crafts(),[loaded.recipes[3].craft]);
         loaded.recipes[3].makes=crate::Made::Part(a2_base::Part::Fittings);
         assert!(loaded.validate_runtime_cache().unwrap_err().contains("stale"));
         loaded.resolve_runtime().unwrap();assert!(loaded.runtime.remedy_recipes().is_empty());

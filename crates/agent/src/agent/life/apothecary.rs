@@ -8,7 +8,7 @@ use a2_base::ids::*;
 use a2_base::Stock;
 use a2_content::making::PLAIN;
 use a2_content::runtime::{FactName, SkillName};
-use a2_content::{Content, ItemKind, Made, RemedyKind, TraitAbout};
+use a2_content::{Content, ItemKind, Made, RecipeDef, RemedyKind, TraitAbout};
 use a2_protocol::{Act, Action, BeltPlace, BoundStep, Bundle, Good, Graded, MAX_ACTS_PER_TURN};
 use super::Candidate;
 use crate::agent::actions::group_follower;
@@ -153,14 +153,26 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         }
         // Whoever can make something for the shelf, stands where it is made and holds what it
         // asks makes what they have fewest of, up to what a stall keeps.
-        let brew=content.runtime.remedy_recipes().iter().map(|id| {
-            let recipe=&content.recipes[id.index()];
+        // There are hundreds of such recipes and hardly anyone can follow more than a few, so what they can follow
+        // is gone over and the rest only counted.
+        use crate::instrumentation::{Stage,Reason as R};
+        let shelf=content.runtime.remedy_recipes();
+        let mut followed:Vec<&RecipeDef>=Vec::new();
+        for &craft in content.runtime.remedy_crafts() {
+            if a2_model::craft::craft_proficiency(view,craft).is_some() {followed.extend(a2_model::craft::followed_recipes(view,content,craft));continue;}
+            // Without the craft there is what somebody was shown and what anyone can cook.
+            let taught=view.me.making.handed_down.iter().map(|handed|handed.recipe).chain(content.runtime.plain_fare_recipes().iter().copied());
+            followed.extend(taught.filter_map(|id|content.recipes.get(id.index())).filter(|recipe|recipe.craft==craft));
+        }
+        followed.retain(|recipe|shelf.binary_search(&recipe.id).is_ok()&&can_follow(view,content,recipe));
+        followed.sort_unstable_by_key(|recipe|recipe.id);followed.dedup_by_key(|recipe|recipe.id);
+        view.note_amount(Stage::MakingRecipe,Err(R::UnknownRecipe),shelf.len()-followed.len());
+        let brew=followed.into_iter().map(|recipe| {
             let Made::Item(kind)=recipe.makes else {panic!("resolved shelf recipe must make an item");};
             (recipe,kind)
         })
             .filter(|(recipe,_)|{
-                use crate::instrumentation::{Stage,Reason as R};
-                if !view.gate(Stage::MakingRecipe,None,can_follow(view,content,recipe),R::UnknownRecipe) {return false;}
+                view.note(Stage::MakingRecipe,None,Ok(()));
                 let refusal=match station_here(view,recipe.station) {None=>Some(R::StationUnavailable),Some(fee) if fee>view.me.col=>Some(R::InsufficientCol),Some(_)=>None};
                 view.note(Stage::MakingStationCandidate,None,refusal.map_or(Ok(()),Err));if refusal.is_some() {return false;}
                 let short=shortfall(view,content,recipe);view.gate(Stage::MakingMaterials,None,short.total()==0,if short.fuel.iter().any(|amount|*amount>0) {R::MissingFuel}else{R::MissingKeys})

@@ -644,7 +644,7 @@ pub(super) fn dearest_stock_town(view: &Deliberation, content: &Content) -> Opti
 /// Where a maker would go for what their craft wants next: the source of the first
 /// thing wanted that has one they would go to.
 pub(super) fn craft_material_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
-    wanted_materials(view, content).into_iter().find_map(|kind| material_zone(view, content, kind))
+    view.craft_material_zone(|| wanted_materials(view, content).into_iter().find_map(|kind| material_zone(view, content, kind)))
 }
 
 pub(super) fn information_gain(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
