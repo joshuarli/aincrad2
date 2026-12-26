@@ -1288,6 +1288,21 @@ A person holds the danger of at most 40 places. When a 41st comes, the least sur
 
 *Written 2026-12-26, before any run of it.* The change of Question 42 with the hole filled (`everytalk`): whoever wants to grow stronger asks whomever they talk with, wherever that is, and whichever of the two began it. Nothing else differs, and everything else stands as Question 42 has it: the same five days with the same half to reach, the same two forks against the same arms with the same limits, the same world on seed 839. It is the third form of one idea on the same two worlds, so a narrow pass of the forks counts for little: it is the world on the fresh seed that decides. If this form fails too, asking after ground is dropped for good.
 
+**Result: it misses its first check, and asking after ground is dropped for good.** Lived 2026-12-26, seed 793, day 170 to 175. 47 percent of the people of levels 11 to 13 are sure how dangerous some fitting field is, where half was asked (33 percent with the asking at the tavern only). They hold 115 such fields by hearsay where they held 26. It misses by little, and the half was written down beforehand, so it is a miss. It cost 187 CPU seconds, and Question 42 about 200.
+
+**It would not have helped the people it was meant for.** This was looked up afterwards in the thirty days without any change, where some were sure of such a field on day 170 and most were not (`tmp_split`, levels 9 to 13):
+
+| On day 170 | People | Dead by day 200 | Levels gained by each survivor |
+| --- | --- | --- | --- |
+| Frontliners who want to grow stronger, not sure of a fitting field | 420 | 4 | 1.92 |
+| Frontliners who want to grow stronger, sure of one | 54 | 0 | 1.98 |
+| Hunters who want to, not sure | 41 | 0 | 0.46 |
+| Hunters who want to, sure | 16 | 0 | 0.88 |
+| Brokers | 209 | 0 | 3.09 |
+| All of levels 9 to 13 | 895 | 5 | 1.97 |
+
+More than half of these levels are frontliners, and knowing of better ground makes no difference to them. It may to hunters, who are few. Questions 41 to 43 looked at hunters because the day of hunters was what had been read, and took them for the rest: that was the mistake. The next thing to read is the day of a frontliner of level 11.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
