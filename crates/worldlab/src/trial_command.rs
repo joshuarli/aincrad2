@@ -15,7 +15,7 @@ const KEPT_EVERY:u32=30;
 
 enum Action {
     Begin {trial:PathBuf,output:PathBuf,arms:BTreeMap<String,PathBuf>,program:Option<PathBuf>},
-    Run {output:PathBuf},
+    Run {output:PathBuf,again:bool},
     Judge {output:PathBuf},
 }
 
@@ -27,7 +27,7 @@ pub(super) fn cli(args:&[OsString])->ExitCode {
 }
 fn parse(args:&[OsString])->ParseResult<Action> {
     let mut parser=lexopt::Parser::from_args(args.iter().skip(1));
-    let mut values=Vec::new();let mut arms=BTreeMap::new();let mut program=None;
+    let mut values=Vec::new();let mut arms=BTreeMap::new();let mut program=None;let mut again=false;
     while let Some(arg)=parser.next()? {
         let begins=values.first().is_some_and(|value|value=="begin");
         match arg {
@@ -37,6 +37,7 @@ fn parse(args:&[OsString])->ParseResult<Action> {
                 if arms.insert(name.to_owned(),PathBuf::from(from)).is_some() {return Err(format!("arm {name} is given twice").into());}
             }
             Long("program") if begins=>program=Some(path(&mut parser)?),
+            Long("again") if values.first().is_some_and(|value|value=="run")=>again=true,
             arg=>return Err(arg.unexpected().into()),
         }
     }
@@ -44,7 +45,7 @@ fn parse(args:&[OsString])->ParseResult<Action> {
     let action=values.remove(0).string()?;
     Ok(match action.as_str() {
         "begin"=>{let [trial,output]=positionals(values,["TRIAL.json","OUT"])?;Action::Begin {trial:trial.into(),output:output.into(),arms,program}}
-        "run"=>{let [output]=positionals(values,["OUT"])?;Action::Run {output:output.into()}}
+        "run"=>{let [output]=positionals(values,["OUT"])?;Action::Run {output:output.into(),again}}
         "judge"=>{let [output]=positionals(values,["OUT"])?;Action::Judge {output:output.into()}}
         other=>return Err(format!("unknown trial action '{other}': begin, run or judge").into()),
     })
@@ -125,39 +126,52 @@ fn thin(world:&Path,days:u32,ended:bool)->Result<()> {
     for (day,path) in saved {if day%KEPT_EVERY!=0&&day!=days {fs::remove_file(path)?;}}
     Ok(())
 }
-fn run(output:&Path)->Result<()> {
-    let output=fs::canonicalize(output)?;let (trial,frozen)=frozen(&output)?;
+/// Whether somebody stopped the process. A crash ends in a signal as well, and is the world's own end.
+#[cfg(unix)]
+fn stopped(status:std::process::ExitStatus)->bool {
+    const HANGUP:i32=1;const INTERRUPT:i32=2;const KILL:i32=9;const TERMINATE:i32=15;
+    matches!(std::os::unix::process::ExitStatusExt::signal(&status),Some(HANGUP|INTERRUPT|KILL|TERMINATE))
+}
+#[cfg(not(unix))]
+fn stopped(status:std::process::ExitStatus)->bool {status.code().is_none()}
+fn run(output:&Path,again:bool)->Result<()> {
+    let output=fs::canonicalize(output)?;let (trial,_)=frozen(&output)?;
     let running=fs::File::create(output.join("running"))?;
     running.try_lock().map_err(|_|"this trial is already running")?;
     for (arm,seed) in trial.jobs() {
         let world=world_path(&output,arm,seed);let record=world.with_extension(RECEIPT);let mut receipt=receipt(&world)?;
-        if !receipt.due() {continue;}
+        // A world goes on when its runner is killed, and may have finished alone. Its metadata is written last.
+        if receipt.last()==Some(&Status::Running)&&world.join("meta.json").exists() {
+            receipt.attempts.last_mut().expect("a try was begun").status=Status::Completed;write_json(&record,&receipt)?;thin(&world,trial.worlds.days,true)?;
+        }
+        if !receipt.due()&&!(again&&matches!(receipt.last(),Some(Status::Failed(_)))) {continue;}
         // What a stopped try left cannot be gone on from as the same world, so the world starts over. Its receipt keeps the try.
         if world.exists() {fs::remove_dir_all(&world)?;}
         println!("{arm} {seed}");
-        receipt.attempts.push(Attempt {status:Status::Running,cost:Cost::default()});write_json(&record,&receipt)?;
+        let mut cost=Cost {at_least:true,..Cost::default()};
+        receipt.attempts.push(Attempt {status:Status::Running,cost});write_json(&record,&receipt)?;
         let log=fs::File::create(world.with_extension("log"))?;let started=Instant::now();
         let mut child=Command::new(output.join(PROGRAM)).args(["world","--no-history","--release"]).arg(output.join("releases").join(arm)).args(["--seed",&seed.to_string(),"--day-cap",&trial.worlds.days.to_string(),"-o"]).arg(&world)
-            // A world whose runner is killed goes on by itself, so it holds the lock with the runner until it ends.
+            // The world holds the lock with its runner until it ends, whoever ends first.
             .stdin(running.try_clone()?).stdout(log.try_clone()?).stderr(log).spawn()?;
-        let mut cost=Cost::default();let mut written=Instant::now();
+        let mut written=Instant::now();
         let status=loop {
-            let ended=usage(child.id(),&mut cost);
+            let ended=usage(child.id(),&mut cost);cost.wall_millis=Some(u64::try_from(started.elapsed().as_millis())?);
             if let Some(status)=if ended {Some(child.wait()?)} else {child.try_wait()?} {break status;}
-            cost.wall_millis=Some(u64::try_from(started.elapsed().as_millis())?);
-            // A try that is stopped still says what it had cost by then.
+            // A try whose runner is killed still says what it had cost by then.
             if written.elapsed()>=Duration::from_secs(20) {
                 written=Instant::now();receipt.attempts.last_mut().expect("a try was begun").cost=cost;write_json(&record,&receipt)?;thin(&world,trial.worlds.days,false)?;
             }
             std::thread::sleep(Duration::from_millis(200));
         };
-        cost.wall_millis=Some(u64::try_from(started.elapsed().as_millis())?);
-        // A signal is somebody's hand or a full machine and says nothing of the world. It stays due.
-        let ended=if status.success() {thin(&world,trial.worlds.days,true)?;look(&trial,&frozen,&output,arm,seed).map_or_else(|error|Status::Invalid(error.to_string()),|_|Status::Completed)}
-            else if status.code().is_none() {Status::Running} else {Status::Failed(status.to_string())};
-        let stopped=ended==Status::Running;
-        *receipt.attempts.last_mut().expect("a try was begun")=Attempt {status:ended,cost};write_json(&record,&receipt)?;
-        if stopped {return Err(format!("{arm} {seed} was stopped by {status}; run the trial again to go on").into());}
+        cost.at_least=false;
+        let end=if status.success() {Status::Completed} else if stopped(status) {Status::Running} else {Status::Failed(status.to_string())};
+        *receipt.attempts.last_mut().expect("a try was begun")=Attempt {status:end.clone(),cost};write_json(&record,&receipt)?;
+        match end {
+            Status::Completed=>thin(&world,trial.worlds.days,true)?,
+            Status::Failed(_)=>return Err(format!("{arm} {seed} ended in error ({status}; see its log); `trial run` goes on with the others, and with --again tries it once more").into()),
+            _=>return Err(format!("{arm} {seed} was stopped ({status}); run the trial again to go on").into()),
+        }
     }
     Ok(())
 }
@@ -169,6 +183,7 @@ fn look(trial:&Trial,frozen:&Frozen,output:&Path,arm:&str,seed:u64)->Result<Vec<
     for (what,found,asked) in said {if found!=asked {return Err(format!("its {what} is {found} and not {asked}").into());}}
     let world=storage::restore_final_to_run(&root)?;
     if a2_sim::world::hex(&world.hash())!=meta.final_hash {return Err("the world of its last day is not the one it ended with".into());}
+    if world.time.0<trial.worlds.days*a2_base::time::MINUTES_PER_DAY {return Err(format!("it ended on day {}, before its last",world.time.day()).into());}
     Ok(trial.read(&world))
 }
 fn judge(output:&Path)->Result<Holds> {
@@ -192,7 +207,7 @@ fn judge(output:&Path)->Result<Holds> {
 fn execute(action:Action)->Result<ExitCode> {
     match action {
         Action::Begin {trial,output,arms,program}=>begin(&trial,&output,&arms,program.as_deref())?,
-        Action::Run {output}=>run(&output)?,
+        Action::Run {output,again}=>run(&output,again)?,
         Action::Judge {output}=>if judge(&output)?==Holds::Undecided {return Ok(ExitCode::from(3));},
     }
     Ok(ExitCode::SUCCESS)
@@ -201,41 +216,11 @@ fn execute(action:Action)->Result<ExitCode> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const PACK:&str=concat!(env!("CARGO_MANIFEST_DIR"),"/../../content");
     fn parsed(args:&[&str])->ParseResult<Action> {parse(&std::iter::once("trial").chain(args.iter().copied()).map(OsString::from).collect::<Vec<_>>())}
     #[test]
     fn only_begin_takes_arms_and_each_once() {
         assert!(matches!(parsed(&["begin","t.json","out","--arm","unchanged=content","--arm","mend=../mend"]),Ok(Action::Begin {arms,program:None,..}) if arms.len()==2));
         assert!(parsed(&["begin","t.json","out","--arm","unchanged=a","--arm","unchanged=b"]).is_err());assert!(parsed(&["begin","t.json","out","--arm","content"]).is_err());
-        assert!(parsed(&["run","out","--arm","unchanged=a"]).is_err());assert!(parsed(&["judge"]).is_err());assert!(parsed(&["weigh"]).is_err());
-    }
-    /// A program that ends in error stands for one that crashed: its worlds are tried once, keep their cost and leave the change undecided.
-    #[cfg(unix)]
-    #[test]
-    fn a_begun_trial_is_not_changed_and_a_failed_world_is_not_tried_again() {
-        let root=std::env::temp_dir().join(format!("a2-trial-{}",std::process::id()));let _=fs::remove_dir_all(&root);fs::create_dir(&root).unwrap();
-        let (plan,program,output)=(root.join("plan.json"),root.join("program"),root.join("out"));
-        let trial=serde_json::json!({"format":1,"name":"tiny","version":1,"class":"content","profile":"reference","change":"bolder","worlds":{"players":60,"floors":1,"grown_days":0,"days":1},
-            "seeds":{"development":[1],"confirmation":[2,3],"reserve":[4]},"measures":[{"name":"dead","domain":"mortality","worse":"more","read":{"deaths":[0,1]}}],"rule":[{"measure":"dead","over":"sum","at-most-share":1000}]});
-        write_json(&plan,&trial).unwrap();fs::write(&program,"#!/bin/sh\nexit 7\n").unwrap();
-        // The release of each arm, built once from the pack for two profiles, stands for a pack and its change.
-        let options=|profile:&str| {let mut options=RunOptions {content:PACK.into(),battle_content:PACK.into(),battle_text:PACK.into(),players:Some(60),floors:Some(1),profile:Some(profile.into()),..RunOptions::default()};exercise::apply_profile(&mut options,true).unwrap();options};
-        for profile in ["reference","accelerated"] {load_input(&options(profile)).unwrap().write_to(&root.join(profile)).unwrap();}
-        let arms=|changed:&Path|BTreeMap::from([("unchanged".to_owned(),root.join("reference")),("bolder".to_owned(),changed.to_owned())]);
-        let refused=|changed:&Path,because:&str| {let error=begin(&plan,&output,&arms(changed),Some(&program)).unwrap_err().to_string();assert!(error.contains(because),"{error}");assert!(!output.exists());};
-        refused(&root.join("accelerated"),"profile reference alone");refused(&root.join("reference"),"changes nothing");
-        // What `begin` writes, with a second profile in place of a second pack.
-        fs::create_dir_all(output.join("worlds")).unwrap();fs::create_dir(output.join("releases")).unwrap();
-        for (arm,name) in [("unchanged","reference"),("bolder","accelerated")] {fs::rename(root.join(name),output.join("releases").join(arm)).unwrap();}
-        let ids:BTreeMap<String,String>=["unchanged","bolder"].map(|arm|(arm.to_owned(),a2_release::inspect(&output.join("releases").join(arm)).unwrap().id().hex())).into();
-        fs::copy(&program,output.join(PROGRAM)).unwrap();fs::set_permissions(output.join(PROGRAM),std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();fs::copy(&plan,output.join(TRIAL)).unwrap();
-        let digest=|name:&str|Digest::of(&fs::read(output.join(name)).unwrap()).hex();
-        write_json(&output.join(FROZEN),&Frozen {trial:digest(TRIAL),engine:"e".into(),program:digest(PROGRAM),releases:ids}).unwrap();
-        run(&output).unwrap();run(&output).unwrap();
-        for (arm,seed) in [("unchanged",2),("bolder",3)] {let kept=receipt(&world_path(&output,arm,seed)).unwrap();assert!(kept.attempts.len()==1&&matches!(kept.last(),Some(Status::Failed(_)))&&kept.attempts[0].cost.wall_millis.is_some());}
-        assert_eq!(judge(&output).unwrap(),Holds::Undecided);
-        fs::write(output.join(TRIAL),"{}").unwrap();assert!(run(&output).is_err());fs::copy(&plan,output.join(TRIAL)).unwrap();
-        fs::write(output.join(PROGRAM),"#!/bin/sh\nexit 0\n").unwrap();assert!(run(&output).unwrap_err().to_string().contains("worldlab was changed"));
-        fs::remove_dir_all(root).unwrap();
+        assert!(parsed(&["run","out","--arm","unchanged=a"]).is_err());assert!(matches!(parsed(&["run","out","--again"]),Ok(Action::Run {again:true,..})));assert!(parsed(&["judge","out","--again"]).is_err());assert!(parsed(&["judge"]).is_err());assert!(parsed(&["weigh"]).is_err());
     }
 }

@@ -41,7 +41,14 @@ else
   worldlab=${CARGO_TARGET_DIR:-target}${CARGO_BUILD_TARGET:+/$CARGO_BUILD_TARGET}/iteration/worldlab
 fi
 export A2_WORKERS=1
-if [ -n "$study" ]; then "$worldlab" trust begin "$study" "$out"; fi
+# A frozen corpus runs under the program it froze, and is checked again before each change and before it is judged.
+if [ -z "$study" ] && [ -f "$out/identity.json" ]; then echo "$out holds a study; go on with --study" >&2; exit 2; fi
+frozen() { if [ -n "$study" ]; then "$worldlab" trust begin "$study" "$out" 2>/dev/null || "$worldlab" trust begin "$study" "$out"; fi; }
+if [ -n "$study" ]; then
+  mkdir -p "$out"; [ -f "$out/worldlab" ] || cp "$worldlab" "$out/worldlab"
+  worldlab=$(cd "$out" && pwd)/worldlab
+fi
+frozen
 mkdir -p "$out/worlds" "$out/packs" "$out/reference" "$out/accelerated"
 
 for seed in $seeds; do
@@ -87,7 +94,7 @@ while IFS=$'\t' read -r name _ lines; do
     for seed in $seeds; do
       row=$out/$profile/$name/$seed.tsv
       if [ -s "$row" ]; then continue; fi
-      if [ -z "$made" ]; then pack "$name" "$lines"; made=1; echo "$(date +%H:%M:%S) $name" >&2; fi
+      if [ -z "$made" ]; then frozen; pack "$name" "$lines"; made=1; echo "$(date +%H:%M:%S) $name" >&2; fi
       began=${EPOCHREALTIME/./}
       timeout 900 "$worldlab" diagnose-from "$out/worlds/$seed" "$grown" "$days" --profile "${profile/accelerated/$candidate}" \
         --tuning "$out/packs/$name" --fork --measure </dev/null >"$out/answer.json"
@@ -108,5 +115,5 @@ while IFS=$'\t' read -r name _ lines; do
 done <<<"$arms"
 
 cat "$out"/reference/*/*.tsv "$out"/accelerated/*/*.tsv 2>/dev/null >"$out/worlds.tsv" || true
-if [ -n "$study" ]; then "$worldlab" trust judge "$out"
+if [ -n "$study" ]; then frozen; "$worldlab" trust judge "$out"
 else "$worldlab" trust table "clears:fewer raiders:fewer deaths:more kept:fewer friends:fewer levels:fewer money:fewer" "$out/worlds.tsv" | tee "$out/verdict.tsv"; fi

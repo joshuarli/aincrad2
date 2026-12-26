@@ -96,7 +96,7 @@ fn execute(action:Action)->Result<ExitCode> {
             let study:Study=read(&study)?;study.validate()?;
             let listed=fs::read_to_string(&study.changes)?;changes(&listed)?;
             let (engine,content)=present(study.worlds)?;
-            let identity=Identity {engine,executable:storage::code_identity()?,content,reference:profile_digest(trust::REFERENCE)?,candidate:profile_digest(&study.candidate)?,changes:Digest::of(listed.as_bytes()).hex()};
+            let identity=Identity {study:study.digest(),engine,executable:storage::code_identity()?,content,reference:profile_digest(trust::REFERENCE)?,candidate:profile_digest(&study.candidate)?,changes:Digest::of(listed.as_bytes()).hex()};
             if output.join(IDENTITY).exists() {
                 let (begun,made):(Study,Identity)=(read(&output.join(STUDY))?,read(&output.join(IDENTITY))?);
                 if begun!=study||made!=identity {return Err(format!("{} began with another study, program, pack or profile; its worlds and new ones do not belong in one table",output.display()).into());}
@@ -111,10 +111,6 @@ fn execute(action:Action)->Result<ExitCode> {
             fs::write(output.join("verdict.tsv"),&table)?;print!("{table}");
             let (judged,_)=corpus.judge()?;let (missing,undeclared)=corpus.gaps();
             write_json(&output.join("judgment.json"),&serde_json::json!({"study":corpus.study.name,"version":corpus.study.version,"identity":corpus.identity,"missing":missing,"undeclared":undeclared,"measures":judged}))?;
-            let experiments=output.join("experiments");fs::create_dir_all(&experiments)?;
-            for profile in [trust::REFERENCE,trust::CANDIDATE] {for change in corpus.worlds.changes() {
-                fs::write(experiments.join(format!("{profile}-{change}.json")),corpus.experiment(profile,change,std::env::consts::OS)?.full_json())?;
-            }}
             println!();
             for found in &judged {println!("{}: {}",found.measure,found.certificate.as_ref().map_or_else(||format!("no certificate: {}",found.refused.join("; ")),|digest|format!("certificate {digest}")));}
         }
@@ -128,7 +124,7 @@ fn execute(action:Action)->Result<ExitCode> {
         }
         Action::Ask {output,measure,candidate,class,worlds}=>{
             let corpus=corpus(&output)?;let (engine,content)=present(worlds)?;
-            let question=Question {engine,content,candidate_digest:profile_digest(&candidate)?,candidate,class,worlds,measure};
+            let question=Question {engine,content,reference_digest:profile_digest(trust::REFERENCE)?,candidate_digest:profile_digest(&candidate)?,candidate,class,worlds,measure};
             match corpus.ask(&question)? {
                 Ok(digest)=>println!("{} may answer: certificate {digest}",question.candidate),
                 Err(reason)=>{println!("ask the reference: {reason}");return Ok(ExitCode::from(3));}
