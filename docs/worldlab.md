@@ -695,6 +695,13 @@ With fewer than three pairs or a zero-width interval, the verdict is
 inconclusive. Otherwise it reports whether the interval excludes zero.
 With no common observations, only coverage and the inconclusive verdict remain.
 
+### Trust in a cheaper profile
+
+`trust begin STUDY.json OUT` freezes a trust corpus: the study, the engine's source identity, the program, the pack and both profiles. It refuses an `OUT` begun by any other. `scripts/trust.sh` and `scripts/trust-late.sh` with
+`--study` call it, run the worlds into `OUT/worlds.tsv` (profile, arm, seed, the measures in order, microseconds) and call `trust judge OUT`, which prints the table and verdicts and writes `verdict.tsv`, `judgment.json` (missing and
+undeclared worlds, rank agreement, error in size, coverage, certificate or the reasons against one) and `experiments/PROFILE-CHANGE.json`, a simlib experiment record each. `trust ask` answers whether a question may go to the cheaper
+profile, and exits 3 when it must go to the reference. The rule and the meaning of a certificate are [the corpus'](../experiments/trust/README.md#certificates).
+
 ### Ablations and scalar sweeps
 
 `ablate --seeds 1,2,42 --day-cap 200 -o experiments/off` runs a whole-pack baseline and seven paired

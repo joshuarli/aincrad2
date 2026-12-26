@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "name": "grown-gates",
+  "version": 1,
+  "candidate": "accelerated",
+  "class": "tuning",
+  "worlds": {
+    "players": 500,
+    "floors": 20,
+    "grown_days": 20,
+    "days": 8
+  },
+  "seeds": {
+    "development": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "confirmation": [
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      512
+    ],
+    "reserve": [
+      10501,
+      10502,
+      10503,
+      10504,
+      10505,
+      10506,
+      10507,
+      10508,
+      10509,
+      10510,
+      10511,
+      10512
+    ]
+  },
+  "changes": "experiments/trust/interventions-gates.tsv",
+  "measures": [
+    {
+      "name": "clears",
+      "domain": "front",
+      "worse": "fewer"
+    },
+    {
+      "name": "raiders",
+      "domain": "raids",
+      "worse": "fewer"
+    },
+    {
+      "name": "deaths",
+      "domain": "mortality",
+      "worse": "more"
+    },
+    {
+      "name": "kept",
+      "domain": "commitments",
+      "worse": "fewer",
+      "withheld": "failed on seeds 301 to 308, and this corpus said beforehand that a pass would not undo it"
+    },
+    {
+      "name": "friends",
+      "domain": "friendships",
+      "worse": "fewer"
+    },
+    {
+      "name": "levels",
+      "domain": "progression",
+      "worse": "fewer"
+    },
+    {
+      "name": "money",
+      "domain": "wealth",
+      "worse": "fewer"
+    }
+  ]
+}

@@ -1142,3 +1142,18 @@ aarch64 musl's own routine is already the good one.
 it at that revision, and `copy.c`, its build step and the `cc` dependency are gone. The binary's five memory routines are crabc's
 by disassembly, all six checkpoints tried keep the hash of their next day, and CPU is the same, interleaved, median: 5.87 s
 against 6.03 on `spread` 20 (5 pairs) and 16.72 against 16.76 on `front` 60 (3 pairs).
+
+## Before simlib, 2026-12-25
+
+What the research tools' move to simlib must not change. `2ce712a7f`, `iteration` for x86-64 gnu, 4 vCPU cloud host, one worker, builds running beside it, so times are contended and only the hashes are exact.
+500 people, 10 floors, 15 days, seed 1 (`make microcosm`), each profile twice with the same hash:
+
+| Profile | Hash | CPU s, both runs |
+|---|---|---|
+| reference | `378ee0286d59a86d` | 26.6, 27.6 |
+| production | `647a77ff34911148` | 18.8, 18.5 |
+| accelerated | `20b0af5aac5c8976` | 14.9, 17.3 |
+| selective | `7baaa79046084b48` | 29.2, 27.7 |
+
+`checkpoints/town` continues on all three days, but its pack, checkpoints and next days (`077247fd5f472554` to `28dbc039252a6742`, `41bc26bcbc3de8d3` to `bb14a55c6007b430`, `9e46a1f2313ebb49` to `3ba18459dd6fb05d`) are not those of
+`experiments/checkpoints.tsv`: the manifest was last recorded before the canon campaign changed the pack.

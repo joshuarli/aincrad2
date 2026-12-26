@@ -1,0 +1,9 @@
+measure	change	reference	±	clear	accelerated	±	clear	agrees
+levels	up	59.8	17.4	yes	43.9	33.6	yes	yes
+levels	level	-4.6	9.3	-	1.5	8.7	-	-
+deaths	up	-10.5	3.3	yes	-5.7	3.1	yes	yes
+deaths	level	8.5	3.3	yes	6.0	9.4	-	yes
+
+levels: 1 clear effects, 1 agree, false promotions: none: not tested
+deaths: 2 clear effects, 2 agree, false promotions: none: not tested
+simulation time a world: reference 30.6 s, accelerated 21.4 s

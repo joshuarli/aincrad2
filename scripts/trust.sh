@@ -3,7 +3,10 @@
 # The rule, the worlds and the changes are in experiments/trust/README.md, written before any run.
 #
 #   scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME] [--changes FILE]
+#   scripts/trust.sh OUT ACCELERATED.kdl --study STUDY.json
 #
+# A study (experiments/trust/README.md, "Certificates") says the seeds and changes itself. OUT then holds the worlds of one
+# program, pack and profile, and the verdict comes with its certificates.
 # ACCELERATED.kdl patches the tuning into the accelerated profile. OUT/PROFILE/ARM holds each
 # finished arm and is kept, so an interrupted call goes on where it stopped. One world runs at a
 # time. WORLDLAB names a program to use instead of building one.
@@ -11,14 +14,15 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-usage() { echo "usage: scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME] [--changes FILE]" >&2; exit 2; }
+usage() { echo "usage: scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME] [--changes FILE] | --study STUDY.json" >&2; exit 2; }
 [ $# -ge 2 ] || usage
 out=$1 accelerated=$2; shift 2
-seeds=201..208 only= changes=experiments/trust/interventions.tsv
+seeds=201..208 only= changes=experiments/trust/interventions.tsv study=
 while [ $# -gt 0 ]; do
   case $1 in
     --seeds) seeds=${2:-}; shift 2 || usage;;
     --changes) changes=${2:-}; shift 2 || usage;;
+    --study) study=${2:-}; [ -f "$study" ] || usage; shift 2;;
     --only) only=,${2:-},; shift 2 || usage;;
     *) usage;;
   esac
@@ -30,6 +34,12 @@ else
   worldlab=${CARGO_TARGET_DIR:-target}${CARGO_BUILD_TARGET:+/$CARGO_BUILD_TARGET}/iteration/worldlab
 fi
 export A2_WORKERS=1
+if [ -n "$study" ]; then
+  seeds=$(jq -r '.seeds.confirmation | join(",")' "$study") changes=$(jq -r .changes "$study")
+  jq -e '.worlds == {players: 500, floors: 10, grown_days: 0, days: 15}' "$study" >/dev/null || { echo "scripts/trust.sh runs 500 people on 10 floors for 15 days from the first morning; $study asks for others" >&2; exit 2; }
+  cmp "$accelerated" "experiments/$(jq -r .candidate "$study")-profile.kdl"
+  "$worldlab" trust begin "$study" "$out"
+fi
 mkdir -p "$out/patches" "$out/reference" "$out/accelerated"
 
 arms=$'unchanged\tnone\t'$'\n'$(grep -v '^#' "$changes")
@@ -74,4 +84,5 @@ for arm in "$out"/reference/* "$out"/accelerated/*; do
     }' "$arm/metrics.csv"
 done >"$out/worlds.tsv"
 
-awk -F'\t' -v titles="levels deaths col kept careers" -v worse="-1 1 -1 -1 0" -f scripts/trust.awk "$out/worlds.tsv" | tee "$out/verdict.tsv"
+if [ -n "$study" ]; then "$worldlab" trust judge "$out"
+else "$worldlab" trust table "levels:fewer deaths:more col:fewer kept:fewer careers:neither" "$out/worlds.tsv" | tee "$out/verdict.tsv"; fi

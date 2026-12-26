@@ -1,0 +1,14 @@
+# name<TAB>domain it is aimed at<TAB>tuning lines, as in interventions-late.tsv. For whether people change what they do.
+control-gate	none	gate-fee 6
+control-repair	none	npc-repair-fee 21
+margin-none	careers	career-margin 0
+careers-settled	careers	career-margin 400
+review-once	careers	career-reviews 1
+review-long	careers	career-reviews 10
+skill-much	careers	combat-skill-gain 60
+skill-slower	careers	combat-skill-gain 4
+slots-dear	careers	curve slot-cost 0 0 1000 -3000
+drift-none	careers	trait-drift-limit 0
+drift-wide	careers	trait-drift-limit 500; trait-drift-significance 20
+traits-flat	careers	curve linear 0 500 1000 500
+contraries-flat	careers	curve inverse 0 500 1000 500

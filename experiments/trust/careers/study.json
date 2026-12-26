@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "name": "young-careers",
+  "version": 1,
+  "candidate": "accelerated",
+  "class": "tuning",
+  "worlds": {
+    "players": 500,
+    "floors": 10,
+    "grown_days": 0,
+    "days": 15
+  },
+  "seeds": {
+    "development": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "confirmation": [
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607,
+      608
+    ],
+    "reserve": [
+      10601,
+      10602,
+      10603,
+      10604,
+      10605,
+      10606,
+      10607,
+      10608
+    ]
+  },
+  "changes": "experiments/trust/interventions-careers.tsv",
+  "measures": [
+    {
+      "name": "levels",
+      "domain": "progression",
+      "worse": "fewer",
+      "withheld": "this corpus asks about careers alone"
+    },
+    {
+      "name": "deaths",
+      "domain": "mortality",
+      "worse": "more",
+      "withheld": "this corpus asks about careers alone"
+    },
+    {
+      "name": "col",
+      "domain": "wealth",
+      "worse": "fewer",
+      "withheld": "this corpus asks about careers alone"
+    },
+    {
+      "name": "kept",
+      "domain": "commitments",
+      "worse": "fewer",
+      "withheld": "this corpus asks about careers alone"
+    },
+    {
+      "name": "careers",
+      "domain": "careers",
+      "worse": "neither"
+    }
+  ]
+}
