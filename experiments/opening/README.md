@@ -1249,6 +1249,37 @@ The first is asked of levels and not of hours this time, because levels are what
 **First two forks**, against the arms already lived for Question 40 (seed 793, day 170 to 200: 189 dead, 2.13 levels gained by levels 8 to 17; seed 797, day 102.9 to 133: 86 dead, 4.04 levels), on the same engine with only this added. It goes on by the limits of Question 40: over both pairs together at least one and a half times as many levels, no more than a tenth more dead, and in neither pair more than a fifth more dead.
 **Then a world of its own** from day 0 on the fresh seed 839, by the limits Question 40 sets for its own world.
 
+**Result: dropped alone.** Lived 2026-12-26, one worker, on the engine of the arms without it.
+
+| | Seed 793, day 170 to 200, without | with | Seed 797, day 102.9 to 133, without | with | Both, with against without |
+| --- | --- | --- | --- | --- | --- |
+| Dead | 189 | 170 | 86 | 86 | 256 against 275, 7 percent fewer |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 2.17 | 4.04 | 4.04 | 3.15 against 3.14, 1.01 times; 1.5 asked |
+
+It cost 2,465 CPU seconds, two thirds of an hour, as the arms without it were already lived.
+
+**They were told, and forgot it at once.** Twenty days in, the share who know how dangerous such a field is had hardly moved (`tmp_known`: level 11 27 percent, level 12 13, level 13 11). So it was looked up what the middle ranks of day 190 had talked of since day 180 and what they hold (`tmp_heard`; whether the partner could answer goes by what both are on day 190):
+
+| Levels | People | Want to grow stronger | Talks each in ten days | Of them with somebody who could answer | Sure of the danger of a fitting field | Fitting fields held: seen, told | Dangers held each |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 6 to 8 | 1,165 | 29% | 35.9 | 29.1 | 74% | 1,352, 895 | 29.7 |
+| 9 and 10 | 341 | 52% | 30.3 | 13.3 | 39% | 152, 142 | 37.8 |
+| 11 to 13 | 542 | 66% | 17.5 | 5.7 | 23% | 203, 10 | 39.9 |
+| 14 to 17 | 128 | 17% | 17.0 | 3.8 | 56% | 102, 0 | 40.0 |
+| 18 and up | 834 | 22% | 66.3 | 11.1 | 26% | 524, 2 | 40.0 |
+
+A person holds the danger of at most 40 places. When a 41st comes, the least sure goes. From about level 11 on all 40 are places they have stood in, held at 800 in 1,000 or better, and a stranger's word is taken at 540 at most. So hearsay about ground can't be kept at all by whoever has seen 40 places, and what fills their mind is mostly ground they have long outgrown. Asking was the wrong half of it.
+
+## Question 42: what should a full memory forget first?
+
+*Written 2026-12-26, before any run of it.*
+
+**The change** (`outgrown`, with `ask` of Question 41): when somebody already holds the danger of as many places as they can and hears of or sees one more, the first to go is ground three or more levels below them, which pays them nothing and hardly hurts them. Among such ground, and where there is none, the least sure goes as before. The bound of 40 stays, so no mind grows. It is asked together with `ask`, because neither can do anything for the middle ranks without the other: talk hardly ever turns to such a field by itself, and what is said of it is lost.
+**First whether it does what it is meant to**: five days of seed 793 from day 170. It goes on only if at least half of the people of levels 11 to 13 are then sure how dangerous some fitting field is, where 23 percent were after twenty days of `ask`. Otherwise it stops there.
+**Then the two forks of Question 41**, against the same arms and by the same limits: over both pairs together at least one and a half times as many levels gained by levels 8 to 17, no more than a tenth more dead, and in neither pair more than a fifth more dead. The five days are the start of the first of them.
+**Then a world of its own** from day 0 on the fresh seed 839, by the limits Question 40 sets for its own world.
+**What could go wrong**: the strong forget the low floors and can no longer tell beginners of them, and whoever has lost a low ground's danger may shy from walking through it. Both would show in levels 1 to 7, which are reported beside the rest.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
