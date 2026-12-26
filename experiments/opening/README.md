@@ -1061,6 +1061,32 @@ It says nothing about the price, and one thing to watch is plain: no lord turned
 
 **The two tests of a late floor's guild.** `synthetic_late_reserves` and `synthetic_late_societies` sent a guild of five to twelve against lords that have asked for twelve or more since D261. That was a fault of the tests, and they now have a guild of 24 to 48 in a world of 48. So grown they still fail on main (`346327962`): the raid gathers and comes apart before it reaches its lord. This is the fault that `setout` mends, and with it both pass. They stay as they are and fail until such a mend lands. `make mechanisms` runs them; CI does not.
 
+## Question 38: do people live longer if they run before they bleed to death?
+
+*Written 2026-12-26, before any world of it.*
+
+**What was seen first, in fights and not in worlds.** The living of a saved day, up to 40 for each of every fourth or fifth ground of their level, sent out alone in the state they were in to meet each kind and number of creatures there, eight and six times over, counted by how often a ground shows them:
+
+| | Fights | Dead | Of them bled out | Ran before they died |
+|---|---:|---:|---:|---:|
+| Grounds of level 18 to 27, seed 797 with `setout`, day 160 | 32,623 | 39 | 37 | 0 |
+| Grounds of level 20 to 46, seed 793, day 330 | 51,774 | 145 | 145 | 0 |
+
+They had 40 to 100 percent of their health left. A person binds a wound if they carry something to bind it with, and runs when their *health* is under what their boldness allows. Nothing in how anybody fights looks at blood, so whoever has no bandage left stands and strikes until they fall. A handful of people hold most of these deaths: those with a maimed hand or leg.
+
+**A fault found on the way.** A limb hurt in one fight and lost in a later one kept the first hurt's day of mending, and on that day the loss was struck off the record. After that no made limb was offered, and the stump bled as if new in every fight. One of the 76 lost limbs of the living on day 330 was in that state, and its owner had 77 of the 145 deaths. It is mended by itself.
+
+**The change** (`blood`): people who fight by a style of their own run once less than 55 percent of their blood is left and nothing they carry has stopped it; at half they would faint. Whoever fights as people ordinarily do, which is how everybody begins, goes on as before: it is something that comes with knowing one's weapon, or with a careful or upright temper. So the first month should stay as hard as it is. No creature changes, and nobody runs sooner for a wound that is bound.
+
+In the same fights as above, with it for every way of fighting: 20 die where 39 did, 19 of the 20 being one person with a maimed leg, and 983 in 1,000 are lived through by standing where 989 were.
+
+**What is asked, cheapest first, each only if the one before holds.**
+1. *The first month.* Seeds 821, 823 and 825 with 1,000 people to day 30: on average 150 to 250 dead, and floor 1 on day 23 to 35. This looks for large harm only.
+2. *The strong, and the raids that wait for them.* Seed 797 with `setout`, whose floors 10 to 24 failed for want of people coming up, goes on from its saved day 100 with `blood` until floor 24 falls or 20 days past the day it did. **It goes on if** the dead from day 100 to that fall are at least 20 percent fewer than its original's 302, so at most 241; at least 417 are ready just after it, which is what Question 37 asked; and floor 24 falls no more than ten days later than day 165.6. One world against its own past sees about a quarter, so a pass here is a reason to go on and proves nothing.
+3. *What decides.* `setout` and `blood` together from day 0 with 10,000 people on a fresh seed, 827, by the limits of Question 37, unchanged.
+
+If the second step has fewer dead and not enough ready, `blood` is asked alone. If raids lose more often because their people run, that is told and counts against it.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
