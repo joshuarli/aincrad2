@@ -953,3 +953,87 @@ Seeds 781 and 783 follow, from day 0 to 170.
 - on the first stored tenth day after floor 24 falls, no more than 15 percent fewer are ready for the next lord.
 
 The world without the change is also the third of the natural worlds that the bands' medians need.
+
+## What can a trial of 1,000 people see at all?
+
+*2026-12-26. No new worlds. A finding about our own tests, and at its end a proposed rule for the next ones. It changes no verdict: a dropped change comes back only by a new question on new worlds.*
+
+**How much equal worlds differ.** The five unchanged worlds under today's rules (engine of D261 and after, reference, day 0 to 170) differ in nothing but their seed:
+
+| Seed | Dead from day 120 to 170 | Floors by day 170 | Ready on day 170 | Dead by day 30 |
+|---|---:|---:|---:|---:|
+| 781 | 99 | 22 | 113 | 182 |
+| 783 | 80 | 22 | 136 | 187 |
+| 787 | 65 | 19 | 150 | 195 |
+| 789 | 68 | 20 | 135 | 206 |
+| 791 | 95 | 23 | 101 | 152 |
+| **Mean** | 81 | 21.2 | 127 | 184 |
+| **Spread (standard deviation)** | 15, or 19% | 1.6, or 8% | 20, or 15% | 20, or 11% |
+| **The spread may truly be** (95%) | 9 to 44 | 1.0 to 4.7 | 12 to 57 | 12 to 58 |
+
+Five worlds tell the spread only to within a factor of 0.6 to 2.9, so every figure below is about right and not exact, and is more likely to flatter small trials than to wrong them.
+
+**A pair is not a pair.** A changed world soon goes its own way, and then its seed says nothing about it. Over the eight pairs we have, a world's late dead go with those of its unchanged twin at 0.3, its floors at 0.1 and its ready at 0.0, where 1 would be a true pair. So the twin takes no chance away, and a changed world may as well be read against every unchanged world under the same rules.
+
+**The least change that is seen four times in five** (t-test, 5% two-sided, the spread above):
+
+| Worlds | Late dead | Floors | Ready | Dead by day 30 |
+|---|---:|---:|---:|---:|
+| 2 beside 2 | 106% | 9 | 87% | 62% |
+| 3 beside 3 | 58% | 5 | 48% | 34% |
+| 4 beside 4 | 45% | 4 | 37% | 26% |
+| 6 beside 6 | 34% | 3 | 28% | 20% |
+| 3 beside the 5 we keep | 47% | 4 | 38% | 27% |
+| 4 beside 10 kept | 34% | 3 | 28% | 20% |
+
+**The old rule** asks for a quarter fewer late dead, at most one floor fewer in all and as many ready. Drawn 20,000 times or more for each case, over the spread above and one 1.7 times as wide, and with late dead, floors and ready going together not at all, half or as closely as in the five worlds:
+
+| It passes when | 2 pairs | 3 pairs | 4 pairs | 6 pairs |
+|---|---:|---:|---:|---:|
+| the change does nothing | 0.1 to 6% | 0 to 4% | 0 to 3% | 0 to 2% |
+| a quarter fewer truly die late | 8 to 17% | 8 to 16% | 7 to 15% | 7 to 15% |
+| 40% fewer die late and 20% more are ready | 29 to 52% | 33 to 55% | 36 to 56% | 39 to 57% |
+
+So a pass is hardly ever luck, and a miss says almost nothing. **More worlds do not mend it.** Its line stands where the hoped-for effect is, so a change that does just what is asked falls under it half the time, and "as many ready" alone fails half of all changes that leave the ready as they are.
+
+**Which sums are better read on the same floors.** From the saved floors of Question 24's six worlds, three unchanged and three with `mend`, spread within each arm:
+
+| | On the same days | On the same floors |
+|---|---:|---:|
+| Ready | 18% (day 170) | **5% (when floor 14 falls), 9% (floor 18)** |
+| Dead | 19% (day 120 to 170) | 38% (from floor 10 to 18) |
+
+- **Ready: on the same floor.** Two to three times steadier, because day 170 finds one world at floor 19 and another at 23. Three worlds beside three would then see 15 to 28 percent and not 48.
+- **Late dead: not simply on the same floors.** Between two floors fewer die, and a world that is held up at one floor counts all those days. But a world that has climbed further has lost more: over the five, about 8 more late dead for each floor (they go together at 0.9). At the floors each reached, `mend`'s worlds would have 71, 80 and 55 late dead if nothing had changed, and had 76, 76 and 57. So late dead must be read beside the floors reached, never alone. Five worlds are too few to correct by.
+- **Counting longer helps a little:** the dead from day 100 on spread by 14%, and those from day 30 on by 13%.
+- The two bands of the opening are read by day, as canon gives them, and need nothing else.
+
+**Past verdicts on 1,000 people that were no more than chance either way.** Means of the changed worlds against the five, or against their own two where the rules were older, always with the spread of the five:
+
+| Question | What it said | What the worlds can say |
+|---|---|---|
+| 11, `hurt` against `all` | not kept, 193 dead to 167 | nothing either way (p 0.3, by its own four worlds) |
+| 20, `weekly` | dropped, 21% fewer late dead, four floors fewer | late dead nothing (p 0.17), floors nothing (p 0.3) |
+| 21, `mend` | missed by four deaths, 23.5% fewer | nothing (p 0.14), and a pass by five deaths would have said no more |
+| 22, `toll` | did not look like passing, 111 to 117 | nothing: one world |
+| 24, `mend` again | dropped, 8% fewer late dead, 15% more ready | nothing (p 0.3 and 0.2) |
+| 27, `ramp`, which **passed** | a quarter fewer late dead, 47% more ready | nothing sure for either (p 0.11 each). Nine floors fewer fell, and that is likely real (p 0.05). It is in the game for the lords, which the world of 10,000 in Question 28 bore out, and not for the lives |
+| 29, asked again | missed on the ready, 190 to 249 | late dead and floors nothing; ready p 0.08 against all five, a hint of harm |
+| 32 and 33, `stay` and its kin, one world each | stopped on the ready, 69 and 81 | the same hint (p 0.05 and 0.10). Late dead nothing (p 0.13 and 0.6) |
+
+The three of Questions 29, 32 and 33 are changes to how companies wait and gather, and all four of their worlds have fewer ready than any of the five unchanged. Taken as one group, 85 ready against 127, that is p 0.01, though the group was made after seeing them. So it is the one thing in this list worth asking again.
+
+**Verdicts that stand by themselves:** the first fix of Question 11 (88 and 79 dead where 289 and 261 were), `guide` in Question 17 (384 dead by day 30, ten times the spread off), `fields` in Question 18 (seven floors fewer in its one world), Question 26 (nine floors fewer in its one world), and `warn` in Question 25 (141 late dead, p 0.02, though from one world and picked by its result). Question 5 fails on floors by two in two worlds; how much the first 60 days differ between equal worlds is not measured here.
+
+**Proposed rule for small trials.** *Proposed only. It becomes the rule once the canon campaign has agreed.*
+
+> **A trial of 1,000 people looks for harm and for large effects. It ends in one of three words, *better*, *worse* or *not seen*, and *not seen* is no verdict on the change.**
+>
+> 1. One sum is named before the runs as the one that decides, with the size of change hoped for. If the table above says that the worlds planned would not see that size four times in five, no small trial is run: the question goes to a fork of a large world, to fights fought again, or to a pair of 10,000.
+> 2. At least three changed worlds on fresh seeds, read against **every** unchanged world under the same rules, five or more. Unchanged worlds are kept and added to for as long as the rules stay the same.
+> 3. *Better* or *worse* is a t-test at 5%, two-sided, on that sum, with the spread of all the worlds in the trial. Every other sum may only stop the change, and only when it is *worse* by the same test at 1%. A sum that is merely a little lower stops nothing.
+> 4. The ready are counted when a floor named beforehand falls and not on day 170. Late dead are always shown beside the floors reached.
+> 5. A trial may be stopped early only by an opening outside canon's bands on average, or by a changed world further from the mean of the unchanged than four times their spread.
+> 6. After *not seen* the change lands or not on what it was made for, measured there, and the record says so.
+
+What it costs: a change that saves a quarter of late lives cannot be shown by any small trial we can afford (about 10 worlds a side). That was as true under the old rule, which did not say so.
