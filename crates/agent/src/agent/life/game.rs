@@ -88,12 +88,12 @@ pub(in crate::agent) fn stalking_ground(view: &Deliberation, content: &Content) 
     stalking_grounds(view, content).map(|(place, walk, worth)| (mul_div(worth, bout, bout + walk), std::cmp::Reverse(walk), std::cmp::Reverse(place))).max().map(|(_, _, place)| place.0)
 }
 /// Whether there is any such field: asked by everyone who weighs stalking, where only who goes needs the best.
-pub(in crate::agent) fn has_stalking_ground(view: &Deliberation, content: &Content) -> bool { stalking_grounds(view, content).next().is_some() }
+pub(in crate::agent) fn has_stalking_ground(view: &Deliberation, content: &Content) -> bool { view.any_stalking_ground(|| stalking_grounds(view, content).next().is_some()) }
 /// The fields the person knows of, dares, has a route to and would earn at, with the walk there and what an hour there is worth.
 fn stalking_grounds<'a>(view: &'a Deliberation, content: &'a Content) -> impl Iterator<Item = (LocationId, i64, i64)> + 'a {
-    let mut places: Vec<LocationId> = content.game.iter().map(|game| game.location).collect();
-    places.sort_unstable(); places.dedup();
-    places.into_iter().filter(|place| content.locations[place.index()].kind == LocationKind::Field && knows_location(view, content, *place) && risk(view, content, *place) <= 0)
+    // Few fields of a hundred floors are known to anyone, so what they know is gone over rather than all that holds game.
+    view.known_locations(content).iter().copied().filter(|place| content.locations.get(place.index()).is_some_and(|location| location.kind == LocationKind::Field)
+            && content.game.iter().any(|game| game.location == *place) && risk(view, content, *place) <= 0)
         .filter_map(|place| {
             let walk = if place == view.me.location { 0 } else { i64::from(route(view, content, place)?.1) };
             let worth = hour_worth(view, content, place);

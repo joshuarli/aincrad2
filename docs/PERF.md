@@ -1069,6 +1069,10 @@ Instructions are counted because seconds were no help: seven to ten rounds side 
 **One look at daily life a turn.** What daily life offers a person was worked out twice in most turns, once to choose what to do and once for what to do in passing. It is now kept for the turn (`Chores`), but for looking for a home and seeing to the body, whose askings are counted.
 Two hours of day 330 of the great world (seed 793, from four in the morning), five rounds side by side: 37.6 s in all before and 35.8 after, with the same hash.
 
+**Reasons once, and places for the turn.** A review writes down why each goal was taken up or let go. For each goal it weighed every career anew, from an empty start, to say what speaks for the one the goal comes from. The goals of one review now share one such look and all the turn has worked out before.
+That is 4.8 percent of all instructions. The best grounds to hunt, train, fish and stalk, the way up and the kitchen are kept for the whole turn, where the review and the choice each sought them: another 0.7. And whether there is a field worth stalking at all is asked once a turn, of the fields the person knows and not of every field with game: 1.8. On the same hour of 1,000 people as above: 1,402 million, 1,392 with the places, 1,325 with the reasons, 1,300 with all three, and the same hash.
+What did not pay: looking at the water where one stands before the others (52.8 s in all against 52.4, seven rounds). And one thing to know when timing: the first day after a restore packs the records of all the dead again, 4 percent of that day, which a run that goes on does not pay.
+
 **Who the time goes to.** The day takes 78,658 decisions, 12.4 for each living person at 0.61 ms, and those are 47.8 of the 58 s. The rest is fights, events and the day's turn.
 
 | Levels | Living | Decisions | Time |

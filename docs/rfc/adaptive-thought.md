@@ -45,6 +45,7 @@ The register shared, the roads remembered and one sum of cooking worked out once
 Then a fourth way showed itself, which belongs before the others: **ask only what the thought needs**. Weighing a plan needs to know whether there is a water to fish, not which is best. Stopping at the first took 12 percent of all instructions.
 
 And the plainest of all: **do not ask twice in one breath**. A turn asked daily life what it wants before it chose what to do, and asked again for what to do in passing beside it. Nothing had changed in between, so one look now serves both, about 4 percent of the time.
+So does a turn's review, which asked what speaks for a career once for each goal it took up or let go, from nothing each time. One look for all of them, on top of what the turn already knows, took 4.8 percent; keeping the best places for a turn, 0.7.
 One that did not pay: news for a friend who was already told today was worked out and thrown away. Leaving it out keeps the hash and saves nothing that can be seen, because some friend nearly always has yet to be told, and one is enough to need the news.
 Nor did a third: whoever does several things in one turn looks around anew before each of them. Letting the later ones go by the turn's first look
 was timed beside the present way (two hours of day 330 of the great world, five rounds): 35.6 s in all and 35.4, so nothing. It also changed the world, since what somebody has just done alters what the next act finds.

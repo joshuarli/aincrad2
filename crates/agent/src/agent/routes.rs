@@ -308,7 +308,7 @@ pub fn travel_minutes_view(view: &AgentView<'_>, content: &Content, target: Loca
 }
 
 pub(super) fn hunting_zone(view: &Deliberation, content: &Content, safest: bool) -> Option<LocationId> {
-    *view.hunting_zone[usize::from(safest)].get_or_init(|| {
+    *view.cache().hunting_zone[usize::from(safest)].get_or_init(|| {
         view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss)
             .filter_map(|l| {
                 let danger = zone_danger(view, content, l.id)?;
@@ -331,7 +331,7 @@ pub(super) fn training_share(view: &Deliberation, content: &Content, location: L
 }
 
 pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
-    *view.training_zone.get_or_init(|| {
+    view.training_ground(|| {
         view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
             .filter_map(|location| {
                 if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
@@ -509,7 +509,13 @@ pub(super) fn dungeon_goal_priority(view: &AgentView<'_>, content: &Content) -> 
 /// Town travel reveals onward public routes without requiring a wilderness action.
 /// Examined ground with known danger cannot hide a frontier that still needs training.
 pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
-    *view.frontier.get_or_init(|| frontier_among(view, content, |_| true))
+    let (place, ascents) = view.cache().frontier.get_or_init(|| {
+        let mut ascents = Vec::new();
+        (frontier_seen(view, content, |_| true, |result| ascents.push(result)), ascents)
+    });
+    // Each look at the person counts the floors above once, whoever did the looking.
+    if !view.ascent_counted.replace(true) { for result in ascents { view.note(crate::instrumentation::Stage::AscentCandidate, None, *result); } }
+    *place
 }
 
 /// The frontier on the floor of the boss the person means to see fall: where the way to its room is still to be found,
@@ -522,18 +528,23 @@ pub(super) fn boss_frontier(view: &Deliberation, content: &Content) -> Option<Lo
 }
 
 pub(super) fn frontier_among(view: &Deliberation, content: &Content, within: impl Fn(LocationId) -> bool) -> Option<LocationId> {
+    frontier_seen(view, content, within, |result| view.note(crate::instrumentation::Stage::AscentCandidate, None, result))
+}
+
+/// The frontier among some places, telling `ascended` of each place above this floor whether it would do.
+fn frontier_seen(view: &Deliberation, content: &Content, within: impl Fn(LocationId) -> bool, mut ascended: impl FnMut(Result<(), crate::instrumentation::Reason>)) -> Option<LocationId> {
         let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
         view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && within(l.id))
             .filter_map(|l| {
-                use crate::instrumentation::{Stage,Reason as R};
+                use crate::instrumentation::Reason as R;
                 let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);
-                let denied=|reason|{if ascent {view.note(Stage::AscentCandidate,None,Err(reason));}None};
+                let mut denied=|reason|{if ascent {ascended(Err(reason));}None};
                 if information_gain(view,content,l.id)==0 {return denied(R::NoNeed);}
                 if risk(view,content,l.id)>0 {return denied(R::Risk);}
                 if l.id==view.me.location&&view.last_outcome.as_ref().is_some_and(|outcome|matches!(outcome.action,Action::Explore)) {return denied(R::NoNeed);}
                 let Some((_,distance))=route(view,content,l.id) else {return denied(R::UnknownRoute);};
-                if ascent {view.note(Stage::AscentCandidate,None,Ok(()));}
+                if ascent {ascended(Ok(()));}
                 Some((explored(l.id),distance,visited(l.id),zone_danger(view,content,l.id).is_some(),l.id))
             })
             .min().map(|(_, _, _, _, id)| id)

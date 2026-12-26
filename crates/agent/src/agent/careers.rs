@@ -18,7 +18,10 @@ pub(super) fn known_locations(view: &AgentView<'_>, content: &Content) -> i32 {
 }
 
 pub fn career_reasons_view(view: &AgentView<'_>, content: &Content, career: CareerId) -> Vec<Reason> {
-    let view = &Deliberation::new(view, content);
+    career_reasons(&Deliberation::new(view, content), content, career)
+}
+
+fn career_reasons(view: &Deliberation, content: &Content, career: CareerId) -> Vec<Reason> {
     top_reasons(career_candidates(view, content).into_iter().find(|candidate| candidate.id == career.0)
         .map_or_else(Vec::new, |candidate| candidate.terms))
 }
@@ -85,9 +88,25 @@ pub(crate) fn goal_completed(view: &Deliberation, content: &Content, goal: &Goal
 
 /// Origin references survive later method choices; stored plan terms explain the chosen work.
 pub fn goal_reasons_view(view: &AgentView<'_>, content: &Content, goal: &GoalStatus) -> Vec<Reason> {
-    let view = &Deliberation::new(view, content);
+    goal_reasons(&Deliberation::new(view, content), goal, &mut |career| career_reasons_view(view, content, career))
+}
+
+/// [`goal_reasons_view`] of each of several goals that one review took up or let go. They share what `cache` holds of the review, and what
+/// speaks for the career they come from is asked once.
+pub fn reasons_of_goals<'g>(view: &AgentView<'_>, content: &Content, goals: impl IntoIterator<Item = &'g GoalStatus>, cache: &DeliberationCache) -> Vec<Vec<Reason>> {
+    let view = &Deliberation::counted_cached(view, content, None, cache);
+    let mut asked: Vec<(CareerId, Vec<Reason>)> = Vec::new();
+    goals.into_iter().map(|goal| goal_reasons(view, goal, &mut |career| {
+        if let Some((_, reasons)) = asked.iter().find(|(before, _)| *before == career) { return reasons.clone(); }
+        let reasons = career_reasons(view, content, career);
+        asked.push((career, reasons.clone()));
+        reasons
+    })).collect()
+}
+
+fn goal_reasons(view: &Deliberation, goal: &GoalStatus, of_career: &mut dyn FnMut(CareerId) -> Vec<Reason>) -> Vec<Reason> {
     let mut reasons = match &goal.origin {
-        GoalOrigin::Career(career) => career_reasons_view(view, content, *career),
+        GoalOrigin::Career(career) => of_career(*career),
         GoalOrigin::Event(event) => vec![Reason { reference: ReasonRef::Event(*event), weight: goal.priority }],
         GoalOrigin::Commitment(commitment) => vec![Reason { reference: ReasonRef::Commitment(*commitment), weight: goal.priority }],
         GoalOrigin::Relationship(player) => view.relationships.with(*player)
@@ -829,5 +848,21 @@ mod tests {
         assert_eq!(best_smith(&subjective(&actor,&mut content), &content), Some(PlayerId(1)), "someone else known to be a smith is who they go to");
         actor.relationships[0].dead = true;
         assert_eq!(best_smith(&subjective(&actor,&mut content), &content), None, "nobody goes to the dead");
+    }
+
+    #[test]
+    fn goals_asked_about_together_have_the_reasons_each_has_alone() {
+        let mut content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let mut goals: Vec<_> = actor.mind.goals.iter().cloned().collect();
+        let from_career = goals.first().expect("the career offers a goal").clone();
+        goals.push(GoalStatus { origin: GoalOrigin::Relationship(PlayerId(1)), ..from_career.clone() });
+        goals.push(GoalStatus { target: from_career.target + 1, ..from_career });
+        let seen = subjective(&actor, &mut content);
+        let cache = DeliberationCache::default();
+        let together = reasons_of_goals(&seen, &content, &goals, &cache);
+        assert!(together.iter().any(|reasons| !reasons.is_empty()));
+        assert_eq!(together, goals.iter().map(|goal| goal_reasons_view(&seen, &content, goal)).collect::<Vec<_>>());
     }
 }

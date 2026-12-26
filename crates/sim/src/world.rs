@@ -590,9 +590,10 @@ impl World {
             let transitions:Vec<_>=goal_transitions.into_iter().map(|transition|{
                 let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>(ChronicleName::GoalAdopted,goal),crate::agent::GoalTransition::Achieved(goal)=>(ChronicleName::GoalAchieved,goal),crate::agent::GoalTransition::Abandoned(goal)=>(ChronicleName::GoalAbandoned,goal)};
                 if kind==ChronicleName::GoalAdopted&&self.content.runtime.goal_name(goal.kind)==Some(a2_content::runtime::GoalName::ClearBoss) {diagnostics.note(crate::instrumentation::Stage::BossDesired,crate::agent::standing_boss(&view,&self.content).map(|boss|boss.id),Ok(()));}
-                let reasons=crate::agent::goal_reasons_view(&view,&self.content,&goal);
-                (kind,goal,reasons)
+                (kind,goal)
             }).collect();
+            let why=crate::agent::reasons_of_goals(&view,&self.content,transitions.iter().map(|(_,goal)|goal),&cache);
+            let transitions:Vec<_>=transitions.into_iter().zip(why).map(|((kind,goal),reasons)|(kind,goal,reasons)).collect();
             // Review restores the original mind. Keep it for passive review metrics;
             // the local perception survives recording without borrowing world state.
             let previous_mind=std::mem::take(&mut view.mind);

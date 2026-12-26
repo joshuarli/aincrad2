@@ -256,7 +256,7 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
 /// food that keeps. A hungry cook, a table, a contest and a counter all ask this in one decision, and
 /// their purses alone tell their answers apart, so the kitchen is looked over once.
 pub(in crate::agent) fn dishes<'v>(view: &'v Deliberation, content: &Content, within: u32, keeps: bool) -> impl Iterator<Item = &'v Cooking> {
-    view.kitchen[usize::from(keeps)].get_or_init(|| cookings(view, content, u32::MAX, &|recipe| makes_dish(content, recipe, keeps)))
+    view.cache().kitchen[usize::from(keeps)].get_or_init(|| cookings(view, content, u32::MAX, &|recipe| makes_dish(content, recipe, keeps)))
         .iter().filter(move |cooking| cooking.cost <= within)
 }
 

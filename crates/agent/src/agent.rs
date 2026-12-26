@@ -41,7 +41,7 @@ use actions::*;
 use craft::*;
 pub use craft::{missing_material, kept_for, materials_for, recipe_cost};
 pub use routes::{travel_minutes_view,boss_navigation_facts_view};
-pub use careers::{career_reasons_view,goal_reasons_view,trace_view,review_view,review_with_cause_view,review_with_transitions_view};
+pub use careers::{career_reasons_view,goal_reasons_view,reasons_of_goals,trace_view,review_view,review_with_cause_view,review_with_transitions_view};
 pub use careers::{raid_review_probe,pursue,PursuitState,PursuitStep};
 pub use actions::{decide_view,decide_with_evidence_view,belief_uses_view};
 pub use life::Candidate;
@@ -133,6 +133,22 @@ pub struct DeliberationCache {
     pub(in crate::agent) safe_town: [OnceCell<Option<LocationId>>; 2],
     pub(in crate::agent) means: OnceCell<life::Means>,
     stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
+    /// The places and waters a decision goes back to. They rest on nothing of the mind a review may change.
+    frontier: OnceCell<(Option<LocationId>, Vec<Result<(), crate::instrumentation::Reason>>)>,
+    /// By whether the safest zone was asked for.
+    hunting_zone: [OnceCell<Option<LocationId>>; 2],
+    /// Beside the grounds the person had already worked out when it was asked, which a review may add to.
+    training_zone: std::cell::RefCell<Vec<(Vec<UnproductiveTrainingStatus>, Option<LocationId>)>>,
+    /// Whether a water the person knows has a line they could work with each bait asked about.
+    workable_baits: std::cell::RefCell<Vec<(a2_base::ids::ItemKindId, bool)>>,
+    /// The water most worth a bout of fishing, by whether the great fish is what is sought, once asked.
+    fishing_waters: [OnceCell<Option<a2_base::ids::WaterId>>; 2],
+    /// Whether there is any such water, once asked.
+    waters_within_reach: [OnceCell<bool>; 2],
+    /// Whether there is a field worth stalking, once asked.
+    stalking_ground_known: OnceCell<bool>,
+    /// What the person could cook where they stand if money were no object, by whether it is to keep, once asked.
+    kitchen: [OnceCell<Vec<life::making::Cooking>>; 2],
     /// For the career the person came with, and for the one a review may leave them in.
     craft: [OnceCell<CraftAnswers>; 2],
 }
@@ -165,18 +181,8 @@ pub struct Deliberation<'a, 'v> {
     uncounted:std::cell::Cell<bool>,
     content: &'a Content,
     cache: CacheRef<'a>,
-    frontier: OnceCell<Option<LocationId>>,
-    training_zone: OnceCell<Option<LocationId>>,
-    /// By whether the safest zone was asked for.
-    hunting_zone: [OnceCell<Option<LocationId>>; 2],
-    /// Whether a water the person knows has a line they could work with each bait asked about.
-    workable_baits: std::cell::RefCell<Vec<(a2_base::ids::ItemKindId, bool)>>,
-    /// The water most worth a bout of fishing, by whether the great fish is what is sought, once asked.
-    fishing_waters: [OnceCell<Option<a2_base::ids::WaterId>>; 2],
-    /// Whether there is any such water, once asked.
-    waters_within_reach: [OnceCell<bool>; 2],
-    /// What the person could cook where they stand if money were no object, by whether it is to keep, once asked.
-    kitchen: [OnceCell<Vec<life::making::Cooking>>; 2],
+    /// Whether this look at the person has counted what stands between them and the floors above.
+    ascent_counted: std::cell::Cell<bool>,
     /// What daily life would have them do, once asked: a turn asks before it settles on its action and again beside it.
     chores: OnceCell<life::Chores>,
 }
@@ -191,14 +197,12 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     }
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Owned(Box::default()),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()], chores: OnceCell::new() }
+            ascent_counted: std::cell::Cell::new(false), chores: OnceCell::new() }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     pub fn counted_cached(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>,cache:&'a DeliberationCache)->Self {
         Deliberation { observation, diagnostics, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Borrowed(cache),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()], chores: OnceCell::new() }
+            ascent_counted: std::cell::Cell::new(false), chores: OnceCell::new() }
     }
     #[inline]
     pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}
@@ -234,20 +238,30 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     /// Whether a known water has a line taking `bait` that the person could work, reckoned
     /// once for each bait the deliberation asks about.
     pub(crate) fn workable_bait(&self, bait: a2_base::ids::ItemKindId, reckon: impl FnOnce() -> bool) -> bool {
-        if let Some(&(_, workable)) = self.workable_baits.borrow().iter().find(|(held, _)| *held == bait) { return workable; }
+        if let Some(&(_, workable)) = self.cache().workable_baits.borrow().iter().find(|(held, _)| *held == bait) { return workable; }
         let workable = reckon();
-        self.workable_baits.borrow_mut().push((bait, workable));
+        self.cache().workable_baits.borrow_mut().push((bait, workable));
         workable
+    }
+    /// The best ground to train on, reckoned once for as long as the person has worked out no more of them.
+    fn training_ground(&self, reckon: impl FnOnce() -> Option<LocationId>) -> Option<LocationId> {
+        let (held, worked_out) = (&self.cache().training_zone, &self.observation.mind.unproductive_training);
+        if let Some((_, ground)) = held.borrow().iter().find(|(before, _)| before == worked_out) { return *ground; }
+        let ground = reckon();
+        held.borrow_mut().push((worked_out.clone(), ground));
+        ground
     }
     /// The water a bout of fishing would go to, reckoned once for each kind of bout.
     pub(crate) fn fishing_water(&self, named: bool, reckon: impl FnOnce() -> Option<a2_base::ids::WaterId>) -> Option<a2_base::ids::WaterId> {
-        *self.fishing_waters[usize::from(named)].get_or_init(reckon)
+        *self.cache().fishing_waters[usize::from(named)].get_or_init(reckon)
     }
     /// Whether any water is worth a bout, which is cheaper to say than which is worth it most.
     pub(in crate::agent) fn any_fishing_water(&self,named:bool,seek:impl FnOnce()->bool)->bool {
         let at=usize::from(named);
-        self.fishing_waters[at].get().map_or_else(||*self.waters_within_reach[at].get_or_init(seek),Option::is_some)
+        let held=self.cache();held.fishing_waters[at].get().map_or_else(||*held.waters_within_reach[at].get_or_init(seek),Option::is_some)
     }
+    /// Whether a field is worth stalking for the person at all, sought once a turn.
+    pub(in crate::agent) fn any_stalking_ground(&self,seek:impl FnOnce()->bool)->bool {*self.cache().stalking_ground_known.get_or_init(seek)}
     /// `craft::has_wares`, reckoned once for the decision.
     pub(crate) fn has_wares(&self) -> bool { *self.craft().wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
     pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
