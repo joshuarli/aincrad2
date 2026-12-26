@@ -269,11 +269,25 @@ One miss is enough by the rule, so **neither profile there is may stand for a wo
 
 **What this rule did not ask.** Both profiles were set beside the original's own figures, which is what a question with fixed limits needs. Most questions set a changed world beside an unchanged one, and what both arms lean by in the same way falls out of the difference. That is another claim, and it needs its own rule and its own pairs, whose verdict in production is known, before any profile is used for it.
 
+### The selective twin of seed 793: it fails the same way
+
+*2026-12-26, engine 555130ac7, from the saved day 90, on a second machine; cut off on day 135 and gone on from its saved day 130.*
+
+| | Selective twin | Original | Allowed | |
+|---|---:|---:|---:|---|
+| Floor 24 falls | day 178.7 | 168.8 | 10 days | just kept |
+| Dead from day 90 to that fall | 430 | 396 | 15% | kept |
+| Ready just after it | 587 | 416 | 15% | **missed**, 41% more |
+
+It is even with its original to floor 15 (day 119.7 and 119.5) and falls behind after. So both twins lean one way: many more strong people, slower floors, about as many dead.
+
+**Where the days go** (seed 797, floors 14 to 22, `raid_funnel`): from the fall of one floor to the first call for a raid on the next 3.1 days in the twin and 3.0 in the original; from that call to the fall 2.5 and 2.0, and then one floor where 67 calls went out in 13 days and no more than seven people came to any. Floors are found as fast. It is raids that gather later.
+
 ### May a cheap pair speak for the difference between two arms?
 
 *Written 2026-12-26, before the second arm of any cheap pair was run.*
 
-**The pair.** Two accelerated twins of seed 797, one of its world with `setout` and one of its unchanged world (Question 36). Both start from the saved day 110, the last one before the climb of either that is still stored for both, and live until floor 24 falls, or day 209.
+**The pair.** Two accelerated twins of seed 797, one of its world with `setout` and one of its unchanged world (Question 36). Both start from the saved day 110, the earliest from day 100 on that is still stored for both, and live until floor 24 falls, or day 209.
 The `setout` twin above began on day 100 and had lived ten accelerated days by then, so it is not used: that arm is lived again from day 110. Each arm runs on the engine its world was made with.
 In production the two worlds gave the verdict of [Question 37](../opening/README.md#the-pair-of-seed-797): floor 24 sooner, the dead within the limit, the ready short of theirs.
 

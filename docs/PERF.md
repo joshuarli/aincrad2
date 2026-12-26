@@ -1176,21 +1176,56 @@ And how risky a place seems depends on the walk only where its danger is unknown
 
 **Long runs are worth a `release` build.** It takes about six minutes to make and a day of this world about a tenth less time to run (a small part of the last row is its three mends), more than small worlds gain, so it pays for itself after an hour of simulation. Everything short stays with `iteration`.
 
+### How much is asked again for nothing
+
+*2026-12-26. Every decision of the baseline day written down as it was made: 61,718, the same as without writing them down. Making and carrying them out took 25.9 s of it.*
+
+| | Decisions | End in waiting | Were waiting, do nothing else, wait again | Stand by silently while a leader acts |
+|---|---:|---:|---:|---:|
+| Anglers | 16,026 | 4,064 | 574 | 349 |
+| Crafts | 13,980 | 3,605 | 485 | 399 |
+| Merchants and brokers | 9,769 | 3,523 | 721 | 532 |
+| Hunters | 9,500 | 3,795 | 488 | 362 |
+| Townsfolk | 6,484 | 1,291 | 199 | 140 |
+| Frontliners and scouts | 5,959 | 1,227 | 261 | 200 |
+| All | 61,718 | 17,505 | **2,728** | **1,982** |
+
+**Waiting is seldom polling.** 5,804 of the 17,505 waits ran their full six hours. About 4,540 were cut short by the companions they had joined or were joining, 3,643 were followers whose leader did something else, some 860 ended by a letter, and 2,117 were the person's last of the day.
+What only asks again and what only stands by take 1.2 s together, 3 percent of the day. An event to wait for is what most of them have already.
+
+**Nor is going on with a plan.** 11,354 decisions keep the plan in hand and do nothing in passing, in 3.7 s. Of them 5,579 take the plan's own step or the road to it, in 1.9 s, 5 percent of the day. That is the most that could be asked for nothing, not what is: each comes after an act that ended, so place, hour and strength have changed, and whether anything the choice *rests on* has was not measured.
+
+**No early test for "nothing beats waiting".** Waiting is what is left when meals, bed, bench, promises, offers and the plan have all said no, so it cannot be known before they are asked. And 13,154 of the 17,505 also do something in passing, which needs the whole look. The other 4,351 take 1.1 s.
+
+So a day's thought is spread over real turns of real days, and neither waiting nor repetition is a way to six.
+
 ### How six could add up
 
-| | What it does | Worth | Needs trust of its own? |
-|---|---|---:|---|
-| Exact work | The same world for less: ask once, ask only what is needed, share what many ask, keep what has not changed | 2, and 2.5 if everything named above halves | No, the hash proves it |
-| Beginning where the question begins | A question about floors 10 to 24 starts from the saved day floor 10 fell, and one unchanged world a seed serves every question | about 1.5 | No, but it says nothing of the opening, which stays a check of its own |
-| [A planned day](rfc/planned-day.md) for those far from the front | Levels 1 to 10 take 42,331 of the 61,718 decisions; living seven in ten of them by the morning's plan nearly halves all decisions | about 1.6 | **Yes**: fresh seeds, and an audit that gives an eighth of it back |
-| Ending when the answer cannot change | A world past its limit of deaths is stopped there | about 1.1 | No |
+*Second version, 2026-12-26. The first leaned on a cheaper profile, and both there are [failed](../experiments/trust/README.md#the-accelerated-twin-of-seed-797-it-fails).*
 
-Together that is 4.6, or 5.8 with the better exact figure. So two things can be said now:
+**One verdict is two seeds, each with a changed and an unchanged world:** 731 days of 10,000 people lived for Question 37, at 61 s each about **13 CPU-hours**. That is the 1× here.
 
-- **Exact work alone does not reach six.** If deciding cost nothing at all, the day would be 2.4 times cheaper, and 4.9 times with all the rest cut in half as well.
-- **Six needs all of it,** and the planned day has to pass its trust test. If it does not, the other three leave 3.3 to 4.1.
+| Each row on top of the one before | Days lived for one question | Hours | Against 13 | Known how |
+|---|---:|---:|---:|---|
+| As Question 37 was done | 731 | 13 | 1 | measured |
+| Today's engine, built as `release` | 731 | 9.4 | 1.4 | measured on day 360 alone; younger days are assumed to gain as much |
+| **Start where the question starts.** Both arms go on from one saved day 100, and the unchanged arms are there already | 231 | 3.0 | 4.4 | counted, not tried as a whole |
+| End when the answer cannot change any more, by a limit written before | about 210 | 2.7 | 4.8 | estimate |
+| Six wants | | 2.2 | 6 | a fifth less for a day than now: 29 s in place of 36 |
 
-These are what is hoped for and not what is measured. Each row is replaced by its measurement as it comes.
+**How 231 comes about.** Five questions share one pair of unchanged worlds: 136 days each for two changed arms from day 100 to about 168. One of the five passes and is asked again on two fresh seeds, 136 days more, and the fresh unchanged worlds this needs, 340 days, are the ones the next five questions start from. That is 1,156 days for five.
+So the confirmation is in the figure, and nobody is confirmed on the seeds that suggested them.
+
+**What it costs in trust: nothing in the measure, something in the reach.** Every world is lived in full. But a change that acts before day 100 cannot be asked this way: it starts from a world that never had it. The opening stays a check of its own, in small worlds for large harm and once from day 0 before anything lands. A question about the opening itself still costs nine hours.
+
+**So: about five times is within reach by what is known now, without giving up any trust, and six needs a day a fifth cheaper than today's.** Exact work has given 1.28 in a day and is spread so thin that no single part is worth more than 3 percent, finding one's way apart (7). That fifth is likely and not certain.
+
+**Beside it, not counted:**
+- *A cheap pair for dropping ideas.* Whether two worlds of a failed profile still tell [which of two ideas is better](../experiments/trust/README.md#may-a-cheap-pair-speak-for-the-difference-between-two-arms) is being asked. If so the first four of five questions cost about half.
+- *The selective profile's one fault.* In both its twins floors are found as fast as in the original and people are stronger, and the time is lost between the first call for a raid and the raid. If calls fail to reach people because those who would pass them on are settled, that is one cause and could be mended.
+- *A fight before a world.* What bleeding costs was seen in 84,000 fights on two saved days, minutes of work, and not in a world.
+- *Several cores* shorten the wait and save no hour, so they are not in the table. Deciding in parallel was tried and dropped.
+- *[A planned day](rfc/planned-day.md)* stays a design. It is what a phone needs, and a verdict does not.
 
 ## The copy routine, qualified on its own (2026-12-22)
 
