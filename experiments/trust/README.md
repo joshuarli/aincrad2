@@ -252,3 +252,19 @@ And if both twins miss in the same direction by more than 10 percent on any of t
 Up to day 117 it kept close (51 dead to 59), and the date of a floor would not have shown anything. **So this profile does not speak for the deaths or the ready of a grown front**, and one miss is enough to say so: the accelerated twin of seed 793 is not run. What it settles is three days in four of everybody behind the front, and that takes in the strong who sleep a floor or two below it: they neither gain what they would have gained nor die where they would have died.
 
 **What is asked next, written before it is run:** the *selective* profile, which settles nobody who climbs or is within six levels of the next lord, by the same rule and from the same days, seed 797 from day 100 and seed 793 from day 90. It costs 0.7 of production and not 0.5. If it fails too, no profile there is may be used at this size.
+
+### The selective twin of seed 797: it fails too
+
+*2026-12-26, engine 555130ac7, from the saved day 100, stopped at the end of day 176, because the limit for floor 24 had passed on day 175.6 with two floors still to take.*
+
+| | Selective twin | Original | Allowed | |
+|---|---:|---:|---:|---|
+| Floors taken by day 175 | 22 | 24, on day 165.6 | floor 24 within 10 days | **missed** |
+| Living at the end of day 165 | 7,440 | 7,381 on day 166 | | |
+| Dead from day 100 to day 175 | 305 | 302 to day 165.6 | not reached | |
+| Ready for the next lord on day 140 | 778, for level 25 | 495, for level 26 | not reached | |
+
+It is not that fewer people are strong: half as many again stood ready on day 140. They take the floors more slowly all the same, five between days 133 and 171 where the original took six between days 135 and 166. Whether that is the scouts' news, the gathering or the goods that townsfolk no longer bring was not looked at.
+One miss is enough by the rule, so **neither profile there is may stand for a world of this size by itself.** The twin of seed 793 runs to its end on the other machine all the same, because two that miss the same way are a leaning, and a leaning can be asked about.
+
+**What this rule did not ask.** Both profiles were set beside the original's own figures, which is what a question with fixed limits needs. Most questions set a changed world beside an unchanged one, and what both arms lean by in the same way falls out of the difference. That is another claim, and it needs its own rule and its own pairs, whose verdict in production is known, before any profile is used for it.
