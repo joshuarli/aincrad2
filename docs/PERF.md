@@ -1130,10 +1130,15 @@ A clone of the restored world lives the whole day: **49.2 and 50.1 s**. The hash
 | Gates between towns passed once, and no road sought to where one would not dare to go | 40.6 s, 41.0 with the profiler on | **1.22** | `080669c4` |
 | Settled promises kept as they were seen, what a place always holds read once a day | 38.8 s, right after 40.7 without the second | **1.28** | `080669c4` |
 | Three small mends of the same kinds, and built as `release` (thin LTO, one codegen unit) instead of `iteration` | 36.0 s | **1.38** | `080669c4` |
+| The tempering keys sorted only for whoever is after one, and one compressor kept for all that is packed (`iteration` again) | 34.1, 32.7, 33.4, 33.2 s, among 35.6, 34.3, 35.6 without | **1.35** | `080669c4` |
 
 A tenth between two runs is within this machine's moods, so a smaller gain is claimed only from counted instructions, on half an hour of the same day (9:00 to 9:30).
 
 **Small worlds mislead here.** A decision costs 0.23 million instructions in a world of 1,000 on day 60 and about seventeen times that in this one, because people know forty floors and some 2,500 ways. What a small world's profile puts first is not what costs here.
+
+**The machine is not always as quick.** The same build that took 38.8 s in the morning took 34.3 to 35.6 in the afternoon, so a row's time is read against the builds timed around it, in turn, and not against the rows above. The factor carries the gain on: 1.28 for that build, times the 1.055 its pairs show.
+
+**1.6 s of this day are paid once.** A world just read from disk holds its whole past open and packs it on its first midnight. A world that lives on packed it long ago. Timed apart on the same day: 1.62 s. So a run's days are a little cheaper than this one, and what packs faster gains less than it seems to here.
 
 **Where the day goes**, by `perf` over the whole of it (12,563 samples, inclusive, on the working copy that follows `a86da5498`):
 
