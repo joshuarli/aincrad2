@@ -131,6 +131,24 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
     allowed
 }
 
+/// Whether everything a storylet's matching reads is in `World::observe_for_offer`. Considerations may read anything a person sees, so a storylet
+/// that weighs one is not. A new predicate or kind of offer has to be placed here before the crate builds: say `false` for one that reads
+/// more, or have the look hold it.
+pub(crate) fn matches_on_offer_look(content: &Content, storylet: &StoryletDef) -> bool {
+    let runtime = content.runtime.storylet(storylet.id);
+    let predicate = |name: &Predicate| match name {
+        Predicate::SafeTown | Predicate::NeedsMaterial | Predicate::NeedsUpgrade | Predicate::NeedsParty | Predicate::HasMaterials | Predicate::KnowsValuableFact
+        | Predicate::KnowsBoss | Predicate::CanRecruitRaid | Predicate::Trustworthy | Predicate::OccupationSmith | Predicate::OccupationBroker | Predicate::OccupationFrontliner
+        | Predicate::Bold | Predicate::Loyal | Predicate::NeedsEscort => true,
+    };
+    let offer = |kind: &OfferKind| match kind {
+        OfferKind::InviteParty | OfferKind::Friend | OfferKind::SellFact | OfferKind::ShareFacts | OfferKind::SellMaterials | OfferKind::AskMaterials | OfferKind::Meet
+        | OfferKind::AskEscort | OfferKind::Commission | OfferKind::RaidSignup | OfferKind::AnnounceRaid | OfferKind::WarnFriend => true,
+    };
+    storylet.considerations.is_empty() && storylet.offer.as_ref().is_none_or(offer)
+        && runtime.requires.iter().chain(runtime.roles.iter().flat_map(|role| &role.requires)).all(predicate)
+}
+
 struct Candidate {
     player: PlayerId,
     nearby: bool,
@@ -1246,6 +1264,68 @@ mod tests {
         assert_eq!(offers(&view, &content, 1).len(), 1, "a buyer who may lack a part is still offered the whole");
         view.relationships[0].presumed = held;
         assert!(offers(&view, &content, 1).is_empty(), "a buyer taken to hold it all is skipped");
+    }
+
+    /// The look an offer is checked on leaves out most of what a person sees, so every offer of the shipped pack has to come out of it as it
+    /// comes out of a whole look, for everybody in a world that is lived.
+    #[test]
+    fn every_shipped_offer_is_matched_on_its_own_look_as_on_a_whole_one() {
+        let mut content = crate::tests::shipped_pack().clone();
+        content.population.count = 150;
+        content.resolve_runtime().unwrap();
+        assert!(content.storylets.iter().all(|storylet| matches_on_offer_look(&content, storylet)));
+        let mut world = crate::World::new(&content, crate::combat::tests::battle_pack(), 7);
+        let mut made = vec![0usize; content.storylets.len()];
+        let mut same = |world: &crate::World| for person in world.players.iter().filter(|person| person.is_alive()) {
+            let mind = person.mind.status();
+            let whole = world.borrow_projection(person.id, world.observe_projection(person.id, mind.clone()));
+            let few = world.borrow_projection(person.id, world.observe_for_offer(person.id, mind));
+            for storylet in &content.storylets {
+                let offers = offers_for_storylet_view(&whole, &content, world.seed, storylet.id);
+                assert_eq!(offers, offers_for_storylet_view(&few, &content, world.seed, storylet.id), "{} of {:?} at {:?}", storylet.name, person.id, world.time);
+                made[storylet.id.index()] += offers.len();
+            }
+        };
+        for at in 1..=24 {
+            world.run_until(SimTime(at * 480));
+            same(&world);
+        }
+        // Raids and warnings come later in a life than these days: two who climb stand in the town below the first lord, knowing the way to him,
+        // one calls and the other has heard of a call, and each holds something of the other.
+        let boss = &content.bosses[content.runtime.boss_order()[0].index()];
+        let floor = content.runtime.floor_of(boss.location);
+        let town = content.locations.iter().find(|place| place.safe && content.runtime.floor_of(place.id) == floor).unwrap().id;
+        let climbs = content.runtime.career(CareerName::Frontliner);
+        let pair: Vec<PlayerId> = world.players.iter().filter(|person| person.is_alive()).map(|person| person.id).take(2).collect();
+        for (me, other) in [(pair[0], pair[1]), (pair[1], pair[0])] {
+            for edge in content.edges.iter().filter(|edge| content.runtime.floor_of(edge.from) == floor && content.runtime.floor_of(edge.to) == floor) { world.chart_way(me, edge); }
+            let start = world.time.0 + 600;
+            let mut facts = vec![(FactName::LocationExists, u32::from(boss.location.0), 0, 1)];
+            if me == pair[1] { facts.extend([(FactName::RaidMeeting, u32::from(boss.id.0), other.0, i32::try_from(start).unwrap()), (FactName::RaidMeetingLocation, u32::from(boss.id.0), other.0, i32::from(town.0))]); }
+            for (name, a, b, value) in facts {
+                let key = crate::state::FactKey { kind: content.runtime.fact(name).unwrap(), a, b };
+                world.learn(me, crate::state::Belief { learned_event: None, evidence: Default::default(), key, value, confidence: a2_base::Permille::ONE, source: crate::state::Source::Observed, hops: 0, learned: world.time, contested: false });
+            }
+            world.ensure_relationship(me, other).unwrap();
+            let person = &mut world.players[me.index()];
+            person.activity = None; person.party = None; person.raid = None;
+            person.body.location = town; person.body.level = 30; person.mind.career = climbs; person.nerve.stress = 0;
+            let edge = person.relations.iter_mut().find(|edge| edge.to == other).unwrap();
+            edge.friend = true; edge.dead = false; edge.trust = a2_base::Signed::new(500); edge.affinity = a2_base::Signed::new(500); edge.occupation = climbs;
+            let borne_out = content.impressions.iter().find(|impression| impression.name == "borne-out").unwrap().id;
+            let incident = IncidentRef { kind: IncidentKindId(0), doer: pair[0], target: Some(pair[1]), day: 1 };
+            let about = world.players.iter().map(|person| person.id).find(|id| !pair.contains(id)).unwrap();
+            world.players[me.index()].impressions = vec![Impression { impression: borne_out, about, support: std::array::from_fn(|at| (at == 0).then_some(incident)) }];
+        }
+        same(&world);
+        let made: Vec<_> = content.storylets.iter().map(|storylet| (storylet.name.as_str(), made[storylet.id.index()])).collect();
+        assert!(made.iter().all(|(_, offers)| *offers > 0), "{made:?}");
+    }
+    #[test]
+    fn a_storylet_that_weighs_a_consideration_is_matched_on_a_whole_look() {
+        let mut content = crate::tests::shipped_pack().clone();
+        content.storylets[0].considerations.push(a2_content::WeightedConsideration { consideration: ConsiderationId(0), gate: true });
+        assert!(!matches_on_offer_look(&content, &content.storylets[0]));
     }
 
     #[test]
