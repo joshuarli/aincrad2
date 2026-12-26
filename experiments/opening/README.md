@@ -995,6 +995,26 @@ Who dislikes the leader still goes. That a raid does not override an unwilling r
 **First, whether it does what it is for**: the same world from day 300 to 330 against its own past, as in Question 36 and by the same rule. At least three in four gathered raids come to the room, a raid forestalled by another's victory left out, and no more raiders die for each lord felled than the 1.2 of its past (field lords counted on both sides). This world has suggested the change, so a pass here says only that the change does its work and proves nothing about its price.
 **Then what it costs**: a pair of worlds of seed 797, as in Question 36 and by its rule.
 
+### The first step
+
+*2026-12-26. The world of Question 28 from its stored day 300 to 330 on `setout`, against its own past and against Question 36. `raid_funnel`'s events read one by one, `deaths`.*
+
+**It passes: the change does what it is for.**
+
+| Day 300 to 330 | With `setout` | With `kept-word` alone | Without |
+|---|---:|---:|---:|
+| Raids that gathered for a floor's lord | 6 | 14 | 11 |
+| Of them came to his room | 5, and the sixth was forestalled | 9 | 6 |
+| Attempts on a floor's lord that failed | 0 of 5 | 15 of 18 | 1 of 6 |
+| Killed by lords, field lords with them | 7 | 16 | 11 |
+| Lords felled, field lords with them | 10 | 6 | 9 |
+| Killed for each lord | 0.7 | 2.7 | 1.2 |
+| Floors down on day 330 | 41 | 39 | 41 |
+| Dead above level 17, from all causes | 166 | 184 | 175 |
+
+Fewer raids gather because one is enough: 12 to 27 people stand before a floor's lord where 12 to 16 did. The lord of floor 37, who held out against the other two worlds, fell to the first raid, of 25.
+It says nothing about the price, and one thing to watch is plain: no lord turned anybody back in thirty days. If raids of thirty make lords harmless, floors will fall too fast, and the second step's band for floor 25 has to catch that.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
