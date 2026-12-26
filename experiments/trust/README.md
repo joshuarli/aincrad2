@@ -268,3 +268,15 @@ It is not that fewer people are strong: half as many again stood ready on day 14
 One miss is enough by the rule, so **neither profile there is may stand for a world of this size by itself.** The twin of seed 793 runs to its end on the other machine all the same, because two that miss the same way are a leaning, and a leaning can be asked about.
 
 **What this rule did not ask.** Both profiles were set beside the original's own figures, which is what a question with fixed limits needs. Most questions set a changed world beside an unchanged one, and what both arms lean by in the same way falls out of the difference. That is another claim, and it needs its own rule and its own pairs, whose verdict in production is known, before any profile is used for it.
+
+### May a cheap pair speak for the difference between two arms?
+
+*Written 2026-12-26, before the second arm of any cheap pair was run.*
+
+**The pair.** The accelerated twin of the `setout` world of seed 797 is there: floor 24 on day 167.8, 227 dead from day 100, 257 ready. Its other arm is an accelerated twin of the unchanged world of seed 797 (Question 36), from its saved day 100 until floor 24 falls, or day 209.
+In production the two worlds gave the verdict of [Question 37](../opening/README.md#the-pair-of-seed-797): floor 24 sooner, the dead within the limit, the ready short of theirs.
+
+**It agrees if** it gives that verdict by the same limits set to its own unchanged arm: floor 24 falls sooner with `setout`, the dead from day 100 to that fall are no more than 15 percent above the unchanged arm's, and the ready at the fall are fewer than 85 percent of the unchanged arm's.
+The dead are counted from day 100 here and from the fall of floor 10 there, because the twins begin on day 100.
+
+**What agreement earns** is a second pair, seed 793, and nothing else. Two that agree may be used to *drop* an idea at this size, never to land one. One that disagrees ends it. Such a pair would cost about half a production pair.

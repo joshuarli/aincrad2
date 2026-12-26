@@ -1087,6 +1087,17 @@ In the same fights as above, with it for every way of fighting: 20 die where 39 
 
 If the second step has fewer dead and not enough ready, `blood` is asked alone. If raids lose more often because their people run, that is told and counts against it.
 
+### The first month
+
+*2026-12-26. 1,000 people, `blood` and nothing else on top of main, pack `217512a2`, 40 days.*
+
+| | Seed 821 | Seed 823 | Seed 825 | Average | Asked |
+|---|---:|---:|---:|---:|---|
+| Dead by day 30, of 1,000 | 189 | 185 | 137 | 170 | 150 to 250 |
+| Floor 1 falls on day | 22.7 | 24.5 | 24.5 | 23.9 | 23 to 35 |
+
+**It passes, near the lower end of both bands.** Small worlds run a little safer and quicker here than large ones in any case, and there is no world without `blood` beside these, so nothing is said about what it did to the month. The next step is the world of seed 797.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
