@@ -1222,7 +1222,7 @@ So the confirmation is in the figure, and nobody is confirmed on the seeds that 
 
 **Beside it, not counted:**
 - *A cheap pair for dropping ideas.* Whether two worlds of a failed profile still tell [which of two ideas is better](../experiments/trust/README.md#may-a-cheap-pair-speak-for-the-difference-between-two-arms) is being asked. If so the first four of five questions cost about half.
-- *The selective profile's one fault.* In both its twins floors are found as fast as in the original and people are stronger, and the time is lost between the first call for a raid and the raid. If calls fail to reach people because those who would pass them on are settled, that is one cause and could be mended.
+- *The selective profile* might have had one fault to mend. It [has two](../experiments/trust/README.md#the-selective-twin-of-seed-793-it-fails-the-same-way), one of them not found, and is left.
 - *A fight before a world.* What bleeding costs was seen in 84,000 fights on two saved days, minutes of work, and not in a world.
 - *Several cores* shorten the wait and save no hour, so they are not in the table. Deciding in parallel was tried and dropped.
 - *[A planned day](rfc/planned-day.md)* stays a design. It is what a phone needs, and a verdict does not.

@@ -283,6 +283,20 @@ It is even with its original to floor 15 (day 119.7 and 119.5) and falls behind 
 
 **Where the days go** (seed 797, floors 14 to 22, `raid_funnel`): from the fall of one floor to the first call for a raid on the next 3.1 days in the twin and 3.0 in the original; from that call to the fall 2.5 and 2.0, and then one floor where 67 calls went out in 13 days and no more than seven people came to any. Floors are found as fast. It is raids that gather later.
 
+**Two causes and not one** (seed 797, day 160 of both, by `tmp_calls`, a throwaway reader; the twin stood before floor 22 and the original before 23):
+
+| Ready for the next lord | Twin | Original |
+|---|---:|---:|
+| Frontliners | 182 | 146 |
+| - who want him dead, stand near the front and have heard of a call in two days | 136 | 101 |
+| Scouts | 306 | 234 |
+| Brokers | **117** (247 ten days later) | 38 |
+
+- *Who is ready.* Half of the excess are brokers, whom no raid gains by. Their days are settled and paid the calling's average, and the average climbs faster than they do.
+- *Why raids gather later* is something else. It is not that calls go unheard: more of the willing had heard of one than in the original. What it is was not found.
+
+So mending the profile would mean mending two things, one of them unknown, for three tenths of the time. It is left as it is.
+
 ### May a cheap pair speak for the difference between two arms?
 
 *Written 2026-12-26, before the second arm of any cheap pair was run.*
