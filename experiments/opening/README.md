@@ -1015,6 +1015,8 @@ Who dislikes the leader still goes. That a raid does not override an unwilling r
 **Then what it costs**: a pair of worlds of seed 797, as in Question 36 and by its rule.
 **And once more**, *added on 2026-12-26 before it was begun*: a world with `setout` from day 0 on seed 793, whose unchanged world is that of Question 28 (but for the raid that breaks up in the lord's room, mended since). One pair of this size sees a change of about a quarter at best, so this one is a check on the first and does not replace it.
 The pair of seed 797 decides by the rule above. If the second world leaves one of the opening's bands, or loses over 15 percent more people from the fall of floor 10 to that of 24 than the two unchanged worlds do on average, the change does not land, or is taken out again if it has landed.
+*The limit, written down on 2026-12-26 before that world had come so far:* between the falls of floors 10 and 24 (days 92.3 and 183.2) 348 people died in the unchanged world of seed 793, and 356 in that of 797. That is 352 on average, so **404 at most**. The two lie within 2 percent of each other, closer than small worlds let one hope.
+No state of the unchanged world of 793 was kept from when floor 24 fell, so its ready cannot be told for that day. On day 200, 17 days and two floors later, they were 424.
 
 ### The first step
 
