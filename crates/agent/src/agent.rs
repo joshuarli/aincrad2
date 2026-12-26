@@ -177,6 +177,8 @@ pub struct Deliberation<'a, 'v> {
     waters_within_reach: [OnceCell<bool>; 2],
     /// What the person could cook where they stand if money were no object, by whether it is to keep, once asked.
     kitchen: [OnceCell<Vec<life::making::Cooking>>; 2],
+    /// What daily life would have them do, once asked: a turn asks before it settles on its action and again beside it.
+    chores: OnceCell<life::Chores>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
@@ -190,13 +192,13 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Owned(Box::default()),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()] }
+            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()], chores: OnceCell::new() }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     pub fn counted_cached(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>,cache:&'a DeliberationCache)->Self {
         Deliberation { observation, diagnostics, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Borrowed(cache),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()] }
+            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()], chores: OnceCell::new() }
     }
     #[inline]
     pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}

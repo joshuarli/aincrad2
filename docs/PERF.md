@@ -1066,6 +1066,9 @@ Now the first that will do ends the search, and only who goes there looks for th
 The first takes 12.0 percent of all instructions and the second 0.6 (`callgrind` on one hour, 10 to 11 in the morning of day 60, 1,000 people, seed 781: 1,603 million, 1,594 with the kitchen, 1,403 with both), and the hash stays.
 Instructions are counted because seconds were no help: seven to ten rounds side by side on day 330 of the great world gave medians of 5.4, 5.4 and 5.0 s, each of them wavering by a fifth.
 
+**One look at daily life a turn.** What daily life offers a person was worked out twice in most turns, once to choose what to do and once for what to do in passing. It is now kept for the turn (`Chores`), but for looking for a home and seeing to the body, whose askings are counted.
+Two hours of day 330 of the great world (seed 793, from four in the morning), five rounds side by side: 37.6 s in all before and 35.8 after, with the same hash.
+
 **Who the time goes to.** The day takes 78,658 decisions, 12.4 for each living person at 0.61 ms, and those are 47.8 of the 58 s. The rest is fights, events and the day's turn.
 
 | Levels | Living | Decisions | Time |

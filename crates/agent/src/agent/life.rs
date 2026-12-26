@@ -399,6 +399,28 @@ fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,roo
 /// What daily life adds to a turn: what is done in passing, and with `timed` the one
 /// thing that takes the person's time, which is then what they do next. Each part is
 /// asked in a fixed order, which settles ties between them.
+/// What daily life offers a person where they stand, in the order it is weighed. It rests on what they see alone and not on what the turn
+/// already holds, so one look serves the whole turn.
+pub(in crate::agent) struct Chores {
+    kept: Vec<(crate::instrumentation::Stage,Candidate)>,
+    leisure: Vec<(crate::instrumentation::Stage,Candidate)>,
+    others: Vec<(crate::instrumentation::Stage,Candidate)>,
+}
+
+impl Chores {
+    fn of(view:&Deliberation,content:&Content)->Self {
+        use crate::instrumentation::Stage;
+        let of=|stage:Stage,candidates:Vec<Candidate>|candidates.into_iter().map(move |candidate|(stage,candidate));
+        Self {
+            kept:of(Stage::LifeChoice,leisure::light_candidates(view,content)).chain(of(Stage::MakingChoice,making::candidates(view,content))).chain(of(Stage::LifeChoice,larder::candidates(view,content)))
+                .chain(of(Stage::LifeChoice,water::candidates(view,content))).chain(of(Stage::LifeChoice,game::candidates(view,content))).collect(),
+            leisure:of(Stage::HousingChoice,tavern::candidates(view,content)).chain(of(Stage::LifeChoice,leisure::candidates(view,content))).collect(),
+            others:of(Stage::LifeChoice,garden::candidates(view,content)).chain(of(Stage::LifeChoice,super::romance::candidates(view,content))).chain(of(Stage::MakingChoice,counter::candidates(view,content)))
+                .chain(of(Stage::LifeChoice,bar::candidates(view,content))).chain(of(Stage::MakingChoice,wants::candidates(view,content))).chain(of(Stage::LifeChoice,critics::candidates(view,content))).collect(),
+        }
+    }
+}
+
 pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>, timed: bool) -> Option<Action> {
     upkeep_with_reservation(view,content,acts,timed,0)
 }
@@ -421,21 +443,14 @@ pub(super) fn company_waits_for(content:&Content,action:&Action)->bool {
 
 fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,timed:bool,reserved:u64)->Option<Action> {
     use crate::instrumentation::Stage;
-    let offered=leisure::light_candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)).chain(making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
-        .chain(larder::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(water::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(game::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+    // Looking for a home and seeing to the body are counted each time they are asked, so they are asked each time.
+    let chores=view.chores.get_or_init(||Chores::of(view,content));
+    let offered=chores.kept.iter().cloned()
         .chain(home::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
-        .chain(tavern::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
-        .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(chores.leisure.iter().cloned())
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
-        .chain(garden::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(counter::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
-        .chain(bar::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(wants::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
-        .chain(critics::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(chores.others.iter().cloned())
         .filter(|(_,candidate)|!crate::agent::leads_company(view)||candidate.action.as_ref().is_none_or(|action|company_waits_for(content,action))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),

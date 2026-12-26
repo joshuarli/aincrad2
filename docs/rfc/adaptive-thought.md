@@ -44,6 +44,9 @@ The register shared, the roads remembered and one sum of cooking worked out once
 
 Then a fourth way showed itself, which belongs before the others: **ask only what the thought needs**. Weighing a plan needs to know whether there is a water to fish, not which is best. Stopping at the first took 12 percent of all instructions.
 
+And the plainest of all: **do not ask twice in one breath**. A turn asked daily life what it wants before it chose what to do, and asked again for what to do in passing beside it. Nothing had changed in between, so one look now serves both, about 4 percent of the time.
+One that did not pay: news for a friend who was already told today was worked out and thrown away. Leaving it out keeps the hash and saves nothing that can be seen, because some friend nearly always has yet to be told, and one is enough to need the news.
+
 ## Going on with a plan is not the plan's next step
 
 The third way was asked of the same world before anything was built. At each decision where somebody kept the plan in hand (35,823 of 63,827 in the day, besides 13,514 that took a new one), the turn they really took was set beside the turn the plan alone would give:
