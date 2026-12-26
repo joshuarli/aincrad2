@@ -666,7 +666,7 @@ impl World {
         let mut returned=carry.injuries.clone();
         self.players[id.index()].fighting.injuries.retain_mut(|known| {
             let Some(at)=returned.iter().position(|injury|injury.id==known.id) else {return false;};
-            let injury=returned.remove(at);known.condition=injury.condition;known.damage=injury.damage;known.detached=injury.detached;known.care=injury.care;known.treated=injury.treated;known.permanent=injury.permanent;known.bled=injury.bled;known.blood_checked=self.time;known.origin=injury.origin.map(|origin|origins[origin.index()]);known.origin_event=injury.origin_event;
+            let injury=returned.remove(at);known.condition=injury.condition;known.damage=injury.damage;known.detached=injury.detached;known.care=injury.care;known.treated=injury.treated;known.permanent=injury.permanent;if known.permanent {known.mends=None;}known.bled=injury.bled;known.blood_checked=self.time;known.origin=injury.origin.map(|origin|origins[origin.index()]);known.origin_event=injury.origin_event;
             if known.condition==a2_battle::record::Condition::Gone&&known.wound.is_some() {known.open_until=None;known.infected=false;}
             true
         });

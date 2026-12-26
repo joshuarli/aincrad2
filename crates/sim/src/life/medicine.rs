@@ -1451,6 +1451,23 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_hurt_hand_that_is_lost_in_a_later_fight_stays_lost_when_the_old_hurt_would_have_mended() {
+        let pack=battle_pack();
+        let mut world=clinic(1);
+        let hand=part(&world,"left-hand");
+        let mends=world.time.plus_minutes(2*MINUTES_PER_DAY);
+        let mut hurt=crate::bridge::Wounding::fresh(hand,None,1,false,true,world.time,Some(mends));
+        hurt.condition=a2_battle::record::Condition::Crippled;
+        world.players[ME.index()].fighting.injuries=vec![hurt];
+        let mut carry=a2_battle::resolve(pack,&world.encounter_setup(&[ME],MonsterId(0),1,EpisodeId(0),0),&mut a2_battle::Doctrine::new(pack),a2_battle::Recorder::Off).carryover.remove(0);
+        carry.injuries=vec![a2_battle::Injury {id:hurt.id,origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Gone,damage:0,detached:true,care:0,part:a2_battle::PartId(hand),wound:None,severity:3,permanent:true,treated:true,prosthetic:None}];
+        world.retain_carried_injuries(ME,&carry,&[]);
+        world.time=mends.plus_minutes(MINUTES_PER_DAY);
+        world.mend();
+        assert_eq!(world.players[ME.index()].fighting.injuries.iter().filter(|injury|injury.bare_loss()&&injury.treated).count(),1,"the loss is on record, and its stump is bound");
+    }
+
+    #[test]
     fn a_practice_is_opened_by_someone_with_the_skill_and_its_patients_pay() {
         let mut world=clinic(3);let medic=PlayerId(2);
         for id in [ME,FRIEND,medic] {world.players[id.index()].body.location=TOWN;}
