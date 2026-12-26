@@ -533,6 +533,24 @@ three worlds can show, and smaller than what was wanted of them.
 **The test**: seeds 781 and 783, day 0 to 170, against unchanged worlds, by the rule of Question 21. If it passes, it goes on to seeds 787, 789 and 791, whose unchanged worlds Question 24 makes, by the same rule over those three alone, before it goes into the game.
 *Added 2026-12-25, still before any of its runs*: it runs on main with [D261](../../docs/DECISIONS.md#d261--a-lord-is-a-fight-for-a-company-on-every-floor), and the worlds to beat are those of Question 27's `ramp`: 44 floors, 179 late deaths, 249 ready, in both together.
 
+**Before its runs (2026-12-26).** Rebased on `10c1765b6`, the change fails one test, `a_failed_harvest_empties_the_plots_and_leaves_nobody_unfed`: over its three worlds a side a failed harvest costs 32 per mille where 30 are allowed. Over 32 seeds it costs 5.1 with the change and 9.7 without; the change's
+extra, seed by seed, is -4.8 with a standard error of 5.2. So three worlds were too few to tell, and it is no effect. The engines of `3781d82fd`, `c3e14ed83` and `10c1765b6` take the unchanged world of seed 787 a day on from days 30 and 150 to the same worlds, so the figures to beat hold.
+
+**Result: it does not pass, and one world is enough to say so.** Reference, 1,000 people, frozen before its runs as [a trial](question-25-first.json) ([its table](question-25-first-verdict.tsv)).
+
+| Seed 781 | Dead on days 120 to 170 | Floors | Ready on day 170 | Floors 1, 5 and 20 fall on day | Dead by day 30 |
+|---|---|---|---|---|---|
+| Unchanged (`ramp` of Question 27) | 99 | 22 | 113 | | |
+| `warn` | 141 | 23 | 122 | 27.3, 55.8, 140.0 | 132 |
+
+Both worlds together may have 134 late deaths and the first alone has 141, so seed 783 was stopped as it began, and seeds 787, 789 and 791 were not run. Floor 25 did not fall by day 170.
+
+- **It works where it was not wanted.** 132 are dead by day 30, fewer than the 150 the rule asks for on average, as was feared. The unchanged worlds of this seed had 182 before the lords were changed.
+- **It does not reach those it was for.** 122 of the 141 late dead are of level 18 and up. 23 of them died alone while scouting for a lord (15) or exploring (8), and of 61 more with those two plans the fight was no longer kept, so how many of these were alone is not known. They die on floors 19 to 24, where few have
+  been before them: a town can only tell of a place once people have died there alone.
+
+It cost 0.57 CPU-hours, where both stages in full would have cost about 2.5 and with their unchanged worlds twice that.
+
 ## Question 26: is a floor's lord anything to fear above floor 10?
 
 *The survey was done while Question 23 ran; the test below is written before its runs.*
