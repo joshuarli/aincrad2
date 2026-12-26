@@ -8,14 +8,10 @@
 use std::fmt::Write;
 
 use serde::{Deserialize, Serialize};
-use sim_experiment::manifest::{
-    Arm, ArmBudgets, DecisionThreshold, Digest, EngineIdentity, EnvironmentSpec, EstimatorVersion, ExperimentManifest, Fidelity,
-    MANIFEST_SCHEMA, MANIFEST_SCHEMA_VERSION, ManifestSpec, MetricDirection, MetricSpec, ProvenanceSpec, ResourceBudget, ResourceUsage,
-    RngNamespace, RulesetIdentity, SeedPair, StoppingRule, UncertaintyMethod,
-};
-use sim_experiment::executor::{ExecutionOptions, WorldOutcome, WorldTask};
-use sim_experiment::report::{ExperimentReport, run_experiment};
-use sim_experiment::stats::{Interval, MultipleComparison};
+use sim_experiment::executor::{WorldOutcome, WorldTask};
+use sim_experiment::manifest::{Arm, EngineIdentity, ExperimentManifest, Fidelity, ResourceUsage, RulesetIdentity, SeedPair};
+use sim_experiment::report::ExperimentReport;
+use sim_experiment::stats::Interval;
 use sim_fidelity::{
     ArmObservation, CertificateKey, CertificateRegistry, Decision, EvaluationTarget, FidelityError, FidelitySelection, Horizon,
     InterventionClass, MetricClass, MetricEvaluation, MetricIdentity, PairedRecord, Profile, PromotionOutcome, PromotionPolicy,
@@ -23,7 +19,7 @@ use sim_fidelity::{
 };
 
 use super::worlds::{UNCHANGED, is_control};
-use super::{CONFIRMATION, Effect, Measure, Seeds, Worlds, Worse};
+use super::{CONFIRMATION, Design, Effect, Measure, Seeds, Worlds, Worse};
 use crate::Result;
 
 pub const REFERENCE: &str = "reference";
@@ -262,7 +258,7 @@ impl Study {
             .ok_or_else(|| format!("the study does not measure {}", question.measure))?;
         let digest = question.candidate_digest.get(..16).ok_or("a profile's digest is too short")?;
         let Setting { players, floors, grown_days, days } = question.worlds;
-        let direction = if measure.worse == Worse::More { MetricDirection::LowerIsBetter } else { MetricDirection::HigherIsBetter };
+        let direction = super::direction(measure.worse);
         Ok(CertificateKey {
             engine: EngineIdentity { name: "aincrad2".into(), version: question.engine.clone() },
             ruleset: RulesetIdentity { name: "content".into(), version: question.content.clone() },
@@ -365,35 +361,18 @@ impl Corpus {
     /// the count as a failed run. simlib's own estimates stand beside the trust rule's and decide nothing.
     pub fn experiment(&self, profile: &str, change: &str, machine: &str) -> Result<ExperimentReport> {
         let catalog = self.study.seeds.catalog(&self.study.name, self.study.version)?;
-        let blake3 = |value: &str| Digest { algorithm: "blake3".into(), value: value.into() };
-        let budget = ResourceBudget { cpu_millis: WORLD_BUDGET_MILLIS * (1 + self.changes.iter().filter(|arm| is_control(arm)).count() as u64), actions: 1 };
         let Setting { players, floors, grown_days, days } = self.study.worlds;
-        let manifest = ExperimentManifest::validate(ManifestSpec {
-            schema: MANIFEST_SCHEMA.into(),
-            schema_version: MANIFEST_SCHEMA_VERSION,
-            engine: EngineIdentity { name: "aincrad2".into(), version: self.identity.engine.clone() },
-            ruleset: RulesetIdentity { name: "changes".into(), version: self.identity.changes.clone() },
+        let design = Design {
+            catalog: &catalog, origin: &self.study.name, engine: &self.identity.engine, executable: &self.identity.executable, content: &self.identity.content,
+            ruleset: &self.identity.changes,
             // Every arm of a seed starts from the world its seed, engine and pack grow to, so the setting names it.
-            initial_checkpoint_digest: Digest::fnv1a64(format!("{} {} {players} {floors} {grown_days}", self.identity.engine, self.identity.content).as_bytes()),
-            initial_content_digest: blake3(&self.identity.content),
+            start: format!("{} {} {players} {floors} {grown_days}", self.identity.engine, self.identity.content),
             intervention: Arm { id: change.into(), description: format!("{change} of {}", self.study.changes) },
             control: Arm { id: UNCHANGED.into(), description: "the mean of the unchanged world and the controls".into() },
-            split: catalog.declaration(CONFIRMATION),
-            seed_population: catalog.pairs_for(CONFIRMATION).to_vec(),
-            rng_namespace: RngNamespace { name: "aincrad2-keyed-pcg32".into(), version: 1 },
             fidelity: if profile == REFERENCE { Fidelity::Reference } else { Fidelity::Approximate { profile: format!("{}:{}", self.study.candidate, self.identity.candidate) } },
-            metrics: self.study.measures.iter().map(|measure| MetricSpec {
-                name: measure.name.clone(), unit: measure.domain.clone(),
-                direction: if measure.worse == Worse::More { MetricDirection::LowerIsBetter } else { MetricDirection::HigherIsBetter }, valid_range: None,
-            }).collect(),
-            budgets: ArmBudgets { intervention: budget, control: budget },
-            stopping_rule: StoppingRule::FixedHorizon { steps: u64::from(days) * u64::from(a2_base::time::MINUTES_PER_DAY) },
-            uncertainty: UncertaintyMethod { bootstrap_resamples: 2000, confidence_level: 0.95, bootstrap_seed: 1, multiple_comparison: MultipleComparison::HolmBonferroni },
-            decision_threshold: DecisionThreshold { alpha: 0.05, practical_effect: 0.0, min_valid_pair_fraction: 1.0 },
-            estimator: EstimatorVersion::StandardV1,
-            environment: EnvironmentSpec { target: std::env::consts::ARCH.into(), toolchain: self.identity.executable.clone(), offline: true },
-            provenance: ProvenanceSpec { origin: self.study.name.clone(), license: "unpublished".into() },
-        })?;
+            metrics: self.study.measures.iter().map(|measure| super::metric(&measure.name, &measure.domain, measure.worse)).collect(),
+            days, budget_millis: WORLD_BUDGET_MILLIS * (1 + self.changes.iter().filter(|arm| is_control(arm)).count() as u64),
+        };
         let world = |manifest: &ExperimentManifest, task: &WorldTask| {
             let (seed, control) = (task.seed(), task.arm_id(manifest) == UNCHANGED);
             let micros = if control { self.worlds.control_micros(profile, seed) } else { self.worlds.micros(profile, change, seed) };
@@ -404,7 +383,7 @@ impl Corpus {
             }).collect::<Option<_>>();
             values.map_or_else(|| WorldOutcome::failed("no-recorded-world", usage), |values| WorldOutcome::completed(values, usage))
         };
-        Ok(run_experiment(&manifest, &catalog, &world, &ExecutionOptions::serial(machine))?)
+        design.run(machine, &world)
     }
 }
 

@@ -18,6 +18,8 @@ mod json_seed;
 #[cfg(feature="authoring")]
 mod exercise;
 #[cfg(feature="authoring")]
+mod trial_command;
+#[cfg(feature="authoring")]
 mod trust_command;
 mod health;
 #[cfg(feature="authoring")]
@@ -110,6 +112,15 @@ Commands:
       Execute a frozen experiment bundle offline into a new directory.
   experiment report <BUNDLE> <OUTPUT>
       Check retained experiment outputs and rebuild their machine-readable evidence.json.
+  trial begin <TRIAL.json> <OUT> --arm <NAME=DIR> --arm <NAME=DIR> [--program <FILE>]
+      Freeze one change against the unchanged world before its first world: the rule and seeds, both arms (a content pack, or
+      a release) and the program that will run them, which is this one or FILE.
+  trial run <OUT>
+      Run the worlds that are due, one at a time, and go on after a stop. Keeps every try with its CPU time, wall time and
+      peak memory, and of a finished world every thirtieth day and the last.
+  trial judge <OUT>
+      Read the worlds and judge the change by its rule; writes verdict.tsv, judgment.json and experiment.json. Exits 3 while
+      a world the rule needs is missing.
   trust begin <STUDY.json> <OUT>
       Freeze a trust corpus in OUT before its first world: the study, this program, the pack and both profiles. Refuses an
       OUT begun with any other.
@@ -264,6 +275,9 @@ Examples:
   worldlab experiment freeze experiments/plan.json -o dist/bundle
   worldlab experiment run dist/bundle -o runs/experiment
   worldlab experiment report dist/bundle runs/experiment
+  worldlab trial begin experiments/opening/question-24.json batches/healed --arm unchanged=content --arm mend=../mend/content
+  worldlab trial run batches/healed
+  worldlab trial judge batches/healed
   worldlab trust begin experiments/trust/gates/study.json batches/trust
   worldlab trust judge batches/trust
   worldlab trust ask experiments/trust/gates levels --candidate accelerated --class tuning --players 500 --floors 20 --grown 20 --days 8
@@ -767,11 +781,13 @@ struct BenchRow {
 fn main() -> ExitCode {
     let args:Vec<OsString>=std::env::args_os().skip(1).collect();
     // These commands read their own arguments, so help is answered for them before they run.
-    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")||name=="trust") {a2_help::print(HELP);return ExitCode::SUCCESS;}
+    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")||matches!(name,"trust"|"trial")) {a2_help::print(HELP);return ExitCode::SUCCESS;}
     match args.first().and_then(|argument|argument.to_str()) {
         Some("policy-capture" | "policy-prefix" | "policy-checkpoint" | "policy-transition" | "policy-eval" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         #[cfg(feature="authoring")]
         Some("trust")=>return trust_command::cli(&args),
+        #[cfg(feature="authoring")]
+        Some("trial")=>return trial_command::cli(&args),
         _=>{},
     }
     match parse(args) {
@@ -2885,7 +2901,7 @@ mod tests {
         assert!(HELP.contains("keep-decisions <RUN>"));
     }
     /// Commands read by their own modules before `parse` runs; their examples are checked against the documented options only.
-    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-")||command=="trust" }
+    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-")||matches!(command,"trust"|"trial") }
     #[test]
     fn every_documented_example_parses_and_every_command_has_one() {
         use a2_help::contract::{entries,entry_of,examples,undocumented_option};
