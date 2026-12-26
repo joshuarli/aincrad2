@@ -954,6 +954,38 @@ Seeds 781 and 783 follow, from day 0 to 170.
 
 The world without the change is also the third of the natural worlds that the bands' medians need.
 
+### What came of it
+
+*2026-12-26. The world of Question 28 (10,000 people, seed 793, production) from its stored day 300 to 330 on `stay3`, against its own past. `raid_funnel`, `deaths`, and every gathering and attempt read one by one.*
+
+**It fails its first step and goes no further.**
+
+| Day 300 to 330 | With `kept-word` | Without |
+|---|---:|---:|
+| Raids that gathered for a floor's lord, but for one still on its way on day 330 | 14 | 11 |
+| Of them came to his room | 9 (64%) | 6 (55%) |
+| Floors down on day 330 | 39 | 41 |
+| Killed by lords, field lords with them | 16 | 11 |
+| Lords felled, field lords with them | 6 | 9 |
+| Dead from all causes | 206 | 200 |
+
+Three in four were asked, and no more raiders dead for each lord. Both are missed: 2.7 died for each lord against 1.2. The numbers are small, and one lord (floor 37) makes most of the difference, holding five raids off where the other world beat him with its second.
+
+**What it shows all the same.** Of the five raids that never came one was forestalled by another, and the other four did not lose heart on the way. Between one and seven people left at the gate, within the first hour or so, and with fewer than the lord asks (`raid_min_size`, twelve) the engine breaks the whole raid up. Twice exactly twelve or thirteen had come, and the first or second to leave ended it.
+Once a raid broke up in the lord's own room, while its people made ready. Each of them had begun to make ready for himself, so ten fights with the lord followed in the same minute, nine of them by one person alone. That is a fault of the engine and is mended apart from this question.
+
+**What is left.** The three mends stay on their branch. A further question would have to ask what a raid does that is one or two short: today it cannot wait for others, nor choose to go on.
+
+## Is The Stand a worse ground than others?
+
+*2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
+
+The Stand on floor 23 has the most deaths of any ground over that world's life, and of the one before it. For each of 171 wild places of levels 14 to 36, up to 60 of the living who stand one to five levels above its lowest were sent there alone in the state they were in that day, to meet each kind and number of creatures its table holds six times.
+
+**No.** 2 in 1,000 meetings at The Stand kill, while grounds one or two levels lower reach 11. On 95 of the 171 nobody died at all. The field lord lives there and the only way to the next climb leaves from it, so everybody who goes up passes. It has many dead because it has many visitors.
+**What kills is a few creatures.** Of 426 kinds and numbers met, 362 killed nobody, and 33 killed eight or more in 1,000. The first of them stand at level 22 to 26 and again at 31 to 37, and the levels between have hardly any. The worst, three together of one kind at level 31, killed 62.
+**And one meeting is not what kills most.** Old Willows on floor 31 has the most dead of days 300 to 330, 25 of the 175 above level 17, and there not one of 1,560 single meetings killed. So people die there of what they bring with them, or of one meeting after another. That is the next thing to look at.
+
 ## What can a trial of 1,000 people see at all?
 
 *2026-12-26. No new worlds. A finding about our own tests, and at its end the rule for the next ones. It changes no verdict: a dropped change comes back only by a new question on new worlds.*

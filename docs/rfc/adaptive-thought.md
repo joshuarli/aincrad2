@@ -46,6 +46,8 @@ Then a fourth way showed itself, which belongs before the others: **ask only wha
 
 And the plainest of all: **do not ask twice in one breath**. A turn asked daily life what it wants before it chose what to do, and asked again for what to do in passing beside it. Nothing had changed in between, so one look now serves both, about 4 percent of the time.
 One that did not pay: news for a friend who was already told today was worked out and thrown away. Leaving it out keeps the hash and saves nothing that can be seen, because some friend nearly always has yet to be told, and one is enough to need the news.
+Nor did a third: whoever does several things in one turn looks around anew before each of them. Letting the later ones go by the turn's first look
+was timed beside the present way (two hours of day 330 of the great world, five rounds): 35.6 s in all and 35.4, so nothing. It also changed the world, since what somebody has just done alters what the next act finds.
 
 ## Going on with a plan is not the plan's next step
 
