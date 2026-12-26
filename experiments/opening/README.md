@@ -1038,6 +1038,26 @@ No state of the unchanged world of 793 was kept from when floor 24 fell, so its 
 Fewer raids gather because one is enough: 12 to 27 people stand before a floor's lord where 12 to 16 did. The lord of floor 37, who held out against the other two worlds, fell to the first raid, of 25.
 It says nothing about the price, and one thing to watch is plain: no lord turned anybody back in thirty days. If raids of thirty make lords harmless, floors will fall too fast, and the second step's band for floor 25 has to catch that.
 
+### The pair of seed 797
+
+*2026-12-26. 10,000 people from day 0, `production`, `setout` against the unchanged world of Question 36. The machine's disk filled on day 102 and the world went on from its saved day 100; it was stopped on day 170, since floor 24 had fallen. Counted by `tmp_cost`; the ready at the minute floor 24 fell by living on from the saved day 165.*
+
+**It does not land.** It keeps every limit but the one on those who come up behind.
+
+| | With `setout` | Unchanged | Asked | |
+|---|---:|---:|---:|---|
+| Floor 1, floor 5 | 26.1, 60.5 | 27.6, 69.0 | day 23 to 35, 48 to 65 | kept |
+| Dead by day 30, of 10,000 | 1,830 | 1,848 | 1,500 to 2,500 | kept |
+| Floor 24 | day **165.6** | 189.2 | floor 25 not before 125 | kept |
+| Dead between the falls of floors 10 and 24 | 376 | 356 | 409 at most | kept |
+| Ready when floor 24 falls | **366** | 490 | 417 at least | **missed** |
+
+- **Floor 24 falls 24 days sooner for about the same lives** (376 and 356 differ by less than chance does). Most of the lead is from before floor 10, which falls on day 85 and not 103; floors 10 to 24 take 80 days where they took 86.
+- **And fewer stand ready for what comes next.** On day 170 they are 339, so the number falls while the floors go on. Questions 29, 32 and 33 hinted at the same in small worlds (85 ready against 127, taken together). Ready is counted against the next lord, and a quicker climb raises that bar sooner, so this need not mean that raids harm anybody. It does mean that people do not come up as fast as raids that hold can climb.
+- The second world, seed 793, runs to its end as the check it was named to be. It cannot turn this around.
+
+**What follows.** The raids do what they should, and what is short is people growing into the front behind them. Holding the climb back by raids that fall apart is no answer, and neither is a lower limit for the ready. So `setout` is kept as it is, beside main, until something brings more people up, and is then asked again together with it on fresh seeds.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
