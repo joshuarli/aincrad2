@@ -215,7 +215,10 @@ impl RouteSearch {
                 for at in self.told_at(current) {let (_,next,way)=self.told[at];self.look(view,content,(cost,spent,current,first),next,way);}
                 if self.by_map {
                     for way in view.map.ways_at(current).into_iter().flatten().filter(|way|way.open) {
-                        self.look(view,content,(cost,spent,current,first),if way.from==current {way.to} else {way.from},map_route(content,&way));
+                        let next=if way.from==current {way.to} else {way.from};
+                        // A place reached already as soon and as cheaply as this one gains nothing by a way that takes time or money.
+                        if (way.minutes>0||content.tuning.gate_fee>0)&&self.labels.at(next).any(|(held_spent,(held,_,_))|held_spent<=spent&&held<=cost) {continue;}
+                        self.look(view,content,(cost,spent,current,first),next,map_route(content,&way));
                     }
                 }
             }
@@ -237,8 +240,9 @@ impl RouteSearch {
         if self.never_dungeon&&content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth {return;}
         let next_cost=cost.checked_add(minutes).expect("route cost overflow");
         let next_first=if current==self.start {next} else {first};
-        // A label left unvisited is improved only by a better one, which this passes over too.
-        if self.labels.at(next).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=(next_cost,next_first)) {return;}
+        // Who came here as soon for less can do from here all that this way could, and is always there first. Among those who paid
+        // the same the least first step stands.
+        if self.labels.at(next).any(|(held_spent,(cost,first,_))|held_spent<next_spent&&cost<=next_cost||held_spent==next_spent&&(cost,first)<=(next_cost,next_first)) {return;}
         if self.labels.get(next,next_spent).is_some_and(|(_,_,visited)|visited) {return;}
         self.labels.insert(next,next_spent,(next_cost,next_first,false));
         self.pending.push(std::cmp::Reverse((next_cost,next_spent,next,next_first)));
@@ -297,8 +301,8 @@ pub(super) fn hunting_zone(view: &Deliberation, content: &Content, safest: bool)
         view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss)
             .filter_map(|l| {
                 let danger = zone_danger(view, content, l.id)?;
+                if !dares(view, content, l.id) { return None; }
                 let distance = route(view, content, l.id)?.1;
-                if risk(view, content, l.id) > 0 { return None; }
                 let merit = if safest { -danger } else { -(danger - i32::from(view.me.level) - 1).abs() };
                 Some((l.id, merit, distance))
             }).min_by_key(|(id, merit, distance)| (-*merit, *distance, *id)).map(|(id, _, _)| id)
@@ -322,7 +326,7 @@ pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<Lo
                 if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
                     .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day) {return None;}
                 let share = training_share(view, content, location.id)?;
-                if share == 0 || risk(view, content, location.id) > 0 { return None; }
+                if share == 0 || !dares(view, content, location.id) { return None; }
                 route(view, content, location.id).map(|(_, minutes)| (std::cmp::Reverse(share), minutes, location.id))
             }).min().map(|(_, _, location)| location)
     })
@@ -334,7 +338,7 @@ pub enum TrainingBarrier { NoDangerBelieved, NothingPays, TooDangerous, NoRoute,
 
 pub(crate) fn unreachable_training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
     view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
-        .find(|location| training_share(view, content, location.id).is_some_and(|share| share > 0) && risk(view, content, location.id) <= 0 && route(view, content, location.id).is_none()).map(|location| location.id)
+        .find(|location| training_share(view, content, location.id).is_some_and(|share| share > 0) && dares(view, content, location.id) && route(view, content, location.id).is_none()).map(|location| location.id)
 }
 
 pub(crate) fn training_barrier(view: &Deliberation, content: &Content) -> TrainingBarrier {
@@ -342,7 +346,7 @@ pub(crate) fn training_barrier(view: &Deliberation, content: &Content) -> Traini
     for location in view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id)) {
         let Some(share) = training_share(view, content, location.id) else { continue; };
         if share == 0 { furthest = furthest.max(TrainingBarrier::NothingPays); continue; }
-        if risk(view, content, location.id) > 0 { furthest = furthest.max(TrainingBarrier::TooDangerous); continue; }
+        if !dares(view, content, location.id) { furthest = furthest.max(TrainingBarrier::TooDangerous); continue; }
         if route(view, content, location.id).is_none() { furthest = furthest.max(TrainingBarrier::NoRoute); continue; }
         if view.mind.unproductive_training.binary_search_by_key(&location.id, |ground| ground.location).is_ok_and(|index| view.mind.unproductive_training[index].day == view.time.day) { furthest = furthest.max(TrainingBarrier::WorkedOutToday); continue; }
         return TrainingBarrier::Open;
@@ -429,15 +433,36 @@ fn lone_caution(view: &AgentView<'_>, content: &Content) -> i32 {
 // route and wilderness choice calls risk with the companions actually perceived.
 fn risk_with_companions(view: &Deliberation, content: &Content, location: LocationId, companions: usize) -> i32 {
     if content.locations[location.index()].safe { return -1000; }
-    let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
-        // A safe origin says nothing about an unknown wilderness destination. Longer
-        // unobserved journeys add uncertainty to the lowest known wilderness danger.
-        let baseline = view.danger_baseline(content, content.runtime.floor_of(location));
+    let danger = zone_danger(view, content, location).unwrap_or_else(|| {
         let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
-        let uncertainty = content.runtime.curve(CurveName::UncertaintyDangerByTravelMinutes).map(|id| &content.curves[id.index()])
-            .expect("unknown route uncertainty curve exists").curve.eval(minutes);
-        baseline.checked_add(uncertainty).expect("subjective danger overflow")
+        unknown_danger(view, content, location, uncertainty_by_travel(content).eval(minutes))
     });
+    risk_at(view, content, location, companions, danger)
+}
+
+fn uncertainty_by_travel(content: &Content) -> &a2_base::fixed::Curve {
+    &content.runtime.curve(CurveName::UncertaintyDangerByTravelMinutes).map(|id| &content.curves[id.index()]).expect("unknown route uncertainty curve exists").curve
+}
+
+/// A safe origin says nothing about an unknown wilderness destination. Longer
+/// unobserved journeys add uncertainty to the lowest known wilderness danger.
+fn unknown_danger(view: &Deliberation, content: &Content, location: LocationId, uncertainty: i32) -> i32 {
+    view.danger_baseline(content, content.runtime.floor_of(location)).checked_add(uncertainty).expect("subjective danger overflow")
+}
+
+/// Whether somebody would go to a place for all its danger, which is `risk` not above nothing. A place they know no danger of can be too
+/// much for them however near it lies, and then the way there need not be looked for.
+pub(super) fn dares(view: &Deliberation, content: &Content, location: LocationId) -> bool {
+    if content.locations[location.index()].safe { return true; }
+    view.dared_cached(content, location, || {
+        let too_much = |least| risk_at(view, content, location, dungeon_companions(view), unknown_danger(view, content, location, least)) > 0;
+        if zone_danger(view, content, location).is_none() && too_much(uncertainty_by_travel(content).least()) { return false; }
+        risk(view, content, location) <= 0
+    })
+}
+
+/// How far beyond what they dare a danger seems to somebody in this company.
+fn risk_at(view: &Deliberation, content: &Content, location: LocationId, companions: usize, estimate: i32) -> i32 {
     let tolerance = content.runtime.curve(CurveName::RiskLevelsByBoldness).map(|id| &content.curves[id.index()])
         .expect("risk tolerance curve exists").curve.eval(trait_value(view, content, TraitName::Boldness));
     // Fog hides what is coming: a field looks a little more dangerous to someone judging it from under one.
@@ -470,7 +495,7 @@ pub(super) fn recruitment_frontier(view: &Deliberation, content: &Content) -> Op
 fn supported_dungeon_frontier(view: &Deliberation, content: &Content, companions: usize) -> Option<LocationId> {
     view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
         .filter(|place| information_gain(view, content, place.id) > 0)
-        .filter(|place| risk(view, content, place.id) > 0 && risk_with_companions(view, content, place.id, companions) <= 0)
+        .filter(|place| !dares(view, content, place.id) && risk_with_companions(view, content, place.id, companions) <= 0)
         .filter_map(|place| route(view, content, place.id).map(|(_, distance)| (distance, place.id))).min().map(|(_, place)| place)
 }
 
@@ -526,7 +551,7 @@ fn frontier_seen(view: &Deliberation, content: &Content, within: impl Fn(Locatio
                 let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);
                 let mut denied=|reason|{if ascent {ascended(Err(reason));}None};
                 if information_gain(view,content,l.id)==0 {return denied(R::NoNeed);}
-                if risk(view,content,l.id)>0 {return denied(R::Risk);}
+                if !dares(view, content, l.id) {return denied(R::Risk);}
                 if l.id==view.me.location&&view.last_outcome.as_ref().is_some_and(|outcome|matches!(outcome.action,Action::Explore)) {return denied(R::NoNeed);}
                 let Some((_,distance))=route(view,content,l.id) else {return denied(R::UnknownRoute);};
                 if ascent {ascended(Ok(()));}
@@ -591,12 +616,12 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
     let yields = |raw: u32| raw == u32::from(kind.0) || stock.is_some() && u16::try_from(raw).ok().and_then(|other| content.material(ItemKindId(other))).map(|def| def.stock) == stock;
     // A key is had where the person has learned it comes from.
     if content.key(kind).is_some() && let Some(known) = belief(view, content, FactName::KeySource, u32::from(kind.0), 0).and_then(|held| u16::try_from(held.value).ok()).map(LocationId)
-        .filter(|location| location.index() < content.locations.len() && risk(view, content, *location) <= 0 && route(view, content, *location).is_some()) { return Some(known); }
+        .filter(|location| location.index() < content.locations.len() && dares(view, content, *location) && route(view, content, *location).is_some()) { return Some(known); }
     fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.outlines_of_kind(fact)
         .filter(|belief| yields(belief.fact.b) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
-            if location.index() >= content.locations.len() || risk(view, content, location) > 0 { return None; }
+            if location.index() >= content.locations.len() || !dares(view, content, location) { return None; }
             route(view, content, location).map(|(_, minutes)| (std::cmp::Reverse(belief.value), minutes, location))
         }).min().map(|(_, _, location)| location))
 }
@@ -621,7 +646,7 @@ pub(super) fn dearest_stock_town(view: &Deliberation, content: &Content) -> Opti
     let here = worth(view.me.location);
     if here == 0 { return None; }
     let least = here + mul_div(i64::try_from(here).ok()?, 1000 - i64::from(content.crafting.maker_discount.min(1000)), 1000).max(1) as u64;
-    content.stock_markets.iter().map(|market| market.location).filter(|town| *town != view.me.location && knows_location(view, content, *town) && risk(view, content, *town) <= 0)
+    content.stock_markets.iter().map(|market| market.location).filter(|town| *town != view.me.location && knows_location(view, content, *town) && dares(view, content, *town))
         .filter_map(|town| { let there = worth(town); (there >= least).then_some(())?; route(view, content, town).map(|(_, minutes)| (std::cmp::Reverse(there), minutes, town)) })
         .min().map(|(_, _, town)| town)
 }
@@ -834,6 +859,8 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     let no=|reason|view.note(Stage::BossSignupCandidate,Some(boss),Err(reason));
     if view.me.raid.is_some()||raid_attendance(view,boss).is_some() {return {no(R::AlreadyGrouped);None};}
     let Some(kind)=fact_kind(content,FactName::RaidMeeting) else {return {no(R::UnknownMeeting);None};};
+    // Most people have heard of no call at all, which is told once for all the lords that stand.
+    if !*view.cache().hears_of_raids.get_or_init(||view.beliefs.outlines_of_kind(kind).next().is_some()) {return {no(R::UnknownMeeting);None};}
     let mut heard=false;
     let found=view.beliefs.of_subject(kind,u32::from(boss.0)).filter_map(|meeting| {
             heard=true;
@@ -1517,6 +1544,24 @@ mod tests {
         actor.me.quests.push(QuestStatus { quest: QuestId(0), description: "Collect".into(), location: actor.me.location, needs: ItemRequirement { kind: ItemKindId(0), qty: 2 }, reward: ItemKindId(1), accepted: true, completed: false });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
+    }
+
+    #[test]
+    fn what_somebody_dares_is_what_seems_no_risk_whatever_they_know_of_it() {
+        let mut content = pack(); let (mut dared, mut undared) = (0, 0);
+        for (level, minutes, danger, way) in [1, 4, 9].into_iter().flat_map(|level| [5, 60, 480].map(|minutes| (level, minutes)))
+            .flat_map(|(level, minutes)| [None, Some(1), Some(6)].map(|danger| (level, minutes, danger))).flat_map(|(level, minutes, danger)| [true, false].map(|way| (level, minutes, danger, way))) {
+            let mut actor = view(); actor.me.level = level;
+            actor.here.routes = if way { vec![RouteStatus { to: LocationId(2), minutes, fee: 0 }] } else { Vec::new() };
+            if let Some(danger) = danger { actor.beliefs.push(zone_belief(2, danger)); }
+            let seen = subjective(&actor, &mut content);
+            for place in (0..3).map(LocationId) {
+                let risky = risk(&Deliberation::new(&seen, &content), &content, place) > 0;
+                assert_eq!(dares(&Deliberation::new(&seen, &content), &content, place), !risky, "level {level}, {minutes} minutes, danger {danger:?}, a way {way}, {place:?}");
+                if risky { undared += 1; } else { dared += 1; }
+            }
+        }
+        assert!(dared > 0 && undared > 0);
     }
 
     #[test]

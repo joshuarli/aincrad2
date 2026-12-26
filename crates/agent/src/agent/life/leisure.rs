@@ -12,7 +12,7 @@ use a2_content::{Content, PastimeDef, PastimeNeed};
 use a2_protocol::{Act, Action, BoundStep, CommitmentState, Proposal, Window};
 use super::{ease_urge, free_for, hours, means, outweighs, Candidate, Hours};
 use crate::agent::social::can_propose;
-use crate::agent::{belief, now, risk, route, safe_town, Deliberation};
+use crate::agent::{belief, now, dares, route, safe_town, Deliberation};
 use a2_model::reckon::{eases, enjoyment, freshness, shared, Occasion};
 
 /// What `minutes` of a pastime are worth to the person deciding, in thousandths of a point
@@ -100,7 +100,7 @@ fn fished_out(view: &Deliberation, content: &Content, fishing: &PastimeDef, minu
 fn way_out(view: &Deliberation, content: &Content, minutes: u32, value: i64) -> Option<LocationId> {
     let of_age = |pastime: &&PastimeDef| content.taste(pastime.id).is_none_or(|taste| view.me.sheet.age() >= taste.min_age);
     let had_by = |need: PastimeNeed| content.pastimes.iter().find(|pastime| pastime.needs == Some(need)).filter(of_age).map(|pastime| (pastime, worth(view, content, pastime, 0, minutes, false))).filter(|(_, worth)| *worth > value);
-    let near = |place: LocationId| if place == view.me.location || risk(view, content, place) > 0 { None } else { route(view, content, place).filter(|(_, away)| *away <= u32::from(content.leisure.walk_minutes)).map(|(to, away)| (away, place, to)) };
+    let near = |place: LocationId| if place == view.me.location || !dares(view, content, place) { None } else { route(view, content, place).filter(|(_, away)| *away <= u32::from(content.leisure.walk_minutes)).map(|(to, away)| (away, place, to)) };
     let vista = had_by(PastimeNeed::Vista).and_then(|(_, worth)| content.vistas.iter().map(|vista| vista.location)
         .filter(|place| belief(view, content, FactName::Vista, u32::from(place.0), 0).is_some_and(|known| known.value == 1)).filter_map(near).min().map(|(_, _, to)| (worth, to)));
     let water = had_by(PastimeNeed::Water).filter(|(fishing, _)| !fished_out(view, content, fishing, minutes)).and_then(|(_, worth)| content.waters.iter()

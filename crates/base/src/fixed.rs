@@ -208,6 +208,8 @@ impl Curve {
         &self.points[..usize::from(self.len)]
     }
 
+    /// The least the curve gives anywhere.
+    pub fn least(&self) -> i32 { self.points[..usize::from(self.len)].iter().map(|(_, y)| *y).min().expect("a curve has points") }
     pub fn eval(&self, x: i32) -> i32 {
         let pts = &self.points[..usize::from(self.len)];
         let (first, last) = (pts[0], pts[pts.len() - 1]);

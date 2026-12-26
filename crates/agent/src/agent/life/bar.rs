@@ -77,7 +77,7 @@ fn song(view: &AgentView<'_>, content: &Content, counter: &CounterStatus) -> Opt
     let today = crate::agent::now(view).day();
     if view.here.life.songs.iter().any(|sung| sung.maker == view.me.id && sung.made + u32::from(rules.song_days) > today) { return None; }
     let deed_kind = content.runtime.fact(FactName::Deed)?;
-    let (subject, deed) = view.beliefs.iter().filter(|held| held.fact.kind == deed_kind && held.value > 0 && held.confidence.get() >= content.tuning.assumption_confidence && held.fact.a != view.me.id.0)
+    let (subject, deed) = view.beliefs.of_kind(deed_kind).filter(|held| held.value > 0 && held.confidence.get() >= content.tuning.assumption_confidence && held.fact.a != view.me.id.0)
         .filter_map(|held| {
             let deed = content.deeds.get(usize::try_from(held.fact.b).ok()?)?;
             let subject = a2_base::ids::PlayerId(held.fact.a);

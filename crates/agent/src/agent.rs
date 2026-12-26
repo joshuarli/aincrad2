@@ -116,6 +116,15 @@ pub struct RetentionScore {
 /// The wilderness dangers a person holds of one floor.
 struct HeldFloorDanger { floor: u8, lowest: i32 }
 
+/// The answer kept of a place, or the one reckoned now and kept.
+fn kept_of_place<T: Copy>(kept: &std::cell::RefCell<Vec<(LocationId, T)>>, location: LocationId, reckon: impl FnOnce() -> T) -> T {
+    if let Ok(at) = kept.borrow().binary_search_by_key(&location, |(place, _)| *place) { return kept.borrow()[at].1; }
+    let answer = reckon();
+    let mut kept = kept.borrow_mut();
+    if let Err(at) = kept.binary_search_by_key(&location, |(place, _)| *place) { kept.insert(at, (location, answer)); }
+    answer
+}
+
 /// What one deliberation has already worked out about its own observation.
 ///
 /// A review or decision asks the same subjective questions over and over: how far is
@@ -129,7 +138,10 @@ pub struct DeliberationCache {
     routes: OnceCell<std::cell::RefCell<routes::RouteSearch>>,
     known: OnceCell<Vec<LocationId>>,
     danger_baseline: OnceCell<Vec<HeldFloorDanger>>,
+    /// What was asked of places so far, by place.
     risks: std::cell::RefCell<Vec<(LocationId, i32)>>,
+    dared: std::cell::RefCell<Vec<(LocationId, bool)>>,
+    hears_of_raids: OnceCell<bool>,
     pub(in crate::agent) safe_town: [OnceCell<Option<LocationId>>; 2],
     pub(in crate::agent) means: OnceCell<life::Means>,
     stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
@@ -284,11 +296,11 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     /// The risk of a place this deliberation has already reckoned, or a fresh reckoning kept for the next ask.
     fn risk_cached(&self, content: &Content, location: LocationId, reckon: impl FnOnce() -> i32) -> i32 {
         self.same_pack(content);
-        let risks = &self.cache().risks;
-        if let Some((_, risk)) = risks.borrow().iter().find(|(at, _)| *at == location) { return *risk; }
-        let risk = reckon();
-        risks.borrow_mut().push((location, risk));
-        risk
+        kept_of_place(&self.cache().risks, location, reckon)
+    }
+    fn dared_cached(&self, content: &Content, location: LocationId, reckon: impl FnOnce() -> bool) -> bool {
+        self.same_pack(content);
+        kept_of_place(&self.cache().dared, location, reckon)
     }
     /// What an unknown wilderness place on `floor` is judged from: the lowest positive danger
     /// believed of a wilderness place on the highest floor up to it that the person holds any of,

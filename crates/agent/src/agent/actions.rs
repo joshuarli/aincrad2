@@ -337,7 +337,7 @@ fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Actio
 // must happen there; unrelated journeys and waiting carry no discovery benefit.
 pub(super) fn dungeon_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
     let advances = view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
-        .filter(|place| information_gain(view, content, place.id) > 0 && risk(view, content, place.id) <= 0)
+        .filter(|place| information_gain(view, content, place.id) > 0 && dares(view, content, place.id))
         .any(|place| match action {
             Action::Travel { to } if place.id != view.me.location => route(view, content, place.id).is_some_and(|(first, _)| first == *to),
             Action::Explore => place.id == view.me.location,
@@ -381,7 +381,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     if !willing_to_party_view(view,*leader) { return true; }
     let destination = match action { Action::Travel { to } => *to, _ => view.me.location };
     let hazardous = !content.locations[destination.index()].safe && matches!(action, Action::Travel { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss);
-    if hazardous && (risk(view, content, destination) > 0 || emergency(view, content)) { return true; }
+    if hazardous && (!dares(view, content, destination) || emergency(view, content)) { return true; }
     // Nobody follows a leader through a door they are not up to; what the door asks is its own boss's ask.
     let asked = view.me.raid.as_ref().map(|raid| raid.boss).or_else(|| content.bosses.iter().find(|boss| boss.location == view.me.location && !content.is_retired(boss.id)).map(|boss| boss.id))
         .map_or(0, |boss| super::routes::level_asked_of(view, content, &content.bosses[boss.index()]));
@@ -398,7 +398,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         let raid_progress=raid_goal_progress_value(view,content,action);
         let chart_progress=view.me.group.as_ref().and_then(|group|group.guild.aim.as_ref()).is_some_and(|aim| {
             let GuildAim::Chart(at)=aim else{return false;};
-            knows_location(view,content,*at)&&information_gain(view,content,*at)>0&&risk(view,content,*at)<=0
+            knows_location(view,content,*at)&&information_gain(view,content,*at)>0&&dares(view, content, *at)
                 &&match action {Action::Travel {to} if *at!=view.me.location=>route(view,content,*at).is_some_and(|(first,_)|first==*to),Action::Explore=>*at==view.me.location,_=>false}
         });
         let useful_guild=view.me.group.as_ref().is_some_and(|group|group.guild.level>0&&group.members.contains(leader))

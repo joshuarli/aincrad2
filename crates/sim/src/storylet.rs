@@ -222,7 +222,7 @@ impl<'a, 'v> CandidateIndex<'a, 'v> {
             Selector::KnownSmith => self.occupations(&[self.content.runtime.career(CareerName::Smith)]),
             Selector::KnownBuyer => self.occupations(&[self.content.runtime.career(CareerName::Smith), self.content.runtime.career(CareerName::Merchant)]),
             Selector::KnownRaidOrganizer => known_boss(self.view,self.content).into_iter().flat_map(|boss| {
-                self.view.beliefs.iter().filter(move |held|Some(held.fact.kind)==self.content.runtime.fact(FactName::RaidMeeting)&&held.fact.a==u32::from(boss.0)
+                self.content.runtime.fact(FactName::RaidMeeting).into_iter().flat_map(|kind|self.view.beliefs.of_kind(kind)).filter(move |held|held.fact.a==u32::from(boss.0)
                     &&held.confidence.get()>=self.content.tuning.assumption_confidence&&u32::try_from(held.value).is_ok_and(|start|start>now(self.view).0))
                     .filter(|held|fact(self.view,self.content,FactName::RaidMeetingLocation,held.fact.a,held.fact.b).is_some())
                     .filter_map(|held|self.known_player(PlayerId(held.fact.b)))

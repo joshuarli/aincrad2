@@ -328,7 +328,8 @@ table of `profile-phases.txt` first, then by `report-timings`.
   limit. The worldlab executable shrank from 53,258,632 to 36,809,352 bytes. One candidate release build took 3m07s;
   build time was not compared. `iteration` (opt-level 2, no LTO, incremental, 16 codegen
   units) is the feedback default of `make run`, `make probe` and `make exercise`: nearly as fast as
-  release and much quicker to rebuild. `iteration-test` adds debug assertions for tests.
+  release on small worlds and much quicker to rebuild. A run of hours at 10,000 people is
+  [built as `release`](#the-baseline-for-a-sixfold-cheaper-research-run-2026-12-26). `iteration-test` adds debug assertions for tests.
 - **Allocator.** `worldlab` uses mimalloc as its global allocator; it was faster on
   large worlds with every saved causal artifact identical. The `allocation-audit`
   feature wraps it with counters (`a2-allocation-audit`, the workspace's one crate
@@ -1126,6 +1127,8 @@ A clone of the restored world lives the whole day: **49.2 and 50.1 s**. The hash
 |---|---:|---:|---|
 | `e227ab477` | 49.2, 50.1 s | 1 | `080669c4` |
 | A map and a larder read once, a road looked for only as far as asked, promises that are over not read | 42.3 s, with the profiler on | **1.17** | `080669c4` |
+| Gates between towns passed once, and no road sought to where one would not dare to go | 40.6 s, 41.0 with the profiler on | **1.22** | `080669c4` |
+| Three small mends of the same kinds, and built as `release` (thin LTO, one codegen unit) instead of `iteration` | 36.0 s | **1.38** | `080669c4` |
 
 A tenth between two runs is within this machine's moods, so a smaller gain is claimed only from counted instructions, on half an hour of the same day (9:00 to 9:30).
 
@@ -1146,13 +1149,19 @@ A tenth between two runs is within this machine's moods, so a smaller gain is cl
 
 Finding one's way runs through all of the first part and is the largest single thing in it, 9 to 12 percent. After it nothing alone takes more than 5.
 
-**What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. A day costs 36 to 39 s around day 105, so a world takes some two CPU-hours (estimated) and the verdict about seven to eight: **0.13 an hour.**
+**What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. The unchanged world of seed 797 took 11,578 CPU-seconds to day 190, 3.2 hours, so the verdict costs about thirteen: **0.08 an hour.** (A first estimate here said 0.13.)
 The 2.0 an hour of [S4](roadmap.md) was for worlds of 1,000 people and questions they could settle; since the trial rule those no longer decide anything that saves a fifth of the lives.
 
 **A map read once** (the first round for people who know much). Whoever asked for a road had the way list of their whole map gathered, sorted and hashed, then went through all of it, and one look at the news to tell wrote out every way on the map as a statement.
 Now a search walks the map itself, place by place, and stops where the answer is; the next question of the same turn goes on from there. That made the kept answers of 2026-12-25 and their 8,192 places needless, and they are gone.
 The larder and the shelves are gone over once a turn for all recipes, a harmful double is looked up and not searched for, and a promise that is over is told by its page and not unpacked.
 Two of these were built and measured together: 49.2, 50.1 against 44.1, 45.0 s, alternating; the search that stops and the promises took the rest.
+
+**What nobody dares needs no road.** Every town gate leads to every other, forty of them in this world, and a search for a road went on from each gate to all the rest, keeping each roundabout way by a second and a third gate because its first step had a lower number.
+Whoever stands somewhere as soon as another and has paid less can do all the other can, so those are dropped, and the answers are the same (the tests hold them against a plain search of every way).
+And how risky a place seems depends on the walk only where its danger is unknown. A place that is too much for somebody even next door is now refused without looking for the way (`dares`). Roads took 11.7 percent of the day before and take 7.5 after.
+
+**Long runs are worth a `release` build.** It takes about six minutes to make and a day of this world about a tenth less time to run (a small part of the last row is its three mends), more than small worlds gain, so it pays for itself after an hour of simulation. Everything short stays with `iteration`.
 
 ### How six could add up
 

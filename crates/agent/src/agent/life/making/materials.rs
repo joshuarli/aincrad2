@@ -10,7 +10,7 @@ use a2_content::stats::Stat;
 use a2_content::{BookDef, Content, ItemKind, Origin};
 use a2_protocol::{Act, Action, Bundle, CommitmentState, CommitmentStatus, Good, ObligationDuty, ObligationState, Proposal, Window};
 use crate::agent::life::Candidate;
-use crate::agent::{belief, bill_short, bulk_price, can_propose, deals_in_bulk, fact_kind, now, occupation_of, risk, route, stock_to_part_with, trait_value, uncommitted_col, Deliberation};
+use crate::agent::{belief, bill_short, bulk_price, can_propose, deals_in_bulk, fact_kind, now, occupation_of, dares, route, stock_to_part_with, trait_value, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
 fn proficiency(view:&AgentView<'_>,skill:SkillId)->Option<u16> {view.me.skills.iter().find(|held|held.skill==skill).map(|held|held.proficiency.get())}
@@ -257,7 +257,7 @@ fn sell_bulk(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 fn source(view:&Deliberation,content:&Content,key:ItemKindId)->Option<LocationId> {
     let held=belief(view,content,FactName::KeySource,u32::from(key.0),0)?;
     let location=LocationId(u16::try_from(held.value).ok()?);
-    (location.index()<content.locations.len()&&risk(view,content,location)<=0&&route(view,content,location).is_some()).then_some(location)
+    (location.index()<content.locations.len()&&dares(view, content, location)&&route(view,content,location).is_some()).then_some(location)
 }
 /// The keys this person has promised and does not hold, each with the promise.
 fn promised<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(&'a CommitmentStatus,ItemKindId)>+'a {
@@ -335,7 +335,7 @@ fn chests(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if content.chests.is_empty() {return;}
     let Some(skill)=content.runtime.skill(SkillName::Searching) else {return;};
     let reach=a2_base::fixed::mul_div(i64::from(proficiency(view,skill).unwrap_or(0)),i64::from(view.stat(content,Stat::Reach(skill),1000).max(0)),1000).min(1000);
-    let nearest=known_chests(view,content).filter(|chest|i64::from(chest.searching_min)<=reach&&risk(view,content,chest.location)<=0)
+    let nearest=known_chests(view,content).filter(|chest|i64::from(chest.searching_min)<=reach&&dares(view, content, chest.location))
         .filter_map(|chest|route(view,content,chest.location).map(|(first,minutes)|(minutes,chest.id,chest.location,first))).min();
     if let Some((_,_,location,first))=nearest {
         let action=if location==view.me.location {Action::Explore} else {Action::Travel {to:first}};

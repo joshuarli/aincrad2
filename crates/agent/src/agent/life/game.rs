@@ -12,7 +12,7 @@ use a2_content::stats::Stat;
 use a2_model::reckon::{game_about, graded_worth, stalk_contest, stalk_find, wants_a_game_tool};
 use a2_protocol::{Act, Action};
 use super::{hours, means, outweighs, Candidate, Hours};
-use crate::agent::{knows_location, leads_company, group_follower, risk, route, Deliberation};
+use crate::agent::{knows_location, leads_company, group_follower, dares, route, Deliberation};
 
 fn skill(view: &Deliberation, content: &Content, name: SkillName) -> Option<i32> {
     let id = content.runtime.skill(name)?;
@@ -93,7 +93,7 @@ pub(in crate::agent) fn has_stalking_ground(view: &Deliberation, content: &Conte
 fn stalking_grounds<'a>(view: &'a Deliberation, content: &'a Content) -> impl Iterator<Item = (LocationId, i64, i64)> + 'a {
     // Few fields of a hundred floors are known to anyone, so what they know is gone over rather than all that holds game.
     view.known_locations(content).iter().copied().filter(|place| content.locations.get(place.index()).is_some_and(|location| location.kind == LocationKind::Field)
-            && content.game.iter().any(|game| game.location == *place) && risk(view, content, *place) <= 0)
+            && content.game.iter().any(|game| game.location == *place) && dares(view, content, *place))
         .filter_map(|place| {
             let walk = if place == view.me.location { 0 } else { i64::from(route(view, content, place)?.1) };
             let worth = hour_worth(view, content, place);

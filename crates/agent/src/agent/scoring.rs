@@ -22,7 +22,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         },
         Input::NeedsTrainingForFrontier => if frontier(view, content).is_none() && training_zone(view, content).is_some()
             && view.known_locations(content).iter().map(|id| &content.locations[id.index()]).any(|location| !location.safe && location.kind != a2_content::LocationKind::Boss
-                && information_gain(view, content, location.id) > 0 && route(view, content, location.id).is_some() && risk(view, content, location.id) > 0) { 1000 } else { 0 },
+                && information_gain(view, content, location.id) > 0 && route(view, content, location.id).is_some() && !dares(view, content, location.id)) { 1000 } else { 0 },
         Input::NeedsNewTrainingZone => if training_zone(view, content).is_none() { 1000 } else { 0 },
         Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content).map_or(1000, |location| risk(view, content, location)),
         Input::BossNavigationNeeded => boss_navigation_needed(view, content),

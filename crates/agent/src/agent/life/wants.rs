@@ -18,7 +18,7 @@ use a2_model::reckon::{game_in_season, graded_worth, wants_a_game_tool, wants_a_
 use super::Candidate;
 use crate::agent::craft::{can_follow, station_here};
 use crate::agent::social::can_propose;
-use crate::agent::{belief, knows_location, now, occupation_of, risk, route, Deliberation};
+use crate::agent::{belief, knows_location, now, occupation_of, dares, route, Deliberation};
 use crate::view::AgentView;
 
 fn open(commitment: &CommitmentStatus) -> bool { matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active) }
@@ -55,7 +55,7 @@ pub(in crate::agent) fn source(view: &Deliberation, content: &Content, kind: Ite
     };
     let mut found: Vec<(u32, LocationId, Action)> = Vec::new();
     let mut consider = |at: LocationId, action: Action| {
-        if !knows_location(view, content, at) || risk(view, content, at) > 0 { return; }
+        if !knows_location(view, content, at) || !dares(view, content, at) { return; }
         let walk = if at == view.me.location { 0 } else { match route(view, content, at) { Some((_, walk)) => walk, None => return } };
         found.push((walk, at, action));
     };

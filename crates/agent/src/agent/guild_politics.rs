@@ -265,12 +265,12 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     }
     if group.leader==Some(view.me.id) {
         if guild.level>=4&&let Some(kind)=content.runtime.fact(FactName::GuildAttacked) {
-            let aggressor=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==group.group.0&&belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)
+            let aggressor=view.beliefs.of_kind(kind).filter(|belief| belief.fact.a==group.group.0&&belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)
                 .map(|belief|a2_base::ids::GroupId(belief.fact.b)).filter(|other|*other!=group.group&&!guild.stances.iter().any(|relation|relation.group==*other&&relation.until>now(view))).min();
             if let Some(group)=aggressor {acts.push(Act::SetStance {group,stance:GuildStance::Feud,until:now(view).plus_minutes(u32::from(content.agent_scoring.guild_offer_days)*a2_base::time::MINUTES_PER_DAY)});return;}
         }
         if let Some(kind)=content.runtime.fact(FactName::Plot) {
-            let plotter=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==group.group.0&&belief.value>0)
+            let plotter=view.beliefs.of_kind(kind).filter(|belief| belief.fact.a==group.group.0&&belief.value>0)
                 .map(|belief|PlayerId(belief.fact.b)).filter(|plotter|*plotter!=view.me.id&&group.members.contains(plotter)&&regard(view,*plotter)<0).min();
             if let Some(member)=plotter {acts.push(Act::LetGo {member});return;}
         }

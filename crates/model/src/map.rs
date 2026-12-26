@@ -13,7 +13,7 @@ const EVERY_OTHER:u64=0x5555_5555_5555_5555;
 struct Pairs(Vec<u64>);
 impl Pairs {
     fn sized(count:usize)->Self {Self(vec![0;count.div_ceil(32)])}
-    fn get(&self,index:usize,second:bool)->bool {let bit=index*2+usize::from(second);self.0.get(bit>>6).is_some_and(|word|word>>(bit&63)&1==1)}
+    #[inline] fn get(&self,index:usize,second:bool)->bool {let bit=index*2+usize::from(second);self.0.get(bit>>6).is_some_and(|word|word>>(bit&63)&1==1)}
     /// Marks or clears a bit, and says whether that changed it.
     fn set(&mut self,index:usize,second:bool,on:bool)->bool {
         let bit=index*2+usize::from(second);
@@ -25,7 +25,7 @@ impl Pairs {
     /// The ids whose bit is marked, ascending. Reads 32 ids a word and lifts out the marked
     /// ones, so a scan of a hundred floors' pack costs a word a 32 ids rather than a test of
     /// each: a decision reads the map several times, and the pack is mostly not on it.
-    fn marked(&self,second:bool)->impl Iterator<Item=usize>+'_ {
+    #[inline] fn marked(&self,second:bool)->impl Iterator<Item=usize>+'_ {
         let shift=u64::from(second);
         self.0.iter().enumerate().flat_map(move |(at,&word)|Marked {bits:(word>>shift)&EVERY_OTHER,base:at<<5})
     }
@@ -59,17 +59,17 @@ pub struct Map {
 impl Map {
     pub fn new(content:&Content)->Self {Self {places:Pairs::sized(content.locations.len()),ways:Pairs::sized(content.edges.len())}}
     /// Whether the map shows that a place is there: stood in, or at the far end of a way on it.
-    pub fn shows(&self,place:LocationId)->bool {self.places.get(place.index(),false)}
-    pub fn been(&self,place:LocationId)->bool {self.places.get(place.index(),true)}
+    #[inline] pub fn shows(&self,place:LocationId)->bool {self.places.get(place.index(),false)}
+    #[inline] pub fn been(&self,place:LocationId)->bool {self.places.get(place.index(),true)}
     /// The places the map shows, ascending.
     pub fn shown(&self)->impl Iterator<Item=LocationId>+'_ {self.places.marked(false).map(|index|LocationId(u16::try_from(index).expect("a location id fits")))}
     /// The places stood in, ascending.
     pub fn places(&self)->impl Iterator<Item=LocationId>+'_ {self.places.marked(true).map(|index|LocationId(u16::try_from(index).expect("a location id fits")))}
-    pub fn has_way(&self,edge:EdgeId)->bool {self.ways.get(edge.index(),false)}
+    #[inline] pub fn has_way(&self,edge:EdgeId)->bool {self.ways.get(edge.index(),false)}
     /// Whether the way is on the map and was barred when last seen.
-    pub fn shut(&self,edge:EdgeId)->bool {self.ways.get(edge.index(),true)}
+    #[inline] pub fn shut(&self,edge:EdgeId)->bool {self.ways.get(edge.index(),true)}
     /// Whether the way is on the map and was open when last seen.
-    pub fn open(&self,edge:EdgeId)->bool {self.has_way(edge)&&!self.shut(edge)}
+    #[inline] pub fn open(&self,edge:EdgeId)->bool {self.has_way(edge)&&!self.shut(edge)}
     /// The ways on the map, ascending.
     pub fn ways(&self)->impl Iterator<Item=EdgeId>+'_ {self.ways.marked(false).map(|index|EdgeId(u16::try_from(index).expect("an edge id fits")))}
     /// Marks a place as known to be there, and says whether that is new.

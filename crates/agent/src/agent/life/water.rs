@@ -9,7 +9,7 @@ use a2_content::{CatchDef, Content, FoodGroup, ItemKind, ItemRarity, LocationKin
 use a2_protocol::{Act, Action, BoundStep, Bundle, CommitmentState, Good, IntentionStatus, Proposal};
 use super::{hours, means, outweighs, Candidate, Hours};
 use crate::agent::social::can_propose;
-use crate::agent::{belief, knows_location, leads_company, group_follower, occupation_of, risk, route, uncommitted_col, window, Deliberation};
+use crate::agent::{belief, knows_location, leads_company, group_follower, occupation_of, dares, route, uncommitted_col, window, Deliberation};
 use a2_model::reckon::{bites_at, graded_worth, has_a_secret};
 
 fn skill(view: &Deliberation, content: &Content, name: SkillName) -> Option<i32> {
@@ -139,7 +139,7 @@ pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Cont
         let mut best: Option<(i64, std::cmp::Reverse<i64>, std::cmp::Reverse<WaterId>)> = None;
         for (worth, water) in waters {
             if best.is_some_and(|(rate, ..)| worth < rate) { break; }
-            if risk(view, content, water.location) > 0 { continue; }
+            if !dares(view, content, water.location) { continue; }
             let Some((_, walk)) = route(view, content, water.location) else { continue; };
             let walk = i64::from(walk);
             best = best.max(Some((mul_div_wide(worth, bout, bout + walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id))));
@@ -152,7 +152,7 @@ pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Cont
 pub(in crate::agent) fn has_fishing_water(view: &Deliberation, content: &Content, named: bool) -> bool {
     view.any_fishing_water(named, || {
         let tackle = Tackle::of(view, content);
-        content.waters.iter().any(|water| knows_water(view, content, water) && risk(view, content, water.location) <= 0
+        content.waters.iter().any(|water| knows_water(view, content, water) && dares(view, content, water.location)
             && if named { named_within_reach(view, content, &tackle, water) } else { worth_with(view, content, &tackle, water) > 0 }
             && route(view, content, water.location).is_some())
     })
@@ -200,7 +200,7 @@ pub(in crate::agent) fn line_out_of_reach(view: &Deliberation, intention: &Inten
 pub(in crate::agent) fn unsearched_place(view: &Deliberation, content: &Content) -> Option<LocationId> {
     if !content.waters.iter().any(|water| water.hidden) { return None; }
     view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && matches!(place.kind, LocationKind::Field | LocationKind::Labyrinth) && !content.is_retired(place.id))
-        .filter(|place| !view.me.explored_locations.contains(&place.id) && risk(view, content, place.id) <= 0)
+        .filter(|place| !view.me.explored_locations.contains(&place.id) && dares(view, content, place.id))
         .filter_map(|place| route(view, content, place.id).map(|(_, walk)| (walk, place.id))).min().map(|(_, place)| place)
 }
 

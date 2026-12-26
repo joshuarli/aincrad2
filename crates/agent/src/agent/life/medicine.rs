@@ -11,7 +11,7 @@ use a2_content::{CarePlace, Content, Origin, RemedyKind};
 use a2_protocol::{Act, Action, Care, CareQuote, Hurt};
 use super::Candidate;
 use crate::agent::actions::{group_follower, leads_company, uncommitted_col};
-use crate::agent::routes::{risk, route, safe_town};
+use crate::agent::routes::{dares, route, safe_town};
 use crate::agent::{belief, Deliberation};
 
 fn is_medic(view:&Deliberation,content:&Content)->bool {view.mind.career.is_some()&&view.mind.career==content.runtime.career(CareerName::Medic)}
@@ -207,7 +207,7 @@ fn herbs(view:&Deliberation,content:&Content)->u32 {view.me.larder.pantry.iter()
 fn forage_zone(view:&Deliberation,content:&Content)->Option<LocationId> {
     let mut places:Vec<LocationId>=content.ingredients.iter().filter_map(|ingredient|match ingredient.from {Origin::Forage(place)=>Some(place),_=>None}).collect();
     places.sort();places.dedup();
-    places.into_iter().filter(|place|{let def=&content.locations[place.index()];!def.safe&&def.kind==a2_content::LocationKind::Field&&!content.is_retired(*place)&&risk(view,content,*place)<=0})
+    places.into_iter().filter(|place|{let def=&content.locations[place.index()];!def.safe&&def.kind==a2_content::LocationKind::Field&&!content.is_retired(*place)&&dares(view, content, *place)})
         .filter_map(|place|if place==view.me.location {Some((0,place))} else {route(view,content,place).map(|(_,minutes)|(minutes,place))}).min().map(|(_,place)|place)
 }
 
