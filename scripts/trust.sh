@@ -34,12 +34,19 @@ else
   worldlab=${CARGO_TARGET_DIR:-target}${CARGO_BUILD_TARGET:+/$CARGO_BUILD_TARGET}/iteration/worldlab
 fi
 export A2_WORKERS=1
+# A frozen corpus runs under the program it froze, and is checked again before each change and before it is judged.
+if [ -z "$study" ] && [ -f "$out/identity.json" ]; then echo "$out holds a study; go on with --study" >&2; exit 2; fi
+frozen() { if [ -n "$study" ]; then "$worldlab" trust begin "$study" "$out" 2>/dev/null || "$worldlab" trust begin "$study" "$out"; fi; }
+if [ -n "$study" ]; then
+  mkdir -p "$out"; [ -f "$out/worldlab" ] || cp "$worldlab" "$out/worldlab"
+  worldlab=$(cd "$out" && pwd)/worldlab
+fi
 if [ -n "$study" ]; then
   seeds=$(jq -r '.seeds.confirmation | join(",")' "$study") changes=$(jq -r .changes "$study")
   jq -e '.worlds == {players: 500, floors: 10, grown_days: 0, days: 15}' "$study" >/dev/null || { echo "scripts/trust.sh runs 500 people on 10 floors for 15 days from the first morning; $study asks for others" >&2; exit 2; }
   cmp "$accelerated" "experiments/$(jq -r .candidate "$study")-profile.kdl"
-  "$worldlab" trust begin "$study" "$out"
 fi
+frozen
 mkdir -p "$out/patches" "$out/reference" "$out/accelerated"
 
 arms=$'unchanged\tnone\t'$'\n'$(grep -v '^#' "$changes")
@@ -55,7 +62,7 @@ while IFS=$'\t' read -r name _ lines; do
   for profile in reference accelerated; do
     arm=$out/$profile/$name
     if [ -f "$arm/complete.json" ]; then continue; fi
-    rm -rf "$arm"
+    rm -rf "$arm"; frozen
     if [ "$profile" = reference ]; then settling=(--profile reference); else settling=(--overlay "$accelerated"); fi
     echo "$(date +%H:%M:%S) $profile $name" >&2
     timeout 1800 "$worldlab" batch --screen --seeds "$seeds" --players 500 --floors 10 --day-cap 15 \
@@ -84,5 +91,5 @@ for arm in "$out"/reference/* "$out"/accelerated/*; do
     }' "$arm/metrics.csv"
 done >"$out/worlds.tsv"
 
-if [ -n "$study" ]; then "$worldlab" trust judge "$out"
+if [ -n "$study" ]; then frozen; "$worldlab" trust judge "$out"
 else "$worldlab" trust table "levels:fewer deaths:more col:fewer kept:fewer careers:neither" "$out/worlds.tsv" | tee "$out/verdict.tsv"; fi

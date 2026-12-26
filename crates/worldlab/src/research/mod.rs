@@ -4,15 +4,18 @@
 //! (experiments/trust/README.md). simlib holds what is the same for any simulation: which worlds were asked for and which came,
 //! what a verdict was bound to, and when it stops holding. Nothing here runs a world or reaches the simulation.
 
+pub mod trial;
 pub mod trust;
 mod worlds;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod trial_tests;
 
 pub use worlds::{Effect, Measure, Worlds, Worse};
 
 use serde::{Deserialize, Serialize};
-use sim_experiment::manifest::{SeedPair, SplitRole};
+use sim_experiment::manifest::{MetricDirection, SeedPair, SplitRole};
 use sim_experiment::split::SplitCatalog;
 
 use crate::Result;
@@ -39,3 +42,7 @@ impl Seeds {
 
 /// The role simlib gives the worlds that judge.
 const CONFIRMATION: SplitRole = SplitRole::Qualification;
+
+fn direction(worse: Worse) -> MetricDirection {
+    if worse == Worse::More { MetricDirection::LowerIsBetter } else { MetricDirection::HigherIsBetter }
+}

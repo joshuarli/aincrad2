@@ -16,7 +16,8 @@ impl Census {
         Self { ask, levels: world.players.iter().map(|player| player.is_alive().then_some(player.body.level)).collect() }
     }
 
-    fn stock(&self) -> usize { self.levels.iter().flatten().filter(|level| u16::from(**level) >= self.ask).count() }
+    /// How many are ready.
+    pub fn stock(&self) -> usize { self.levels.iter().flatten().filter(|level| u16::from(**level) >= self.ask).count() }
 
     /// What happened to everyone between this census and a `later` one of the same world.
     pub fn flow(&self, later: &Self) -> serde_json::Value {

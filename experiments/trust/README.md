@@ -162,7 +162,8 @@ frozen before its first world, and what it earns is a certificate that names all
 
 A **study** (`gates/study.json`) names the cheaper profile, the kind of change asked about (`class`), the people, floors, days grown and days run, the seeds by use, the file of changes and the measures.
 `scripts/trust-late.sh OUT --study STUDY.json` and `scripts/trust.sh OUT PROFILE.kdl --study STUDY.json` freeze it with the engine, program, pack and profiles in OUT, run it, and refuse to go on in an OUT that
-another program or pack began. Before, a corpus stopped halfway and taken up after a rebuild mixed two engines in one table without a word.
+another program or pack began. OUT keeps its own copy of the program, and the study, pack and profiles are checked again before each change and before the verdict. Before, a corpus stopped halfway and taken up after a rebuild mixed two engines
+in one table without a word.
 
 A measure earns a certificate when it is trusted by the rule and, further:
 
@@ -170,7 +171,7 @@ A measure earns a certificate when it is trusted by the rule and, further:
 - the clear effects on the reference hold a change for the better *and* one for the worse. "No clearly harmful change is promoted" says nothing where none was tried;
 - the study did not withhold it beforehand, as `gates` does for promises kept, which failed another corpus.
 
-`worldlab trust ask OUT MEASURE ...` says whether a question may go to the cheaper profile under the program and pack of today. Any other engine, pack, profile, population, floors, age, days or kind of change is
+`worldlab trust ask OUT MEASURE ...` says whether a question may go to the cheaper profile under the program and pack of today. Any other engine, pack, profile (either side's), population, floors, age, days or kind of change is
 answered with "ask the reference" and the first thing that differs. A certificate is not a file: it is worked out again from the recorded worlds each time.
 
 **What that says of the corpora above.** `gates/` and `careers/` hold the whole table of worlds of the two that carry today's trust; their tables come out as recorded. (Their studies were written into this form afterwards, and the program
@@ -187,3 +188,33 @@ that ran them was not recorded.)
 
 The two certificates are for engines `27640131a` and `0f2690761`. The engine and the pack have changed since, so **no question about today's world is certified, and all go to the reference** until a corpus is run on it. That corpus needs
 changes that move each measure both ways.
+
+## What the cheaper profile drops
+
+Trust asks whether clear effects of the reference point the same way under the cheaper profile. A screen asks something else: whether a change it finds nothing in may be *dropped*. An effect can point the right way, be too weak to be clear, and be dropped although it
+helps. The rule never counted that. `worldlab trust audit OUT MEASURE` does: it calls the changes that come out clearly for the better *promising* (they go on to fresh reference seeds), draws at least a fifth of the others, all of them under ten, and looks them up
+under the reference. The draw follows from the study and what it ran with, so nobody picks it. While drawn worlds are missing it names them and exits 3.
+
+Every change of both corpora has its reference worlds, so all drops can be looked at (2026-12-26, `--share 100`, 95 percent intervals):
+
+| Measure | By the rule | Changes that help, by the reference | Of them dropped | Of all drops mistaken |
+|---|---|---|---|---|
+| Levels (`gates`) | trusted | 1 | 0 | 0 of 15 (0 to 20 percent) |
+| Deaths (`gates`) | trusted | 5 | **2:** `crowds-hard`, `notice-days` | 2 of 13 (4 to 42) |
+| Floors cleared, money (`gates`) | trusted | 0 | none to drop | 0 of 16 (0 to 19) |
+| Levels (`careers`) | not tested, 4 clear | 3 | **2:** `careers-settled`, `skill-much` | 2 of 10 (6 to 51) |
+
+**So trust in a direction is no leave to drop.** Every mistaken drop pointed the right way. In *deaths* the profile would have thrown away two of the five changes that save lives. With many changes looked at some clear effects are chance, so the shares are rough.
+
+**What screening with it would have been worth.** Counting the changes judged rightly for each hour of simulation, against running everything on the reference (the 2 or 3 control arms and the confirmation of the promising included; a drop that the audit does not catch
+counts as wrong; clock time on a shared machine, so read it to a tenth or two):
+
+| Measure | Fast profile's worlds | Screen and confirm | With the audit of a fifth |
+|---|---|---|---|
+| Levels (`gates`) | 1.4 times cheaper | 1.1 times as many | 0.9 |
+| Deaths (`gates`) | 1.4 | 0.8 | 0.7 |
+| Levels (`careers`) | 2.3 | 1.1 | 1.0 |
+| Deaths (`careers`) | 2.3 | 2.3, nothing promising | 1.2 |
+
+**No gain worth the name,** and the bookkeeping is not why: the profile is too little cheaper. Control, confirmation and audit alone cost about a third of the whole reference plan of 16 changes, so to judge twice as many in the same time its worlds must be at least six times
+cheaper. Until then a plain reference trial on few seeds is as good and simpler.
