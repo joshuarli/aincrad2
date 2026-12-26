@@ -15,7 +15,8 @@ use sim_experiment::stats::Interval;
 use sim_fidelity::{
     ArmObservation, CertificateKey, CertificateRegistry, Decision, EvaluationTarget, FidelityError, FidelitySelection, Horizon,
     InterventionClass, MetricClass, MetricEvaluation, MetricIdentity, PairedRecord, Profile, PromotionOutcome, PromotionPolicy,
-    ScenarioPopulation, SplitBinding, SplitIdentity, Thresholds, UtilityWeights, evaluate,
+    ScenarioPopulation, ScreenedOutCandidate, SplitBinding, SplitIdentity, Thresholds, UtilityWeights, evaluate,
+    AuditFinding, AuditVerdict, RejectionReason, finalize_audit, sample_audit,
 };
 
 use super::worlds::{UNCHANGED, is_control};
@@ -239,6 +240,26 @@ pub struct Judged {
     pub refused: Vec<String>,
 }
 
+/// What the cheaper profile would have sent on and dropped by one measure, and how often dropping was wrong.
+#[derive(Clone, Debug, Serialize)]
+pub struct Audit {
+    pub measure: String,
+    /// Clearly for the better under the cheaper profile. They go on to fresh reference seeds, and none is believed before.
+    pub promising: Vec<String>,
+    pub dropped: usize,
+    /// The dropped changes drawn to be looked at under the reference, and the chance each had of being drawn.
+    pub drawn: Vec<String>,
+    pub chance: f64,
+    /// Drawn, and still without all their reference worlds.
+    pub outstanding: Vec<String>,
+    /// Drawn, dropped, and clearly for the better under the reference.
+    pub overturned: Vec<String>,
+    /// The share of drops that are wrong, with a 95 percent interval, once nothing is outstanding.
+    pub wrong: Option<(f64, f64, f64)>,
+    /// simlib's record of the draw and the findings.
+    pub record: Option<String>,
+}
+
 /// A study with the worlds it recorded.
 pub struct Corpus { pub study: Study, pub identity: Identity, pub changes: Vec<String>, pub worlds: Worlds }
 
@@ -343,6 +364,38 @@ impl Corpus {
             });
         }
         Ok((judged, registry))
+    }
+
+    /// Draws from what the cheaper profile dropped and says how often it dropped a change that helps. Nobody picks the draw: it
+    /// follows from the study, what it ran with and the measure. Under ten dropped changes are all drawn, and never less than a fifth.
+    pub fn audit(&self, measure: &str, share: f64) -> Result<Audit> {
+        self.study.validate()?;
+        let (index, measure) = self.study.measures.iter().enumerate().find(|(_, known)| known.name == measure).ok_or_else(|| format!("the study does not measure {measure}"))?;
+        if measure.worse == Worse::Neither { return Err(format!("no change of {} is for the better, so none can be dropped by mistake", measure.name).into()); }
+        let seeds = &self.study.seeds.confirmation;
+        let whole = |profile: &str, change: &str| seeds.iter().all(|&seed| self.worlds.has(profile, change, seed) && self.worlds.has(profile, UNCHANGED, seed));
+        let helps = |profile: &str, change: &str| { let effect = self.worlds.effect(profile, change, index); effect.clear && measure.worse.gain(effect.mean) > 0.0 };
+        let changes: Vec<_> = self.changes.iter().filter(|change| !is_control(change)).collect();
+        if let Some(missing) = changes.iter().find(|change| !whole(CANDIDATE, change)) { return Err(format!("{missing} has not all its {CANDIDATE} worlds").into()); }
+        let (promising, dropped): (Vec<_>, Vec<_>) = changes.into_iter().partition(|change| helps(CANDIDATE, change));
+        let mut audit = Audit { measure: measure.name.clone(), promising: promising.into_iter().cloned().collect(), dropped: dropped.len(), drawn: Vec::new(), chance: 1.0, outstanding: Vec::new(), overturned: Vec::new(), wrong: None, record: None };
+        if dropped.is_empty() { return Ok(audit); }
+        // simlib names its own policy's reasons only. This one is the nearest to "no clear gain".
+        let candidates: Vec<_> = dropped.iter().map(|change| ScreenedOutCandidate::new(change.as_str(), vec![RejectionReason::DecisionUtilityTooLow { observed: 0.0, limit: 1.0 }])).collect();
+        let drawn_by = blake3::hash(&serde_json::to_vec(&(&self.study, &self.identity, &measure.name))?);
+        let selection = sample_audit(&candidates, share, u64::from_le_bytes(drawn_by.as_bytes()[..8].try_into().expect("eight bytes")))?;
+        audit.drawn = selection.selected_ids().to_vec();
+        audit.chance = selection.selection_probability();
+        audit.outstanding = audit.drawn.iter().filter(|change| !whole(REFERENCE, change)).cloned().collect();
+        audit.overturned = audit.drawn.iter().filter(|change| whole(REFERENCE, change) && helps(REFERENCE, change)).cloned().collect();
+        if audit.outstanding.is_empty() {
+            let findings: Vec<_> = audit.drawn.iter().map(|change| AuditFinding::new(change.as_str(), if audit.overturned.contains(change) { AuditVerdict::FalseNegative } else { AuditVerdict::ConfirmedRejection })).collect();
+            let report = finalize_audit(&selection, &findings, 0.95)?;
+            let interval = report.false_negative_rate_interval();
+            audit.wrong = Some((report.false_negative_rate(), interval.lower, interval.upper));
+            audit.record = Some(report.encode_record()?);
+        }
+        Ok(audit)
     }
 
     /// The certificate that answers a question, or why it has to go to the reference.

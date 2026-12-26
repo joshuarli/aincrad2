@@ -217,10 +217,10 @@ target above stay as they are, and no simulation crate may depend on it.
 | | Work | State |
 |---|---|---|
 | A0 | What is shared and what is ours | *Ours:* the median bootstrap of `ablate`, `sweep` and `compare`, averaged controls and the t interval of the trust corpora, the trust rule, frozen release experiments with BLAKE3 identities. *Shared:* seeds sealed by use, experiment manifests, records of what ran and what is missing, certificates and why they lapse, audits of what a screen drops. The baseline is in [PERF](PERF.md#before-simlib-2026-12-25) |
-| A2 | Trust with certificates | `worldlab trust` and [the corpora kept whole](../experiments/trust/README.md#certificates). `trust.awk` is gone. No question about today's world is certified. Next: an audit of dropped candidates |
-| A1 | Trials written down, run and judged as simlib experiments | Next |
+| A2 | Trust with certificates and audits | *Done:* `worldlab trust` and [the corpora kept whole](../experiments/trust/README.md#certificates). `trust.awk` is gone. No question about today's world is certified. Trust in a direction is [no leave to drop](../experiments/trust/README.md#what-the-cheaper-profile-drops), and with its audit the accelerated profile judges about as many changes an hour as the reference alone |
+| A1 | Trials written down, run and judged as simlib experiments | *Done:* [`worldlab trial`](worldlab.md#trials) |
 | A3 | A question of the canon campaign answered through it | [Question 24](../experiments/opening/README.md) handed over by the canon campaign; its six worlds run on this campaign's own host |
-| A4 | First divergence and grades of evidence, only where they add something | After A3 |
+| A4 | First divergence and grades of evidence, only where they add something | *Decided: neither.* `sim-replay` compares checkpoints in its own envelope with FNV or SHA-256 digests; ours carry BLAKE3 digests for each day, floor and world already, and an envelope around them would add a format and find nothing new. `sim-evidence` grades claims by where they come from; `experiments/canon` says that of each observation in a column, no trial claims to be canon, and a band is for the median of several worlds, which no one has yet |
 | A5 | Final checks | After A4 |
 
 ### Priorities set by the owner, 2026-12-23
