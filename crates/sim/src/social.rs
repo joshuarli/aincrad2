@@ -1,18 +1,19 @@
 //! Belief acquisition, communication, and obligations resolved against truth.
+use crate::kept::KeptFew;
 use crate::pages::{Ledger,Page,Pages};
 use crate::receipt::Receipt;
 use crate::tuning_trace::EpisodeEnd;
 use a2_content::runtime::*;
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Deref;
 use std::sync::Arc;
 use a2_base::fixed::{mul_div, Permille, Signed};
 use a2_base::ids::*;
 use a2_content::{FactType, ItemKind};
 use a2_content::stats::Stat;
-use a2_protocol::{Action, Answer, Bundle, Failure, Good, PresumedWhat, Proposal, Reason, Window};
+use a2_protocol::{Action, Answer, Bundle, CommitmentStatus, Failure, Good, ObligationDuty, PresumedWhat, Proposal, Reason, Window};
 use a2_content::DrawKind;
 use crate::chance::Odds;
 use crate::state::*;
@@ -52,6 +53,8 @@ pub(crate) const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
 /// People go on listing what they promised after it is settled. With 10,000 of them on day 60, one page to 20 people was missed 140,000
 /// times in a day, one to six under a third as often, and one to three was no faster.
 const PEOPLE_PER_DECODED_PAGE:usize=6;
+/// How many settled commitments are kept as their parties see them, for each page kept unpacked: four to a person, who lists about that many.
+const SEEN_PER_DECODED_PAGE:usize=4*PEOPLE_PER_DECODED_PAGE;
 const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
@@ -93,10 +96,10 @@ impl OpenCommitments {
 }
 
 #[derive(Default)]
-pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,open_index:OpenCommitments,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<UnpackedPage>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
+pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,open_index:OpenCommitments,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<KeptFew<UnpackedPage>>,seen:std::sync::Mutex<KeptFew<CommitmentStatus>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
 
 impl Clone for CommitmentStore {
-    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,open_index:self.open_index.clone(),dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded_pages:self.decoded_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
+    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,open_index:self.open_index.clone(),dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded_pages:self.decoded_pages,decoded:Default::default(),seen:Default::default(),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
 }
 
 impl std::fmt::Debug for CommitmentStore {
@@ -155,23 +158,30 @@ impl CommitmentStore {
     /// The commitment if it is proposed or open, without reading one that is over.
     pub(crate) fn get_pending(&self,index:usize)->Option<Commitment> {if self.is_pending(index)? {self.get(index)} else {None}}
     pub fn get(&self,index:usize)->Option<Commitment> {self.reader().get(index).map(|record|record.to_owned_record())}
+    /// Whether the commitment can never change again: it was settled when its page was sealed, and the page is full. `get_mut` hands out
+    /// nothing of a sealed page but what it still waits on, and only a last page with room left is opened again, by `push`.
+    fn settled_for_good(&self,index:usize)->bool {
+        index/COMMITMENT_PAGE_RECORDS<self.len/COMMITMENT_PAGE_RECORDS
+            &&matches!(&self.pages[index/COMMITMENT_PAGE_RECORDS],CommitmentPage::Sealed(chunk) if chunk.pending_at(index).is_none())
+    }
+    /// How a commitment looks to its parties, as `told` tells it from the record. One settled for good is told once and kept, so `told`
+    /// may read nothing of it but what the record itself says; everything else is told anew each time.
+    pub(crate) fn seen<'a>(&'a self,reader:&mut CommitmentReader<'a>,index:usize,told:impl FnOnce(&Commitment)->CommitmentStatus)->CommitmentStatus {
+        let for_good=self.settled_for_good(index);
+        let seen=||self.seen.lock().expect("seen commitments lock is not poisoned");
+        if for_good&&let Some(status)=seen().get(index) {return status.as_ref().clone();}
+        let status=told(&reader.get(index).expect("commitment ID is valid"));
+        if for_good {seen().keep(index,Arc::new(status.clone()),self.decoded_limit()*SEEN_PER_DECODED_PAGE);}
+        status
+    }
     fn decoded_page(&self,page:usize,chunk:&CommitmentChunk)->Arc<UnpackedPage> {
+        let kept=self.decoded.lock().expect("commitment page cache lock is not poisoned").get(page);
+        if let Some(records)=kept {return records;}
+        let records=Arc::new(chunk.unpack());
         let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
-        if let Some(at)=decoded.iter().position(|(cached,_)|*cached==page) {
-            let (_,records)=decoded.remove(at).expect("cached commitment page exists");
-            decoded.push_back((page,Arc::clone(&records)));return records;
-        }
-        let records=Arc::new(chunk.unpack());decoded.push_back((page,Arc::clone(&records)));
         #[cfg(feature="memory-audit")]
-        let overflow_resident=(decoded.len()>self.decoded_limit()).then(||decoded_resident_bytes(&decoded));
-        let overflow=decoded.len()>self.decoded_limit();
-        drop(decoded);
-        #[cfg(feature="memory-audit")]
-        if let Some(resident)=overflow_resident {self.note_decoded_high_water(resident);}
-        if overflow {
-            let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
-            if decoded.len()>self.decoded_limit() {decoded.pop_front();}
-        }
+        if decoded.len()>=self.decoded_limit() {self.note_decoded_high_water(decoded_resident_bytes(&decoded)+unpacked_bytes(&records));}
+        decoded.keep(page,Arc::clone(&records),self.decoded_limit());
         records
     }
     #[cfg(feature="memory-audit")]
@@ -188,7 +198,7 @@ impl CommitmentStore {
         extra
     }
     fn invalidate_decoded_page(&mut self,page:usize) {
-        self.decoded.get_mut().expect("commitment page cache lock is not poisoned").retain(|(cached,_)|*cached!=page);
+        self.decoded.get_mut().expect("commitment page cache lock is not poisoned").forget(page);
     }
     pub fn get_mut(&mut self,index:usize)->Option<&mut Commitment> {
         if index>=self.len{return None;}
@@ -253,7 +263,7 @@ impl CommitmentStore {
                 CommitmentPage::Live(records)=>allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>()),
                 CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.resident(),1)+allocation_bytes(chunk.pending.capacity(),std::mem::size_of::<Commitment>()),
             }).sum::<u64>()
-            +decoded
+            +decoded+self.seen.lock().expect("seen commitments lock is not poisoned").backing(seen_bytes)
     }
     pub(crate) fn seal_terminal(&mut self) {
         self.file_touched();
@@ -305,10 +315,12 @@ impl CommitmentStore {
     }
 }
 
-fn decoded_resident_bytes(decoded:&VecDeque<(usize,Arc<UnpackedPage>)>)->u64 {
-    allocation_bytes(decoded.capacity(),std::mem::size_of::<(usize,Arc<UnpackedPage>)>() )
-        +allocation_bytes(decoded.len(),std::mem::size_of::<UnpackedPage>()+2*std::mem::size_of::<usize>())
-        +decoded.iter().map(|(_,page)|allocation_bytes(page.bytes.capacity(),1)+allocation_bytes(page.starts.capacity(),std::mem::size_of::<u32>())).sum::<u64>()
+fn decoded_resident_bytes(decoded:&KeptFew<UnpackedPage>)->u64 {decoded.backing(unpacked_bytes)}
+fn unpacked_bytes(page:&UnpackedPage)->u64 {allocation_bytes(page.bytes.capacity(),1)+allocation_bytes(page.starts.capacity(),std::mem::size_of::<u32>())}
+fn seen_bytes(status:&CommitmentStatus)->u64 {
+    let goods=|duty:&ObligationDuty|if let ObligationDuty::Give {goods}=duty {allocation_bytes(goods.goods.capacity(),std::mem::size_of::<Good>())} else {0};
+    crate::memory::proposal_backing(&status.proposal)+allocation_bytes(status.obligations.capacity(),std::mem::size_of::<a2_protocol::ObligationStatus>())
+        +status.obligations.iter().map(|obligation|goods(&obligation.duty)).sum::<u64>()
 }
 fn allocation_bytes(capacity:usize,item_size:usize)->u64 {
     u64::try_from(capacity.checked_mul(item_size).expect("commitment allocation fits")).expect("commitment allocation fits")
@@ -2202,6 +2214,35 @@ mod tests {
         assert_eq!(postcard::to_allocvec(&restored).unwrap(),flat_bytes);
     }
 
+    #[test]
+    fn only_what_is_settled_for_good_is_kept_as_it_was_seen() {
+        let record=|raw:u32,phase|Commitment {
+            id:CommitmentId(raw),created:SimTime(raw),created_by:PlayerId(raw),recipient:PlayerId(1),proposal:Proposal::Friend,
+            window:Window {start:SimTime(0),end:SimTime(1)},location:None,obligations:Vec::new(),phase,via:None,receipt:Some(EventId(raw)),
+        };
+        let status=|commitment:&Commitment,state|CommitmentStatus {id:commitment.id,proposer:commitment.created_by,recipient:commitment.recipient,proposal:commitment.proposal.clone(),state,obligations:Vec::new(),offered_items:Vec::new(),window:None,location:None};
+        use a2_protocol::CommitmentState::{Active,Kept};
+        // Seven waits on its page; the second page is sealed with room left, and the third is not there yet.
+        let mut store:CommitmentStore=(0..300).map(|raw|record(raw,if raw==7 {CPhase::Open} else {CPhase::Expired})).collect();
+        let told=|store:&CommitmentStore,index:usize|{let asked=std::cell::Cell::new(false);let seen=store.seen(&mut store.reader(),index,|commitment|{asked.set(true);status(commitment,if settled(commitment) {Kept} else {Active})});assert_eq!(seen.proposer.index(),index);(asked.get(),seen.state)};
+        assert_eq!((told(&store,3),told(&store,3)),((true,Kept),(true,Kept)),"a page not sealed yet may change");
+        store.seal_all_terminal();
+        assert_eq!((told(&store,3),told(&store,3)),((true,Kept),(false,Kept)));
+        assert_eq!((told(&store,7),told(&store,7)),((true,Active),(true,Active)),"it still waits");
+        assert_eq!((told(&store,299),told(&store,299)),((true,Kept),(true,Kept)),"its page has room and may be opened again");
+        assert!((0..300).all(|index|!store.settled_for_good(index)||store.get_mut(index).is_none()),"nothing settled for good can be changed");
+        store.get_mut(7).unwrap().phase=CPhase::Expired;
+        assert_eq!((told(&store,7),told(&store,7)),((true,Kept),(true,Kept)),"settled, but its page has not been sealed around it");
+        store.push(record(300,CPhase::Expired));store.seal_all_terminal();
+        assert_eq!((told(&store,7),told(&store,7),told(&store,3)),((true,Kept),(false,Kept),(false,Kept)));
+        assert!((0..300).all(|index|!store.settled_for_good(index)||store.get_mut(index).is_none()));
+        assert!(told(&store.clone(),3).0,"a copy starts without them");
+        let before=store.storage_backing_bytes();told(&store,4);assert!(store.storage_backing_bytes()>before,"what is kept is counted");
+        store.clear();
+        store=(0..300).map(|raw|{let mut other=record(raw,CPhase::Expired);other.recipient=PlayerId(2);other}).collect();store.seal_all_terminal();
+        assert_eq!(store.seen(&mut store.reader(),3,|commitment|status(commitment,Kept)).recipient,PlayerId(2),"an emptied store remembers nothing");
+    }
+
     #[cfg(feature="memory-audit")]
     #[test]
     fn decoded_page_excess_is_folded_once() {
@@ -2218,7 +2259,7 @@ mod tests {
         assert!((0..store.len()).all(|index|reader.get(index).is_some_and(|commitment|commitment.id.index()==index)));
         let page=u64::try_from(std::mem::size_of::<u32>()*COMMITMENT_PAGE_RECORDS).unwrap();
         assert!(store.take_decoded_cache_extra()>=page);
-        store.decoded.lock().expect("commitment page cache lock is not poisoned").clear();
+        *store.decoded.lock().expect("commitment page cache lock is not poisoned")=KeptFew::default();
         assert_eq!(store.take_decoded_cache_extra(),0);
     }
 
