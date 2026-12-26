@@ -1208,7 +1208,7 @@ mod tests {
         content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)])];
         let mut actor=view();actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(1),minutes:20,fee:0}];
         forget_last_routes();
-        let asked=|actor:&Observation|{let seen=subjective(actor,&mut content);let kept=shortest_routes(&seen,&content);
+        let mut asked=|actor:&Observation|{let seen=subjective(actor,&mut content);let kept=shortest_routes(&seen,&content);
             assert_eq!(*kept,search_routes(&seen,&content,&known_routes(&seen,&content,false),None).0,"what is kept is what a search finds");kept};
         actor.me.col=5;let first=asked(&actor);
         actor.me.col=500;assert!(std::rc::Rc::ptr_eq(&first,&asked(&actor)),"more col than every fare together opens nothing further");
