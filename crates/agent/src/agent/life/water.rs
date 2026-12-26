@@ -147,6 +147,16 @@ pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Cont
         best.map(|(_, _, std::cmp::Reverse(water))| water)
     }).map(|water| &content.waters[water.index()])
 }
+/// Whether [`fishing_water`] would name one. Most people weigh the water every time they think and never go, so this
+/// stops at the first that will do and leaves the reckoning of the best to whoever goes.
+pub(in crate::agent) fn has_fishing_water(view: &Deliberation, content: &Content, named: bool) -> bool {
+    view.any_fishing_water(named, || {
+        let tackle = Tackle::of(view, content);
+        content.waters.iter().any(|water| knows_water(view, content, water) && risk(view, content, water.location) <= 0
+            && if named { named_within_reach(view, content, &tackle, water) } else { worth_with(view, content, &tackle, water) > 0 }
+            && route(view, content, water.location).is_some())
+    })
+}
 /// The water a day's work would be done at now: the one most worth going to, while the
 /// working day lasts. Fishing for a living is the day's work, and stops with it.
 pub(in crate::agent) fn working_water<'c>(view: &Deliberation, content: &'c Content) -> Option<&'c WaterDef> {
@@ -479,7 +489,7 @@ mod tests {
     fn a_water_is_worth_what_the_person_knows_it_holds_and_a_hidden_one_only_once_they_are_told_of_it() {
         let content = waters();
         let mut actor = angler(200);
-        let best = |actor: &Observation| asked(actor, &content, |view, content| fishing_water(view, content, false).map(|water| water.id));
+        let best = |actor: &Observation| asked(actor, &content, |view, content| { let any = has_fishing_water(view, content, false); let best = fishing_water(view, content, false); assert_eq!(any, best.is_some(), "whether there is one agrees with which it is"); best.map(|water| water.id) });
         let worth = |actor: &Observation, water: WaterId| asked(actor, &content, |view, content| hour_worth(view, content, &content.waters[water.index()]));
         assert_eq!(best(&actor), Some(BANK));
         assert_eq!(worth(&actor, BANK), 1060, "only the minnow is plain: nobody has shown them the evening trout");
@@ -503,7 +513,7 @@ mod tests {
     #[test]
     fn the_great_fish_is_within_reach_only_for_the_skilled_under_its_sky_with_its_bait() {
         let content = waters();
-        let reach = |actor: &Observation| asked(actor, &content, |view, content| fishing_water(view, content, true).map(|water| water.id));
+        let reach = |actor: &Observation| asked(actor, &content, |view, content| { let any = has_fishing_water(view, content, true); let best = fishing_water(view, content, true); assert_eq!(any, best.is_some(), "whether there is one agrees with which it is"); best.map(|water| water.id) });
         let mut actor = angler(600);
         actor.here.life.weather = Weather::Fog;
         actor.me.larder.pantry.push(fish(WORM, 1, 2));

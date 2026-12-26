@@ -85,14 +85,20 @@ pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, locat
 /// one the person knows of, dares and has a route to.
 pub(in crate::agent) fn stalking_ground(view: &Deliberation, content: &Content) -> Option<LocationId> {
     let bout = i64::from(bout_hours(content)) * 60;
+    stalking_grounds(view, content).map(|(place, walk, worth)| (mul_div(worth, bout, bout + walk), std::cmp::Reverse(walk), std::cmp::Reverse(place))).max().map(|(_, _, place)| place.0)
+}
+/// Whether there is any such field: asked by everyone who weighs stalking, where only who goes needs the best.
+pub(in crate::agent) fn has_stalking_ground(view: &Deliberation, content: &Content) -> bool { stalking_grounds(view, content).next().is_some() }
+/// The fields the person knows of, dares, has a route to and would earn at, with the walk there and what an hour there is worth.
+fn stalking_grounds<'a>(view: &'a Deliberation, content: &'a Content) -> impl Iterator<Item = (LocationId, i64, i64)> + 'a {
     let mut places: Vec<LocationId> = content.game.iter().map(|game| game.location).collect();
     places.sort_unstable(); places.dedup();
     places.into_iter().filter(|place| content.locations[place.index()].kind == LocationKind::Field && knows_location(view, content, *place) && risk(view, content, *place) <= 0)
         .filter_map(|place| {
             let walk = if place == view.me.location { 0 } else { i64::from(route(view, content, place)?.1) };
             let worth = hour_worth(view, content, place);
-            (worth > 0).then(|| (mul_div(worth, bout, bout + walk), std::cmp::Reverse(walk), std::cmp::Reverse(place)))
-        }).max().map(|(_, _, place)| place.0)
+            (worth > 0).then_some((place, walk, worth))
+        })
 }
 /// The ground a day's work would be done at now, while the working day lasts.
 pub(in crate::agent) fn working_ground(view: &Deliberation, content: &Content) -> Option<LocationId> {

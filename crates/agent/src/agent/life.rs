@@ -33,7 +33,7 @@ use a2_protocol::{Care,Act, Action, BoundStep, CommitmentState, ObligationState,
 use super::{action_minutes, now, obligation_score, quest_ready, tavern_attendance, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
-mod making;
+pub(in crate::agent) mod making;
 pub(super) use making::{apprenticeship_value, book_worth, could_hunt, could_take_apprenticeship, lesson_value, loan_value, slot_for};
 pub(super) mod larder;
 pub(in crate::agent) use larder::cook_first;

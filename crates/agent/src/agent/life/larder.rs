@@ -228,15 +228,15 @@ pub(in crate::agent) fn cook_first(view: &Deliberation, content: &Content, acts:
 /// them when that one is here to eat it, and one not eaten lately before the cheapest), with how
 /// much it matters: as
 /// much as a meal, or as little as stocking up when they only mean to eat before setting out.
-fn cook_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<(super::making::Cooking, i32, bool)> {
+fn cook_a_meal(view: &Deliberation, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<(super::making::Cooking, i32, bool)> {
     let (_, worn, top_up) = want_a_meal(view, content, fare);
     if !worn && !top_up { return None; }
     let allowance = if worn { free } else { share(spare, fare.meal_budget) };
     // A pot that feeds everyone the person would seat comes before a cheaper one that does not.
     let table = u32::try_from(table_guests(view).len()).expect("people present fit") + 1;
-    let cook = super::making::cookings(view, content, allowance, &|recipe| super::making::makes_dish(content, recipe, false)).into_iter()
+    let cook = super::making::dishes(view, content, allowance, false)
         .min_by_key(|cooking| (!soothes_me(view, content, cooking.dish), !remembers(view, cooking.dish), !matches!(cooking.action, Action::Make { recipe, .. } if for_the_one_who_taught_it(view, recipe)), view.me.larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal| *meal == cooking.dish), cooking.servings < table, cooking.cost, std::cmp::Reverse(cooking.servings)))?;
-    Some((cook, i32::from(if worn { fare.eat_score } else { fare.cup_score }), worn))
+    Some((cook.clone(), i32::from(if worn { fare.eat_score } else { fare.cup_score }), worn))
 }
 
 /// Cooking for the guild's table: a member in the hall of a guild of theirs that keeps a lit mess
@@ -258,20 +258,20 @@ fn hall_table(view: &Deliberation, content: &Content, spare: u32) -> Option<Cand
             view.here.players.iter().filter(|seen| seen.player != view.me.id && !group.members.contains(&seen.player)).count().min(places)
         } else { 0 };
         let table = u32::try_from(present + outsiders).expect("people present fit") + 1;
-        let cook = super::making::cookings(view, content, spare, &|recipe| super::making::makes_dish(content, recipe, false)).into_iter()
+        let cook = super::making::dishes(view, content, spare, false)
             .filter(|cooking| cooking.minutes <= until && until <= cooking.minutes + a2_base::time::MINUTES_PER_HOUR)
             .min_by_key(|cooking| (std::cmp::Reverse(cooking.servings.min(table)), cooking.cost))?;
-        (cook.acts, cook.action)
+        (cook.acts.clone(), cook.action.clone())
     };
     outweighs(view, content, score, &action).then(|| Candidate { score, acts, action: Some(action) })
 }
 /// Food that keeps, cooked to be taken: for someone setting out with fewer servings of food that
 /// travels than they keep for the road, the cheapest by the serving that they can make here out of
 /// what they have to spare.
-fn pack_rations(view: &AgentView<'_>, content: &Content, fare: &FareDef, spare: u32) -> Option<super::making::Cooking> {
+fn pack_rations(view: &Deliberation, content: &Content, fare: &FareDef, spare: u32) -> Option<super::making::Cooking> {
     if !departing(view, content) || carried_food(view, content) >= u32::from(fare.reserve_meals) { return None; }
-    super::making::cookings(view, content, spare, &|recipe| super::making::makes_dish(content, recipe, true)).into_iter()
-        .min_by_key(|cooking| (cooking.cost.div_ceil(cooking.servings.max(1)), std::cmp::Reverse(cooking.servings), cooking.cost))
+    super::making::dishes(view, content, spare, true)
+        .min_by_key(|cooking| (cooking.cost.div_ceil(cooking.servings.max(1)), std::cmp::Reverse(cooking.servings), cooking.cost)).cloned()
 }
 
 /// A cup, for someone not already alert: whoever is in want of one at any hour, and in

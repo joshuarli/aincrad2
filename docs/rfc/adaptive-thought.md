@@ -42,6 +42,8 @@ So what a person *has* seldom changes, where they are changes every other time, 
 
 The register shared, the roads remembered and one sum of cooking worked out once instead of for each recipe: 11 percent of two hours of the day, side by side, and the same hash ([PERF](../PERF.md)).
 
+Then a fourth way showed itself, which belongs before the others: **ask only what the thought needs**. Weighing a plan needs to know whether there is a water to fish, not which is best. Stopping at the first took 12 percent of all instructions.
+
 ## Going on with a plan is not the plan's next step
 
 The third way was asked of the same world before anything was built. At each decision where somebody kept the plan in hand (35,823 of 63,827 in the day, besides 13,514 that took a new one), the turn they really took was set beside the turn the plan alone would give:

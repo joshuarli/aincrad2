@@ -1061,6 +1061,11 @@ The register of guilds that every town shows was written out for each onlooker, 
 an answer is now kept by a digest of the whole question, in 8,192 places, and somebody who waits or comes home finds theirs again. And how fast a person cooks was reckoned for each recipe.
 Together, six rounds side by side in one process, two hours from ten in the morning of day 330: **6.17 → 5.49 s** at the median, 11 percent, and the same hash. A single run of a day cannot show it, since this machine's own speed moves by a fifth between hours.
 
+**Whether, and not which.** Everybody who weighs their plans asks whether there is a water worth fishing and a field worth stalking, and the answer was got by finding the best of all of them, with the walk to each.
+Now the first that will do ends the search, and only who goes there looks for the best. And a kitchen is looked over once in a decision, where a meal, a hall's table, a contest and a counter each looked it over anew.
+The first takes 12.0 percent of all instructions and the second 0.6 (`callgrind` on one hour, 10 to 11 in the morning of day 60, 1,000 people, seed 781: 1,603 million, 1,594 with the kitchen, 1,403 with both), and the hash stays.
+Instructions are counted because seconds were no help: seven to ten rounds side by side on day 330 of the great world gave medians of 5.4, 5.4 and 5.0 s, each of them wavering by a fifth.
+
 **Who the time goes to.** The day takes 78,658 decisions, 12.4 for each living person at 0.61 ms, and those are 47.8 of the 58 s. The rest is fights, events and the day's turn.
 
 | Levels | Living | Decisions | Time |

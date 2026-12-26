@@ -30,10 +30,10 @@ pub(super) fn candidates(view: &Deliberation, content: &Content, spare: u32, fai
     }
     let cook = content.runtime.skill(SkillName::Cooking).filter(|cooking| view.me.skills.iter().any(|skill| skill.skill == *cooking));
     if cook.is_none() || failed { return Vec::new(); }
-    let finest = super::super::making::cookings(view, content, spare, &|recipe| super::super::making::makes_dish(content, recipe, false)).into_iter()
+    let finest = super::super::making::dishes(view, content, spare, false)
         .max_by_key(|cooking| {
             let recipe = match &cooking.action { a2_protocol::Action::Make { recipe, .. } => Some(&content.recipes[recipe.index()]), _ => None };
             (won_with(view, cooking.dish), recipe.map(|recipe| recipe.tier), recipe.map(|recipe| recipe.difficulty), Reverse(cooking.cost), Reverse(cooking.dish))
         });
-    finest.filter(|cooking| outweighs(view, content, score, &cooking.action)).map(|cooking| Candidate { score, acts: cooking.acts, action: Some(cooking.action) }).into_iter().collect()
+    finest.filter(|cooking| outweighs(view, content, score, &cooking.action)).map(|cooking| Candidate { score, acts: cooking.acts.clone(), action: Some(cooking.action.clone()) }).into_iter().collect()
 }

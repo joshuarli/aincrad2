@@ -17,7 +17,7 @@ use a2_content::runtime::{SkillName, TraitName};
 use a2_content::{Content, IngredientNeed, ItemKind, RecipeDef};
 use a2_protocol::{Act, Action, CounterKind, CounterStatus, Graded, MenuLine};
 use super::{hours, means, outweighs, work_left, Candidate, Hours};
-use super::making::{cookings, makes_dish, Cooking};
+use super::making::{dishes, Cooking};
 use crate::agent::Deliberation;
 use crate::view::AgentView;
 
@@ -52,27 +52,26 @@ fn floor(cooking: &Cooking) -> u32 { cooking.cost.div_ceil(cooking.servings.max(
 /// for and cook here most cheaply a serving, within what they have `free`. A dish a rival here
 /// sells for less is asked the rival's price where that still covers what a serving costs to make,
 /// and is cooked only when no dish a rival does not undersell can be.
-fn dish(view: &AgentView<'_>, content: &Content, kind: CounterKind, free: u32) -> Option<(Cooking, u32)> {
-    cookings(view, content, free, &|recipe| makes_dish(content, recipe, false)).into_iter()
-        .filter_map(|cooking| price(content, kind, &cooking).map(|asked| {
+fn dish(view: &Deliberation, content: &Content, kind: CounterKind, free: u32) -> Option<(Cooking, u32)> {
+    dishes(view, content, free, false)
+        .filter_map(|cooking| price(content, kind, cooking).map(|asked| {
             let (price, undersold) = match rival_price(view, cooking.dish) {
-                Some(rival) if rival < asked && rival >= floor(&cooking) => (rival, false),
+                Some(rival) if rival < asked && rival >= floor(cooking) => (rival, false),
                 Some(rival) if rival < asked => (asked, true),
                 _ => (asked, false),
             };
             (cooking, price, undersold)
         }))
         .min_by_key(|(cooking, price, undersold)| (!preferred(view, content, cooking.dish), *undersold, *price, std::cmp::Reverse(cooking.servings), cooking.dish))
-        .map(|(cooking, price, _)| (cooking, price))
+        .map(|(cooking, price, _)| (cooking.clone(), price))
 }
 /// The keeper's menu with each dish a rival here sells for less brought down to the rival's
 /// price, where that still covers what a serving of it costs to make here; nothing when no line
 /// changes. A keeper does this with stock in hand: the custom would otherwise go to the rival.
-fn matched(view: &AgentView<'_>, content: &Content, counter: &CounterStatus, free: u32) -> Option<Vec<MenuLine>> {
-    let costs = cookings(view, content, free, &|recipe| makes_dish(content, recipe, false));
+fn matched(view: &Deliberation, content: &Content, counter: &CounterStatus, free: u32) -> Option<Vec<MenuLine>> {
     let mut changed = false;
     let menu = counter.menu.iter().map(|line| {
-        let least = costs.iter().filter(|cooking| cooking.dish == line.kind).map(floor).min();
+        let least = dishes(view, content, free, false).filter(|cooking| cooking.dish == line.kind).map(floor).min();
         match (rival_price(view, line.kind), least) {
             (Some(rival), Some(least)) if rival < line.price && rival >= least => { changed = true; MenuLine { kind: line.kind, price: rival } }
             _ => *line,

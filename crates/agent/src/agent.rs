@@ -173,6 +173,10 @@ pub struct Deliberation<'a, 'v> {
     workable_baits: std::cell::RefCell<Vec<(a2_base::ids::ItemKindId, bool)>>,
     /// The water most worth a bout of fishing, by whether the great fish is what is sought, once asked.
     fishing_waters: [OnceCell<Option<a2_base::ids::WaterId>>; 2],
+    /// Whether there is any such water, once asked.
+    waters_within_reach: [OnceCell<bool>; 2],
+    /// What the person could cook where they stand if money were no object, by whether it is to keep, once asked.
+    kitchen: [OnceCell<Vec<life::making::Cooking>>; 2],
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
@@ -186,13 +190,13 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Owned(Box::default()),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()] }
+            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()] }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     pub fn counted_cached(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>,cache:&'a DeliberationCache)->Self {
         Deliberation { observation, diagnostics, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Borrowed(cache),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()] }
+            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], waters_within_reach: [OnceCell::new(), OnceCell::new()], kitchen: [OnceCell::new(), OnceCell::new()] }
     }
     #[inline]
     pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}
@@ -236,6 +240,11 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     /// The water a bout of fishing would go to, reckoned once for each kind of bout.
     pub(crate) fn fishing_water(&self, named: bool, reckon: impl FnOnce() -> Option<a2_base::ids::WaterId>) -> Option<a2_base::ids::WaterId> {
         *self.fishing_waters[usize::from(named)].get_or_init(reckon)
+    }
+    /// Whether any water is worth a bout, which is cheaper to say than which is worth it most.
+    pub(in crate::agent) fn any_fishing_water(&self,named:bool,seek:impl FnOnce()->bool)->bool {
+        let at=usize::from(named);
+        self.fishing_waters[at].get().map_or_else(||*self.waters_within_reach[at].get_or_init(seek),Option::is_some)
     }
     /// `craft::has_wares`, reckoned once for the decision.
     pub(crate) fn has_wares(&self) -> bool { *self.craft().wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
