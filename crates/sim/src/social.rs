@@ -1852,7 +1852,7 @@ impl World {
         };
         let old_leader=self.parties[id.index()].leader;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        if let Some(activity)=self.players[player.index()].activity.take(){self.activity_changed(player);self.episode_ended(player,&activity,EpisodeEnd::Interrupted);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
+        self.drop_episode(player);
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         let party=&mut self.parties[id.index()];party.members.retain(|p|*p!=player);
         if party.members.len()<2 {party.active=false;for member in party.members.clone(){self.players[member.index()].party=None;}}else if party.leader==player {party.leader=party.members[0];}
@@ -1896,18 +1896,33 @@ impl World {
         members.iter().copied().max_by_key(|candidate|{let respect:u32=members.iter().filter(|p|*p!=candidate).map(|p|self.players[p.index()].relations.iter().find(|r|r.to==*candidate).map_or(0,|r|u32::from(r.respect.get()))).sum();(respect,std::cmp::Reverse(*candidate))}).expect("group has members")
     }
 
+    /// What this person was at ends unfinished, with only the time it took counted.
+    fn drop_episode(&mut self,player:PlayerId) {
+        let Some(activity)=self.players[player.index()].activity.take() else {return;};
+        self.activity_changed(player);self.episode_ended(player,&activity,EpisodeEnd::Interrupted);
+        let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
+    }
+
     pub(crate) fn leave_raid(&mut self,player:PlayerId,raid:RaidId) {
         let was_leader=self.raids[raid.index()].leader==player;self.players[player.index()].raid=None;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        if let Some(activity)=self.players[player.index()].activity.take(){self.activity_changed(player);self.episode_ended(player,&activity,EpisodeEnd::Interrupted);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
+        self.drop_episode(player);
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
         let muster=self.raids[raid.index()].muster.map(crate::receipt::event_reason);
         self.record_with_causes(Receipt::RaidLeft {leaver:player},self.players[player.index()].body.location,Some(Vec::new()),muster.into_iter().collect(),None);
-        if members.len()<usize::from(self.content.bosses[self.raids[raid.index()].boss.index()].raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
+        if members.len()<usize::from(self.content.bosses[self.raids[raid.index()].boss.index()].raid_min_size){self.dissolve_raid(raid);for member in members {self.stop_short_of_the_lord(member);self.reschedule_group_episode(member);}}
         else if was_leader {let leader=self.respected_leader(&members);self.raids[raid.index()].leader=leader;self.reschedule_group_episode(leader);}
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
         self.reschedule_group_episode(player);
+    }
+
+    /// Whoever was making ready to fight a lord with a raid that has broken up thinks again now, rather than going at him alone.
+    fn stop_short_of_the_lord(&mut self,player:PlayerId) {
+        if !self.players[player.index()].activity.as_ref().is_some_and(|held|matches!(held.action,Action::FightBoss)) {return;}
+        self.drop_episode(player);
+        self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+        let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});
     }
 
     pub(crate) fn dissolve_raid(&mut self,raid:RaidId) {
@@ -3566,6 +3581,23 @@ mod tests {
         let peer_episode=world.players[0].activity.clone();world.time=SimTime(10);world.leave_raid(PlayerId(1),raid);
         assert_eq!(world.players[0].activity,peer_episode);assert!(world.players[1].activity.is_none());assert!(world.players[1].party.is_none());
         assert!(world.queue.iter().any(|((at,_),event)|*at>world.time&&*at<=SimTime(250)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==world.players[1].wake_gen)),"a raid leaver without a suspended party needs its own later review");
+    }
+    #[test]
+    fn a_raid_that_breaks_up_in_the_lords_room_does_not_go_at_him_one_by_one() {
+        let mut world=fixture();let raid=RaidId(0);
+        std::sync::Arc::make_mut(&mut world.content).bosses[0].raid_min_size=3;
+        let everyone=[PlayerId(0),PlayerId(1),PlayerId(2)];
+        world.raids.push(Raid {id:raid,leader:PlayerId(0),members:everyone.to_vec(),active:true,muster:None,boss:BossId(0),loot_cursor:0});
+        for player in everyone {
+            world.players[player.index()].raid=Some(raid);world.players[player.index()].body.location=LocationId(1);
+            world.players[player.index()].activity=Some(Activity {id:EpisodeId(0),action:Action::FightBoss,started:SimTime::ZERO,ends:SimTime(180),attribution:Default::default(),expedition:None});
+        }
+        world.time=SimTime(10);world.leave_raid(PlayerId(2),raid);
+        assert!(!world.raids[0].active);
+        for player in [PlayerId(0),PlayerId(1)] {
+            assert!(world.players[player.index()].activity.is_none(),"{player:?} still makes ready to fight");
+            assert!(world.queue.iter().any(|((at,_),event)|*at==world.time&&matches!(event,EventKind::Wake {player:who,generation} if *who==player&&*generation==world.players[player.index()].wake_gen)),"{player:?} thinks again at once");
+        }
     }
     #[test]
     fn interrupting_shared_wait_then_losing_the_leader_releases_idle_actors() {

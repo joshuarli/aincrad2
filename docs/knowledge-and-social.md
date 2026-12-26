@@ -868,7 +868,8 @@ boss room and `fight-boss`; members can only leave. Having mustered is an obliga
 leader's next move takes the raid toward its boss room, a member weighs leaving against
 `obligation-base` on top of their own wish to see the boss dead. A member can choose
 `continue-formed-raid` without a new meeting. The raid dissolves after the attempt, or when fewer
-than `raid-min-size` remain; attendance and deaths are chronicled. The attempt itself is the
+than `raid-min-size` remain; attendance and deaths are chronicled. Where it breaks up in the lord's room,
+whoever was making ready to fight him stops and thinks again, and does not go at him alone. The attempt itself is the
 battle engine's ([BATTLE.md §9](BATTLE.md#bosses)).
 
 ## 11. Deeds, luck, companies and crime
