@@ -218,3 +218,23 @@ counts as wrong; clock time on a shared machine, so read it to a tenth or two):
 
 **No gain worth the name,** and the bookkeeping is not why: the profile is too little cheaper. Control, confirmation and audit alone cost about a third of the whole reference plan of 16 changes, so to judge twice as many in the same time its worlds must be at least six times
 cheaper. Until then a plain reference trial on few seeds is as good and simpler.
+
+## Twins: may the accelerated profile speak for a grown world of 10,000?
+
+*Written 2026-12-26, before any of its worlds.*
+
+**Why again.** Everything above was judged on worlds of 1,000 people and 90 days, on engines of days ago. The questions asked now are about 10,000 people over a hundred days and more, and a run at that size is what [has to become six times cheaper](../../docs/PERF.md#the-baseline-for-a-sixfold-cheaper-research-run-2026-12-26).
+On the fixed baseline world four days (360 to 364) take 80 s of the accelerated profile and 114 of the selective one, 20 and 29 s a day, where one day of production takes 41 on the same build. Half the time is worth having only if the answer is the same.
+
+**The cheap way to ask.** A production world that has been run for a question is there already. A *twin* starts from one of its saved days, on the very same engine, and lives the same days in the accelerated profile. So one twin costs a quarter of what a new pair would, and is set beside a world and not beside an average.
+
+**The first two twins** are of the worlds of [Question 37](../opening/README.md) with `setout`: seed 797 from its saved day 100, and seed 793 from its last saved tenth day before floor 10 falls or the nearest after it. Each lives until floor 24 has fallen, or 20 days past the day it fell in its original. Afterwards, if these agree, the unchanged worlds of both seeds, so that the *difference* between changed and unchanged can be set beside the difference in production.
+
+**It may be used for deaths and pace between floors 10 and 24 if, in each twin,**
+- the dead from the twin's first day to the fall of floor 24 are within 15 percent of its original's (two production worlds of different seeds differ by 2, and chance alone gives about 8);
+- floor 24 falls within 10 days of its day in the original;
+- the ready at that moment are within 15 percent.
+
+And if both twins miss in the same direction by more than 10 percent on any of the three, that is a leaning and not chance, and the measure is out.
+
+**What a pass allows:** dropping or going on with an idea at this size by an accelerated pair, with a production pair before anything lands, as always. A measure that fails is asked of production alone. Nothing is said about friendships, promises, raids or the opening, and an engine that changes what people do off the front asks for new twins.
