@@ -105,6 +105,18 @@ So their days are already made of some nine stretches of one to eight hours, and
 
 **And going on is not the plan's own next step**: only half the time is what they do next what the plan alone would have them do, because meals, sleep and the bench come between. [Thought that costs what it is worth](adaptive-thought.md) has the count, and this design is now one part of that one. An agenda has to hold daily life with its hours, or its people starve.
 
+**Nor can a day run on habit.** If somebody who stands where they stood before does again what they did then, a memory of their own last days could answer for them. It was asked of 1,000 people (seed 781, day 160 to 169, 9,500 decisions a day): each decision was set beside the same person's last one in the same standing.
+
+| the same standing means | on the ninth day, decisions whose standing was known | of those, the same kind of act | the same act |
+|---|---:|---:|---:|
+| the place and the step of the plan | 91% | 45% | 31% |
+| and the hour | 52% | 55% | 44% |
+| and health, tiredness, strain, company, mail | 25% | 67% | 57% |
+
+(Levels 1 to 10; from level 11 up fewer are known and fewer the same.) The closer the standing is drawn, the more alike the act and the rarer the standing, and at no width do half of all decisions repeat. So people's days are regular in what they hold and not in when, and a day has to be planned from the needs and not remembered.
+
+**Whose decisions they are** (the great world, seed 793, day 360: 6,187 living, 61,718 decisions): 42,000 are made by the 4,700 of levels 1 to 10. Anglers of those levels are 2,287 people and a quarter of all decisions, at 6.6 a day each; hunters of level 11 and up an eighth, at 11; frontliners a seventeenth, at 19. Of all acts chosen, 31 in 100 are a road, 28 a wait, 12 something made and 8 a hunt.
+
 **The step after it** is an agenda of one calling, townsfolk who keep a counter or a bench, whose days are the most regular, in 1,000-person worlds against the reference. Hunters come last, because their deaths are what the last try lost.
 
 ## What it could be worth

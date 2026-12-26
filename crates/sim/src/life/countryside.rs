@@ -53,7 +53,7 @@ impl World {
         kind
     }
     pub(crate) fn double_of(&self,kind:ItemKindId)->Option<&LookAlikeDef> {
-        self.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|double|double.item==kind||double.cooked_dish()==Some(kind))
+        self.content.double_of(kind)
     }
     pub(crate) fn harm_truth(&self,item:u32)->Option<i32> {
         let kind=ItemKindId(u16::try_from(item).ok()?);

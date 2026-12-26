@@ -22,6 +22,28 @@ fn first_of(joined:&mut [LocationId],mut at:LocationId)->LocationId {
     at
 }
 
+/// The first of `first` and then `others`, ascending, that open ways on a map join to `here`. The walk goes out from `here`, where a
+/// gate is seldom far and leads to every town, and ends at `first`, which nearly always is the answer: the rest of the map is not gone over.
+fn first_joined(content:&a2_content::Content,map:&a2_model::map::Map,here:LocationId,first:LocationId,mut others:impl Iterator<Item=LocationId>)->Option<LocationId> {
+    let mut seen=vec![false;content.locations.len()];
+    let mut walked=vec![here];seen[here.index()]=true;
+    let mut next=0;
+    while !seen[first.index()]&&let Some(&at)=walked.get(next) {
+        next+=1;
+        let Some(ways)=content.runtime.edges_at(at,content.edges.len()) else {
+            let mut joined=joined_places(content.locations.len(),map.ways().filter(|way|map.open(*way)).map(|way|{let edge=&content.edges[way.index()];(edge.from,edge.to)}));
+            let group=first_of(&mut joined,here);
+            return std::iter::once(first).chain(others).find(|at|first_of(&mut joined,*at)==group);
+        };
+        for way in ways.iter().filter(|way|map.open(**way)) {
+            let edge=&content.edges[way.index()];
+            for end in [edge.from,edge.to] {if !seen[end.index()] {seen[end.index()]=true;walked.push(end);}}
+        }
+    }
+    if seen[first.index()] {return Some(first);}
+    others.find(|at|seen[at.index()])
+}
+
 impl World {
     pub(crate) fn guild_standing(&self,who:PlayerId)->GuildStanding {
         let Some(member)=self.players[who.index()].group else{return GuildStanding::default();};
@@ -31,9 +53,8 @@ impl World {
         // Charter rights and an actually retained grievance are separate from liking.
         let legitimacy=if rights&&member.grievance==0 {self.content.guilds.standing_benefit}else{0};
         // A visited town's public inn offer is a known bed, if affordable and joined to where they stand by open ways on their map.
-        let mut beds=person.map.places().filter(|at|*at!=group.address).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet).peekable();
-        let outside_option=beds.peek().is_some().then(||joined_places(self.content.locations.len(),person.map.ways().filter(|way|person.map.open(*way)).map(|way|{let edge=&self.content.edges[way.index()];(edge.from,edge.to)})))
-            .and_then(|mut joined|{let here=first_of(&mut joined,person.body.location);beds.filter(|at|first_of(&mut joined,*at)==here).min()});
+        let mut beds=person.map.places().filter(|at|*at!=group.address).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet);
+        let outside_option=beds.next().and_then(|first|first_joined(&self.content,&person.map,person.body.location,first,beds));
         let dependency=if outside_option.is_none()&&person.home.dwelling.is_some_and(|home|group.guild.halls.contains(&home)) {self.content.guilds.standing_benefit}else{0};
         // Beliefs are held in key order, one to a key: the one about being attacked by the leader is looked up.
         let attacked=|leader:PlayerId|self.content.runtime.fact(FactName::PlayerAttacked).and_then(|kind|person.beliefs.binary_search_by_key(&FactKey {kind,a:who.0,b:leader.0},|belief|belief.key).ok()).map(|at|&person.beliefs[at]);
@@ -659,5 +680,24 @@ mod joined_tests {
         assert_eq!(reached,[1,2,4,5,6]);
         let mut apart=joined_places(3,std::iter::empty());
         assert_ne!(first_of(&mut apart,LocationId(0)),first_of(&mut apart,LocationId(2)));
+    }
+
+    impl World {
+        pub(crate) fn a_bed_is_found_alike_by_walk_and_by_reading(&self) {
+            let (mut joined_beds,mut cut_off)=(0,0);
+            let content=&self.content;let count=u16::try_from(content.locations.len()).unwrap();
+            for person in self.players.iter() {
+                let mut joined=joined_places(content.locations.len(),person.map.ways().filter(|way|person.map.open(*way)).map(|way|{let edge=&content.edges[way.index()];(edge.from,edge.to)}));
+                let here=first_of(&mut joined,person.body.location);
+                // Beds from the first place of the pack, and from places further on that the person has often never been to.
+                for from in [0,count/60,count/9,count/2] {
+                    let beds:Vec<_>=(from..count).step_by(7).map(LocationId).collect();
+                    let read=beds.iter().copied().find(|at|first_of(&mut joined,*at)==here);
+                    assert_eq!(first_joined(content,&person.map,person.body.location,beds[0],beds[1..].iter().copied()),read);
+                    if read.is_some() {joined_beds+=1;} else {cut_off+=1;}
+                }
+            }
+            assert!(joined_beds>0&&cut_off>0,"some beds are joined ({joined_beds}) and some not ({cut_off})");
+        }
     }
 }

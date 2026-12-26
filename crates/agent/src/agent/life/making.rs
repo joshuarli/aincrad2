@@ -184,24 +184,44 @@ mod brewing_tests {
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(in crate::agent) struct Cooking { pub acts: Vec<Act>, pub action: Action, pub dish: ItemKindId, pub cost: u32, pub servings: u32, pub minutes: u32 }
 
+/// A kind of food that a cook here could put to a recipe: how many are held, or on a shelf the price of one.
+struct Makable { kind: ItemKindId, group: Option<a2_content::FoodGroup>, held: u32 }
+
+/// What a cook has to choose from where they stand, gone over once for every recipe and line of it: the kinds in their
+/// larder with all they hold of each, and the kinds on the shelves here at the cheapest vendor of each. What they know to
+/// be harmful is in neither.
+pub(in crate::agent) struct Makings { larder: Vec<Makable>, shelf: Vec<(Makable, a2_base::ids::VendorId)>, by_kind: Vec<(ItemKindId, u32)> }
+impl Makings {
+    fn of(view: &AgentView<'_>, content: &Content) -> Self {
+        let sound = |kind: ItemKindId| !super::larder::knows_harm(view, content, kind);
+        let mut kinds: Vec<_> = view.me.larder.pantry.iter().map(|stack| stack.kind).collect();
+        kinds.sort_unstable(); kinds.dedup();
+        let larder = kinds.into_iter().filter(|kind| sound(*kind)).map(|kind| Makable { kind, group: content.food_group(kind),
+            held: view.me.larder.pantry.iter().filter(|stack| stack.kind == kind).map(|stack| u32::from(stack.qty)).sum::<u32>() + a2_model::craft::carried(view, kind) }).collect();
+        let mut sold: Vec<_> = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().filter(|stock| stock.buy_price > 0).map(|stock| (stock.kind, stock.buy_price, vendor.vendor))).collect();
+        sold.sort_unstable(); sold.dedup_by_key(|(kind, _, _)| *kind);
+        let mut shelf: Vec<_> = sold.into_iter().filter(|(kind, _, _)| sound(*kind)).map(|(kind, price, vendor)| (Makable { kind, group: content.food_group(kind), held: price }, vendor)).collect();
+        shelf.sort_unstable_by_key(|(food, _)| (food.held, food.kind));
+        let mut by_kind: Vec<_> = shelf.iter().enumerate().map(|(at, (food, _))| (food.kind, u32::try_from(at).expect("shelves fit"))).collect();
+        by_kind.sort_unstable();
+        Self { larder, shelf, by_kind }
+    }
+    /// The cheapest thing on a shelf here for a line, the lowest kind among equals.
+    fn cheapest(&self, need: IngredientNeed, fits: impl Fn(&Makable) -> bool) -> Option<(&Makable, a2_base::ids::VendorId)> {
+        match need {
+            IngredientNeed::Item(asked) => self.by_kind.binary_search_by_key(&asked, |(kind, _)| *kind).ok().map(|at| &self.shelf[self.by_kind[at].1 as usize]),
+            IngredientNeed::AnyOf(_) => self.shelf.iter().find(|(food, _)| fits(food)),
+        }.map(|(food, vendor)| (food, *vendor))
+    }
+}
+
 /// Every recipe `wanted` that the person can follow, has a fire for where they stand, can pay
 /// for within `within` col, and can lay in the makings for from what they hold and what the
 /// shops here sell.
-pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within: u32, wanted: &dyn Fn(&RecipeDef) -> bool) -> Vec<Cooking> {
+pub(in crate::agent) fn cookings(view: &Deliberation, content: &Content, within: u32, wanted: &dyn Fn(&RecipeDef) -> bool) -> Vec<Cooking> {
     if matches!(content.locations[view.me.location.index()].kind, a2_content::LocationKind::Labyrinth | a2_content::LocationKind::Boss) { return Vec::new(); }
     let Some(cooking) = content.runtime.skill(a2_content::runtime::SkillName::Cooking) else { return Vec::new(); };
-    // The food group of each kind in the pantry or on a shelf here, looked up in the pack once
-    // for every recipe and line that asks for any of a group.
-    let groups = std::cell::OnceCell::new();
-    let food_group = |kind: ItemKindId| {
-        let groups: &Vec<(ItemKindId, Option<a2_content::FoodGroup>)> = groups.get_or_init(|| {
-            let mut groups: Vec<_> = view.me.larder.pantry.iter().map(|stack| stack.kind).chain(view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(|stock| stock.kind))).map(|kind| (kind, None)).collect();
-            groups.sort_unstable_by_key(|(kind, _)| *kind); groups.dedup_by_key(|(kind, _)| *kind);
-            for (kind, group) in &mut groups { *group = content.food_group(*kind); }
-            groups
-        });
-        groups.binary_search_by_key(&kind, |(held, _)| *held).map_or_else(|_| content.food_group(kind), |at| groups[at].1)
-    };
+    let makings = view.cache().makings.get_or_init(|| Makings::of(view, content));
     // How fast the person works at a craft is one answer for every recipe of it.
     let speeds = std::cell::RefCell::new(a2_base::FixedVec::<(SkillId, i64), 4>::new());
     let speed_at = |craft: SkillId| {
@@ -224,25 +244,21 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
             // What each line of the recipe still wants after what is held, bought at the cheapest shelf here.
             let mut spoken_for: Vec<(ItemKindId, u32)> = Vec::new();
             for &(need, qty) in &recipe.ingredients {
-                let held = |kind: ItemKindId| {
-                    let free = view.me.larder.pantry.iter().filter(|stack| stack.kind == kind).map(|stack| u32::from(stack.qty)).sum::<u32>() + a2_model::craft::carried(view, kind);
-                    free.saturating_sub(spoken_for.iter().filter(|(spoken, _)| *spoken == kind).map(|(_, count)| *count).sum::<u32>())
-                };
-                let fits = |kind: ItemKindId| match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => food_group(kind) == Some(group) && content.sound_in(recipe.id, kind) } && !super::larder::knows_harm(view, content, kind);
+                let left = |food: &Makable| food.held.saturating_sub(spoken_for.iter().filter(|(spoken, _)| *spoken == food.kind).map(|(_, count)| *count).sum::<u32>());
+                let fits = |food: &Makable| match need { IngredientNeed::Item(asked) => food.kind == asked, IngredientNeed::AnyOf(group) => food.group == Some(group) && content.sound_in(recipe.id, food.kind) };
                 // The kind taken for the line: the one held most of, or failing that the cheapest on a shelf here.
-                let in_hand = view.me.larder.pantry.iter().map(|stack| stack.kind).filter(|kind| fits(*kind)).max_by_key(|kind| (held(*kind), std::cmp::Reverse(*kind)));
+                let in_hand = makings.larder.iter().filter(|food| fits(food)).max_by_key(|food| (left(food), std::cmp::Reverse(food.kind)));
                 let mut missing = u32::from(qty);
-                if let Some(kind) = in_hand {
-                    let taken = held(kind).min(missing);
-                    spoken_for.push((kind, taken));
+                if let Some(food) = in_hand {
+                    let taken = left(food).min(missing);
+                    spoken_for.push((food.kind, taken));
                     missing -= taken;
                 }
                 if missing > 0 {
-                    let (vendor, stock) = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |stock| (vendor.vendor, stock))).filter(|(_, stock)| fits(stock.kind) && stock.buy_price > 0)
-                        .min_by_key(|(vendor, stock)| (stock.buy_price, stock.kind, *vendor))?;
-                    cost += u64::from(stock.buy_price) * u64::from(missing);
-                    spoken_for.push((stock.kind, missing));
-                    acts.push(Act::Buy { vendor, item: stock.kind, qty: u16::try_from(missing).ok()? });
+                    let (sold, vendor) = makings.cheapest(need, fits)?;
+                    cost += u64::from(sold.held) * u64::from(missing);
+                    spoken_for.push((sold.kind, missing));
+                    acts.push(Act::Buy { vendor, item: sold.kind, qty: u16::try_from(missing).ok()? });
                 }
             }
             let cost = u32::try_from(cost).ok().filter(|cost| *cost <= within)?;

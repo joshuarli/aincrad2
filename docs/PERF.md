@@ -1125,6 +1125,7 @@ A clone of the restored world lives the whole day: **49.2 and 50.1 s**. The hash
 | Day 360 to 361 | Time | Against the baseline | The world |
 |---|---:|---:|---|
 | `e227ab477` | 49.2, 50.1 s | 1 | `080669c4` |
+| A map and a larder read once, a road looked for only as far as asked, promises that are over not read | 42.3 s, with the profiler on | **1.17** | `080669c4` |
 
 A tenth between two runs is within this machine's moods, so a smaller gain is claimed only from counted instructions, on half an hour of the same day (9:00 to 9:30).
 
@@ -1147,6 +1148,11 @@ Finding one's way runs through all of the first part and is the largest single t
 
 **What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. A day costs 36 to 39 s around day 105, so a world takes some two CPU-hours (estimated) and the verdict about seven to eight: **0.13 an hour.**
 The 2.0 an hour of [S4](roadmap.md) was for worlds of 1,000 people and questions they could settle; since the trial rule those no longer decide anything that saves a fifth of the lives.
+
+**A map read once** (the first round for people who know much). Whoever asked for a road had the way list of their whole map gathered, sorted and hashed, then went through all of it, and one look at the news to tell wrote out every way on the map as a statement.
+Now a search walks the map itself, place by place, and stops where the answer is; the next question of the same turn goes on from there. That made the kept answers of 2026-12-25 and their 8,192 places needless, and they are gone.
+The larder and the shelves are gone over once a turn for all recipes, a harmful double is looked up and not searched for, and a promise that is over is told by its page and not unpacked.
+Two of these were built and measured together: 49.2, 50.1 against 44.1, 45.0 s, alternating; the search that stops and the promises took the rest.
 
 ### How six could add up
 

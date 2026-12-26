@@ -1224,7 +1224,6 @@ fn run_on(options:&RunOptions,packs:RunPacks,store:impl FnOnce(&std::path::Path,
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     let mut floors_written:Vec<storage::FloorMeta>=Vec::new();
-    unmeasured(a2_sim::agent::forget_last_routes);
     stages.setup=setup_started.elapsed();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
@@ -1292,8 +1291,6 @@ fn run_on(options:&RunOptions,packs:RunPacks,store:impl FnOnce(&std::path::Path,
     unmeasured(||drop(weekly));
     Ok((world,recognised,elapsed,recognition,peak,day100,stages))
     };
-    // What a run allocates must not depend on the run before it, nor on whether it is being saved.
-    a2_sim::agent::forget_last_routes();
     #[cfg(feature="allocation-audit")]
     let (result,allocations)=a2_allocation_audit::measure_run(simulate);
     #[cfg(not(feature="allocation-audit"))]

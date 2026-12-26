@@ -150,6 +150,10 @@ impl CommitmentStore {
         self.len=self.len.checked_add(1).expect("commitment history length fits usize");
         self.mark_dirty(page_index);
     }
+    /// The commitment if it is open, without reading one that is not.
+    pub(crate) fn get_open(&self,index:usize)->Option<Commitment> {if self.is_open(index)? {self.get(index)} else {None}}
+    /// The commitment if it is proposed or open, without reading one that is over.
+    pub(crate) fn get_pending(&self,index:usize)->Option<Commitment> {if self.is_pending(index)? {self.get(index)} else {None}}
     pub fn get(&self,index:usize)->Option<Commitment> {self.reader().get(index).map(|record|record.to_owned_record())}
     fn decoded_page(&self,page:usize,chunk:&CommitmentChunk)->Arc<UnpackedPage> {
         let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
@@ -1580,10 +1584,9 @@ impl World {
         let p=&self.players[player.index()];
         let mut reader=self.standing.commitments.reader();
         p.standing.commitments.iter().copied().filter(|id|{
-            let commitment=reader.get(id.index()).expect("commitment ID is valid");
-            matches!(commitment.phase,CPhase::Proposed|CPhase::Open)
-                ||commitment.phase==CPhase::Refused&&commitment.created_by==player&&self.time<commitment.window.end
+            self.standing.commitments.is_pending(id.index()).expect("commitment ID is valid")
                 ||p.mind.intention.as_ref().is_some_and(|intention|intention.steps.iter().any(|step|matches!(step,a2_protocol::BoundStep::Attend {commitment} if commitment==id)))
+                ||reader.get(id.index()).is_some_and(|commitment|commitment.phase==CPhase::Refused&&commitment.created_by==player&&self.time<commitment.window.end)
         }).collect()
     }
 

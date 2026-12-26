@@ -82,3 +82,13 @@ fn stopping_where_a_floor_falls_changes_nothing_and_stops_at_its_clear() {
     assert_eq!(stepped.time, until);
     assert_eq!(stepped.hash(), whole.hash());
 }
+
+#[test]
+fn a_bed_is_found_alike_by_walk_and_by_reading_every_way() {
+    let mut content = crate::tests::shipped_pack().clone();
+    content.population.count = 80;
+    content.resolve_runtime().unwrap();
+    let mut world = World::new(&content, crate::combat::tests::battle_pack(), 11);
+    world.run_until(SimTime(3 * MINUTES_PER_DAY));
+    world.a_bed_is_found_alike_by_walk_and_by_reading();
+}

@@ -37,8 +37,8 @@ pub(super) fn known_location_list(view:&AgentView<'_>,content:&Content)->Vec<Loc
     };
     push_id(u32::from(view.me.location.0));
     for r in &view.here.routes { push_id(u32::from(r.to.0)); }
-    for place in view.map.places() { push_id(u32::from(place.0)); }
-    for way in view.map.ways() { push_id(u32::from(way.from.0)); push_id(u32::from(way.to.0)); }
+    // The map marks what lies at the end of each way on it, so its ways need not be gone over.
+    for place in view.map.shown() { push_id(u32::from(place.0)); }
     let threshold = content.tuning.assumption_confidence;
     if let Some(kind) = fact_kind(content, FactName::LocationExists) {
         if view.beliefs.is_sorted_by_key() {
@@ -80,59 +80,9 @@ pub(super) fn known_location_list(view:&AgentView<'_>,content:&Content)->Vec<Loc
 pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {
     let start = view.me.location;
     if target == start { return Some((start, 0)); }
-    let (cost, first) = view.shortest_routes(content).get(target)?;
+    let (cost, first) = view.route_search(content).borrow_mut().to(view, content, target)?;
     Some((first, cost))
 }
-
-/// Every believed shortest way from where the observer stands, in one search: per
-/// location, the travel minutes and the first step. A location is answered with what the
-/// search held when it reached that location, least minutes first, then least fares,
-/// then least location id. Equal routes use the first step with the least id.
-pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> std::rc::Rc<RouteTable> {
-    if never_dungeon(view,content) {return std::rc::Rc::new(search_routes(view,content,&known_routes(view,content,false),None).0);}
-    let known=gathered_routes(view,content,false);
-    let asked=route_question(view,content,&known);
-    let at=usize::from(u16::from_le_bytes([asked[0],asked[1]]))%KEPT_ROUTES;
-    if let Some(table)=ROUTES.with_borrow(|kept|kept.get(at).and_then(|held|held.as_ref()).filter(|(question,_)|*question==asked).map(|(_,table)|std::rc::Rc::clone(table))) {return table;}
-    let table=std::rc::Rc::new(search_routes(view,content,&settled_routes(known),None).0);
-    ROUTES.with_borrow_mut(|kept| {
-        if kept.is_empty() {kept.resize_with(KEPT_ROUTES,||None);}
-        kept[at]=Some((asked,std::rc::Rc::clone(&table)));
-    });
-    table
-}
-
-/// Everything an answer rests on, as one digest: where the person stands, the ways they know and what they can pay. Fares are paid once for
-/// each way walked, so more col than all of them together opens nothing further.
-fn route_question(view:&AgentView<'_>,content:&Content,known:&[KnownWay])->[u8;32] {
-    let fares=known.iter().fold(0u32,|sum,way|sum.saturating_add(way.3));
-    let mut asked=Vec::with_capacity(16+12*known.len());
-    asked.extend_from_slice(&view.me.location.0.to_le_bytes());
-    asked.extend_from_slice(&view.me.col.min(fares).to_le_bytes());
-    asked.extend_from_slice(&u32::try_from(content.locations.len()).expect("a pack's places fit their ids").to_le_bytes());
-    for &(from,to,minutes,fee) in known {
-        asked.extend_from_slice(&from.0.to_le_bytes());asked.extend_from_slice(&to.0.to_le_bytes());
-        asked.extend_from_slice(&minutes.to_le_bytes());asked.extend_from_slice(&fee.to_le_bytes());
-    }
-    *blake3::hash(&asked).as_bytes()
-}
-
-/// How many answers are kept: about as many as people ask in two hours of a day with thousands of them.
-const KEPT_ROUTES:usize=8192;
-type KeptRoutes=Vec<Option<([u8;32],std::rc::Rc<RouteTable>)>>;
-thread_local! {
-    /// Answers by the digest of their question. Someone who waits, works or comes home asks again what they asked hours ago, and
-    /// people of one town who know the same ways ask the same.
-    static ROUTES:std::cell::RefCell<KeptRoutes>=const {std::cell::RefCell::new(Vec::new())};
-}
-
-/// Forgets the route questions kept, so that what a measured run costs does not depend on the
-/// run before it on the same thread.
-pub fn forget_last_routes() {ROUTES.set(Vec::new());}
-
-/// Asks on an observer's behalf, leaving the kept route questions as they were: what is only
-/// watched costs what it would have cost unwatched.
-pub(super) fn aside<R>(watch:impl FnOnce()->R)->R {let held=ROUTES.take();let seen=watch();ROUTES.set(held);seen}
 
 fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
     view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon))
@@ -140,140 +90,175 @@ fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
 
 type KnownWay=(LocationId,LocationId,u32,u32);
 
-fn known_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<KnownWay> {
-    let mut known=settled_routes(gathered_routes(view,content,publishable));
-    if publishable {
-        let Some(kind)=fact_kind(content,FactName::Route) else {return Vec::new();};
-        known.retain(|&(from,to,minutes,_)|!view.map.way(from,to).is_some_and(|way|!way.open)&&view.knowledge_of(content,&FactRef {kind,a:u32::from(from.0),b:u32::from(to.0)})
-            .is_some_and(|held|held.confidence.get()>=content.tuning.assumption_confidence&&u32::try_from(held.value).ok()==Some(minutes)));
-    }
+/// The ways a person could publish: what their map or the news they hold says of them, and never one their map shows barred.
+fn publishable_routes(view:&AgentView<'_>,content:&Content)->Vec<KnownWay> {
+    let Some(kind)=fact_kind(content,FactName::Route) else {return Vec::new();};
+    let mut known:Vec<KnownWay>=map_routes(view,content).chain(believed_routes(view,content)).collect();
+    known.sort_unstable();known.dedup();
+    known.retain(|&(from,to,minutes,_)|!view.map.way(from,to).is_some_and(|way|!way.open)&&view.knowledge_of(content,&FactRef {kind,a:u32::from(from.0),b:u32::from(to.0)})
+        .is_some_and(|held|held.confidence.get()>=content.tuning.assumption_confidence&&u32::try_from(held.value).ok()==Some(minutes)));
     known
 }
 
-fn settled_routes(mut known:Vec<KnownWay>)->Vec<KnownWay> {known.sort_unstable();known.dedup();known}
-
-fn gathered_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<KnownWay> {
-    let start = view.me.location;
-    let mut known = Vec::<(LocationId, LocationId, u32, u32)>::new();
-    if !publishable {for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes),r.fee)); }}
-    let remembered_fee=|from,to,minutes:u32|if minutes==0 {content.hub_travel_fee(from,to).expect("instant remembered routes connect paid floor hubs")}else{0};
-    for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes),remembered_fee(way.from,way.to,u32::from(way.minutes)))); }
-    if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.outlines_of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= content.tuning.assumption_confidence) {
-            if let (Ok(a), Ok(z)) = (u16::try_from(b.fact.a), u16::try_from(b.fact.b)) {
-                let (from,to)=(LocationId(a),LocationId(z));let minutes=u32::try_from(b.value).expect("nonnegative route duration");
-                known.push((from,to,minutes,remembered_fee(from,to,minutes)));
-            }
-        }
-    }
-    known
+fn remembered_fee(content:&Content,from:LocationId,to:LocationId,minutes:u32)->u32 {
+    if minutes==0 {content.hub_travel_fee(from,to).expect("instant remembered routes connect paid floor hubs")} else {0}
 }
 
-/// The search's labels: for each place, what reaching it costs for each amount of fares
-/// spent, the first step and whether the search has left it. A place's labels are chained
-/// from its head in one arena; their order means nothing, since every question asked of
-/// them is about one amount spent or about all of them.
-struct RouteLabels {heads:Vec<u32>,labels:Vec<(u32,(u32,LocationId,bool),u32)>}
+fn map_routes<'v>(view:&'v AgentView<'_>,content:&'v Content)->impl Iterator<Item=KnownWay>+'v {
+    view.map.ways().filter(|way|way.open).map(|way|map_route(content,&way))
+}
+
+fn map_route(content:&Content,way:&a2_protocol::MapWay)->KnownWay {
+    let minutes=u32::from(way.minutes);(way.from,way.to,minutes,remembered_fee(content,way.from,way.to,minutes))
+}
+
+fn believed_routes<'v>(view:&'v AgentView<'_>,content:&'v Content)->impl Iterator<Item=KnownWay>+'v {
+    fact_kind(content,FactName::Route).into_iter().flat_map(|kind|view.beliefs.outlines_of_kind(kind))
+        .filter(|held|route_belief_is_way(content,held.fact.a,held.fact.b,held.value)&&held.confidence.get()>=content.tuning.assumption_confidence)
+        .filter_map(|held| {
+            let (Ok(from),Ok(to))=(u16::try_from(held.fact.a),u16::try_from(held.fact.b)) else {return None;};
+            let (from,to,minutes)=(LocationId(from),LocationId(to),u32::try_from(held.value).expect("nonnegative route duration"));
+            Some((from,to,minutes,remembered_fee(content,from,to,minutes)))
+        })
+}
+
+/// What reaching a place costs for one amount of fares spent, the first step, and whether the search has left it.
+type RouteLabel=(u32,LocationId,bool);
+
+/// What a search holds of the places it has looked at: what the search held when it reached each, and its labels, chained from the
+/// place's head in one arena. The order of the labels means nothing, since every question asked of them is about one amount spent or
+/// about all of them.
+struct RouteLabels {
+    /// Where each place of the pack stands in `places`, once it is looked at.
+    seen:Vec<u32>,
+    places:Vec<(Option<(u32,LocationId)>,u32)>,
+    labels:Vec<(u32,RouteLabel,u32)>,
+}
 impl RouteLabels {
     const NONE:u32=u32::MAX;
-    fn new(places:usize)->Self {Self {heads:vec![Self::NONE;places],labels:Vec::with_capacity(places)}}
-    fn at(&self,place:usize)->impl Iterator<Item=(u32,(u32,LocationId,bool))>+'_ {
-        std::iter::successors(Some(self.heads[place]).filter(|at|*at!=Self::NONE),|at|Some(self.labels[*at as usize].2).filter(|next|*next!=Self::NONE))
+    fn new(places:usize)->Self {Self {seen:vec![Self::NONE;places],places:Vec::with_capacity(64),labels:Vec::with_capacity(64)}}
+    fn held(&self,place:LocationId)->Option<&(Option<(u32,LocationId)>,u32)> {self.places.get(self.seen[place.index()] as usize)}
+    fn reached(&self,place:LocationId)->Option<(u32,LocationId)> {self.held(place)?.0}
+    fn reach(&mut self,place:LocationId,label:(u32,LocationId)) {self.places[self.seen[place.index()] as usize].0.get_or_insert(label);}
+    fn at(&self,place:LocationId)->impl Iterator<Item=(u32,RouteLabel)>+'_ {
+        std::iter::successors(self.held(place).map(|held|held.1),|at|Some(self.labels[*at as usize].2).filter(|next|*next!=Self::NONE))
             .map(|at|{let (spent,label,_)=self.labels[at as usize];(spent,label)})
     }
-    fn find(&self,place:usize,spent:u32)->Option<usize> {
-        let mut at=self.heads[place];
-        while at!=Self::NONE {if self.labels[at as usize].0==spent {return Some(at as usize);} at=self.labels[at as usize].2;}
-        None
-    }
-    fn get(&self,place:usize,spent:u32)->Option<(u32,LocationId,bool)> {self.find(place,spent).map(|at|self.labels[at].1)}
-    fn insert(&mut self,place:usize,spent:u32,label:(u32,LocationId,bool)) {
-        match self.find(place,spent) {
-            Some(at)=>self.labels[at].1=label,
-            None=>{let at=u32::try_from(self.labels.len()).expect("route labels fit");self.labels.push((spent,label,self.heads[place]));self.heads[place]=at;},
+    fn get(&self,place:LocationId,spent:u32)->Option<RouteLabel> {self.at(place).find(|(held,_)|*held==spent).map(|(_,label)|label)}
+    fn insert(&mut self,place:LocationId,spent:u32,label:RouteLabel) {
+        let head=self.held(place).map_or(Self::NONE,|held|held.1);let mut at=head;
+        while at!=Self::NONE {
+            let held=&mut self.labels[at as usize];
+            if held.0==spent {held.1=label;return;}
+            at=held.2;
         }
+        let at=u32::try_from(self.labels.len()).expect("route labels fit");
+        self.labels.push((spent,label,head));
+        if head==Self::NONE {self.seen[place.index()]=u32::try_from(self.places.len()).expect("a pack's places fit");self.places.push((None,at));}
+        else {self.places[self.seen[place.index()] as usize].1=at;}
     }
 }
 
-/// What a search reached, kept only for the places a known way touches and the start: the
-/// size of what the person knows, not of the pack.
-#[derive(Clone, PartialEq, Eq, Debug)]
-pub(super) struct RouteTable {places:Vec<LocationId>,reached:Vec<Option<(u32,LocationId)>>}
-impl RouteTable {
-    #[inline]
-    fn get(&self,target:LocationId)->Option<(u32,LocationId)> {
-        let at=self.places.binary_search(&target).ok()?;
-        self.reached[at]
+/// Every believed shortest way from where the observer stands, looked for only as far as it is asked: a question goes on from where the
+/// last one stopped, since most are about places near by. A location is answered with what the search held when it reached that location,
+/// least minutes first, then least fares, then least location id. Equal routes use the first step with the least id.
+pub(super) struct RouteSearch {
+    start:LocationId,
+    never_dungeon:bool,
+    /// Whether the ways on the map are read at each place as the search comes to it; if not, they are among `told`.
+    by_map:bool,
+    /// The ways seen here and heard of, from each of their ends, by that end.
+    told:Vec<(LocationId,LocationId,KnownWay)>,
+    /// A place the search has reached and not yet looked out from.
+    arrived:Option<(u32,u32,LocationId,LocationId)>,
+    ancestry:Option<std::collections::BTreeMap<(LocationId,u32),((LocationId,u32),KnownWay)>>,
+    /// The least minutes, fares, place and first step still to be gone on from.
+    pending:std::collections::BinaryHeap<std::cmp::Reverse<(u32,u32,LocationId,LocationId)>>,
+    labels:RouteLabels,
+}
+impl RouteSearch {
+    pub(super) fn new(view:&AgentView<'_>,content:&Content)->Self {
+        let start=view.me.location;
+        let by_map=view.map.ways_at(start).is_some();
+        let here=view.here.routes.iter().map(|way|(start,way.to,u32::from(way.minutes),way.fee));
+        Self::along(view,content,here.chain((!by_map).then(||map_routes(view,content)).into_iter().flatten()).chain(believed_routes(view,content)),by_map)
     }
+    /// A search along the ways given, and those of the map too where it is `by_map`. A way leading out of the pack is never taken.
+    fn along(view:&AgentView<'_>,content:&Content,ways:impl Iterator<Item=KnownWay>,by_map:bool)->Self {
+        let start=view.me.location;let present=|end:LocationId|end.index()<content.locations.len();
+        let mut told:Vec<_>=ways.filter(|&(from,to,_,_)|present(from)&&present(to))
+            .flat_map(|way|[Some((way.0,way.1,way)),(way.0!=way.1).then_some((way.1,way.0,way))]).flatten().collect();
+        told.sort_unstable();told.dedup();
+        let (mut labels,mut pending)=(RouteLabels::new(content.locations.len()),std::collections::BinaryHeap::new());
+        if present(start) {labels.insert(start,0,(0,start,false));pending.push(std::cmp::Reverse((0,0,start,start)));}
+        // A mark that forbids the labyrinth forbids every way into one, whatever the way.
+        Self {start,never_dungeon:never_dungeon(view,content),by_map,told,arrived:None,ancestry:None,pending,labels}
+    }
+    fn told_at(&self,place:LocationId)->std::ops::Range<usize> {
+        let first=self.told.partition_point(|(from,_,_)|*from<place);
+        first..first+self.told[first..].partition_point(|(from,_,_)|*from==place)
+    }
+    /// The least minutes to a place, and the first step there.
+    fn to(&mut self,view:&AgentView<'_>,content:&Content,target:LocationId)->Option<(u32,LocationId)> {
+        if target.index()>=content.locations.len() {return None;}
+        if let Some(reached)=self.labels.reached(target) {return Some(reached);}
+        // What no known way touches is not worth a search of everything else.
+        if target!=self.start&&self.told_at(target).is_empty()&&!(self.by_map&&view.map.ways_at(target).is_some_and(|mut ways|ways.any(|way|way.open))) {return None;}
+        self.go_on(view,content,Some(target));
+        self.labels.reached(target)
+    }
+    /// Searches on until it arrives at `target`, or everywhere it can, and says whether it arrived.
+    fn go_on(&mut self,view:&AgentView<'_>,content:&Content,target:Option<LocationId>)->bool {
+        loop {
+            if let Some((cost,spent,current,first))=self.arrived.take() {
+                self.labels.insert(current,spent,(cost,first,true));
+                for at in self.told_at(current) {let (_,next,way)=self.told[at];self.look(view,content,(cost,spent,current,first),next,way);}
+                if self.by_map {
+                    for way in view.map.ways_at(current).into_iter().flatten().filter(|way|way.open) {
+                        self.look(view,content,(cost,spent,current,first),if way.from==current {way.to} else {way.from},map_route(content,&way));
+                    }
+                }
+            }
+            let Some(std::cmp::Reverse((cost,spent,current,first)))=self.pending.pop() else {return false;};
+            // An improved or visited label leaves an obsolete entry waiting, which changes nothing.
+            if self.labels.get(current,spent)!=Some((cost,first,false)) {continue;}
+            // The answer for a place is fixed when the search arrives there; a later equal
+            // way through a place already left never replaces it.
+            self.labels.reach(current,(cost,first));
+            self.arrived=Some((cost,spent,current,first));
+            if target==Some(current) {return true;}
+        }
+    }
+    /// Weighs one way out of a place the search has reached. A faster route can consume more fares than a slower one, so the best answer
+    /// for each amount spent is kept, and an affordable onward route is not lost.
+    fn look(&mut self,view:&AgentView<'_>,content:&Content,(cost,spent,current,first):(u32,u32,LocationId,LocationId),next:LocationId,way:KnownWay) {
+        let (_,_,minutes,fee)=way;
+        let Some(next_spent)=spent.checked_add(fee).filter(|spent|*spent<=view.me.col) else {return;};
+        if self.never_dungeon&&content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth {return;}
+        let next_cost=cost.checked_add(minutes).expect("route cost overflow");
+        let next_first=if current==self.start {next} else {first};
+        // A label left unvisited is improved only by a better one, which this passes over too.
+        if self.labels.at(next).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=(next_cost,next_first)) {return;}
+        if self.labels.get(next,next_spent).is_some_and(|(_,_,visited)|visited) {return;}
+        self.labels.insert(next,next_spent,(next_cost,next_first,false));
+        self.pending.push(std::cmp::Reverse((next_cost,next_spent,next,next_first)));
+        if let Some(ancestry)=&mut self.ancestry {ancestry.insert((next,next_spent),((current,spent),way));}
+    }
+    /// The ways of the route to `target`, in the order they are walked.
+    fn proof(&mut self,view:&AgentView<'_>,content:&Content,target:LocationId)->Option<Vec<KnownWay>> {
+        self.ancestry=Some(std::collections::BTreeMap::new());
+        if !self.go_on(view,content,Some(target)) {return None;}
+        let (ancestry,(_,spent,_,_))=(self.ancestry.as_ref()?,self.arrived?);
+        let mut cursor=(target,spent);let mut proof=Vec::new();
+        while cursor!=(self.start,0) {
+            let &(previous,way)=ancestry.get(&cursor).expect("a reached proof state has a predecessor");
+            proof.push(way);cursor=previous;assert!(proof.len()<=ancestry.len(),"route ancestry contains a cycle");
+        }
+        proof.reverse();Some(proof)
+    }
+    /// What the search has reached so far, by place.
     #[cfg(test)]
-    fn dense(&self,places:usize)->Vec<Option<(u32,LocationId)>> {
-        (0..places).map(|raw|u16::try_from(raw).ok().map(LocationId).and_then(|id|self.get(id))).collect()
-    }
-}
-
-// Travel and publication use the same fare-aware search and tie order. Publication
-// records ancestry only for its held-edge network; ordinary route queries retain
-// their existing perception-first answers without allocating predecessor records.
-fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_target:Option<LocationId>)->(RouteTable,Option<Vec<KnownWay>>) {
-    let start=view.me.location;
-    let mut places:Vec<LocationId>=known.iter().flat_map(|&(a,b,_,_)|[a,b]).collect();
-    places.push(start);places.sort_unstable();places.dedup();
-    let start_at=places.binary_search(&start).expect("the start is always a place");
-    let mut reached = vec![None::<(u32, LocationId)>; places.len()];
-    // A faster route can consume more fares than a slower one. Keep the best
-    // answer for each amount spent so an affordable onward route is not lost.
-    let mut costs=RouteLabels::new(places.len());costs.insert(start_at,0,(0,start,false));
-    let mut ancestry=proof_target.map(|_| std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
-    // Minutes, fares and location id precede the first-hop snapshot. Improved
-    // or visited labels leave obsolete snapshots that cannot affect the search.
-    let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start,start_at))]);
-    // The ways at each place, in the order they are known, each with the index of the place
-    // it leads to: the search below reads only a place's own ways, in that order, as a pass
-    // over every known way skipping the rest would. A way leading out of the pack is never
-    // taken, so it is not listed. A way has at most two ends, so the list is sized once.
-    let count=places.len();
-    let present=|end:LocationId|end.index()<content.locations.len();
-    let index=|end:LocationId|places.binary_search(&end).expect("every end of a known way is a place");
-    let ends:Vec<(usize,usize)>=known.iter().map(|&(a,b,_,_)|(index(a),index(b))).collect();
-    let leads=|(a,b):(usize,usize)|[Some((a,b)),(a!=b).then_some((b,a))].into_iter().flatten().filter(|&(from,to)|present(places[from])&&present(places[to]));
-    let mut first_way=vec![0usize;count+1];
-    for &way in &ends { for (from,_) in leads(way) {first_way[from+1]+=1;} }
-    for at in 1..=count {first_way[at]+=first_way[at-1];}
-    let mut incident=vec![(0usize,0usize);first_way[count]];
-    // Each place's start serves as its cursor while filling and so ends at the next place's
-    // start; moving every start back up one place restores them.
-    for (way,&pair) in ends.iter().enumerate() {
-        for (from,to) in leads(pair) {incident[first_way[from]]=(way,to);first_way[from]+=1;}
-    }
-    first_way.copy_within(..count,1);first_way[0]=0;
-    // A mark that forbids the labyrinth forbids every way into one, whatever the way.
-    let never_dungeon=never_dungeon(view,content);
-    while let Some(std::cmp::Reverse((cost,spent,current,first,at)))=pending.pop() {
-        if costs.get(at,spent)!=Some((cost,first,false)) {continue;}
-        // The answer for a place is fixed when the search arrives there; a later equal
-        // way through a place already left never replaces it.
-        if reached[at].is_none() {reached[at] = Some((cost, first));}
-        if proof_target==Some(current) {
-            let ancestry=ancestry.as_ref().expect("proof search records ancestry");let mut cursor=(current,spent);let mut proof=Vec::new();
-            while cursor!=(start,0) {let &(previous,way)=ancestry.get(&cursor).expect("a reached proof state has a predecessor");proof.push(known[way]);cursor=previous;assert!(proof.len()<=ancestry.len(),"route ancestry contains a cycle");}
-            proof.reverse();return (RouteTable {places,reached},Some(proof));
-        }
-        costs.insert(at,spent,(cost,first,true));
-        for &(way,next_at) in &incident[first_way[at]..first_way[at+1]] {
-            let (_, _, minutes, fee)=known[way];
-            let next=places[next_at];
-            let Some(next_spent)=spent.checked_add(fee) else {continue;};
-            if next_spent>view.me.col {continue;}
-            if never_dungeon&&content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth {continue;}
-            let next_cost = cost.checked_add(minutes).expect("route cost overflow");
-            let next_first = if current == start { next } else { first };
-            let candidate = (next_cost, next_first);
-            if costs.at(next_at).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=candidate) {continue;}
-            let key=(next,next_spent);
-            if costs.get(next_at,next_spent).is_none_or(|(cost,first,visited)|!visited&&candidate<(cost,first)) {costs.insert(next_at,next_spent,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1,next_at)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
-        }
-    }
-    (RouteTable {places,reached},None)
+    fn reached(&self,content:&Content)->Vec<Option<(u32,LocationId)>> {content.locations.iter().map(|place|self.labels.reached(place.id)).collect()}
 }
 
 /// A complete sale of the observer's standing boss room and shortest held route.
@@ -291,7 +276,7 @@ pub fn boss_navigation_facts_view(view:&AgentView<'_>,content:&Content)->Option<
 /// The ways of the person's shortest publishable route from where they stand to `target`, as route facts.
 pub(super) fn held_route_facts(view:&AgentView<'_>,content:&Content,target:LocationId)->Option<Vec<FactRef>> {
     let route=fact_kind(content,FactName::Route)?;
-    let proof=search_routes(view,content,&known_routes(view,content,true),Some(target)).1?;
+    let proof=RouteSearch::along(view,content,publishable_routes(view,content).into_iter(),false).proof(view,content,target)?;
     Some(proof.into_iter().map(|(from,to,_,_)|FactRef {kind:route,a:u32::from(from.0),b:u32::from(to.0)}).collect())
 }
 
@@ -1020,10 +1005,19 @@ mod tests {
 
     fn assert_routes_match_scan(view:&AgentView<'_>,content:&Content,known:&[KnownWay],target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
         let expected=scan_routes(view,content,known,target);
-        let actual=search_routes(view,content,known,target);
-        let dense=actual.0.dense(content.locations.len());
-        assert_eq!((dense.clone(),actual.1.clone()),expected,"start {:?}, purse {}, target {target:?}, ways {known:?}",view.me.location,view.me.col,);
-        (dense,actual.1)
+        let actual=searched_routes(view,content,known,target);
+        assert_eq!(actual,expected,"start {:?}, purse {}, target {target:?}, ways {known:?}",view.me.location,view.me.col,);
+        actual
+    }
+
+    fn searched_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
+        let mut search=RouteSearch::along(view,content,known.iter().copied(),false);
+        let proof=match target {Some(target)=>search.proof(view,content,target),None=>{search.go_on(view,content,None);None}};
+        (search.reached(content),proof)
+    }
+
+    fn all_routes(view:&AgentView<'_>,content:&Content)->Vec<Option<(u32,LocationId)>> {
+        let mut search=RouteSearch::new(view,content);search.go_on(view,content,None);search.reached(content)
     }
 
     #[test]
@@ -1109,7 +1103,7 @@ mod tests {
         let overflow_minutes=graph_ways(&[(0,1,u32::MAX,0),(1,2,1,0)]);
         assert_eq!(assert_routes_match_scan(&held,&content,&overflow_minutes,Some(LocationId(1))).0[1],Some((u32::MAX,LocationId(1))),"proof return precedes processing the target's onward edges");
         let old=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||scan_routes(&held,&content,&overflow_minutes,None)));
-        let queued=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||{let (table,proof)=search_routes(&held,&content,&overflow_minutes,None);(table.dense(content.locations.len()),proof)}));
+        let queued=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||searched_routes(&held,&content,&overflow_minutes,None)));
         for result in [old,queued] {
             let panic=result.expect_err("overflowing route minutes remain an error");
             let message=panic.downcast_ref::<String>().map(String::as_str).or_else(||panic.downcast_ref::<&str>().copied());
@@ -1198,35 +1192,16 @@ mod tests {
         let mut actor=view();actor.me.col=5;
         actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(4),minutes:20,fee:0}];
         actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:3,b:4},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
-        let seen=subjective(&actor,&mut content);let routes=shortest_routes(&seen,&content).dense(content.locations.len());
+        let seen=subjective(&actor,&mut content);let routes=all_routes(&seen,&content);
         assert_eq!(routes[3],Some((0,LocationId(3))));assert_eq!(routes[4],Some((20,LocationId(4))),"two fares require ten col");
-        actor.me.col=10;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[4],Some((0,LocationId(3))));
+        actor.me.col=10;let seen=subjective(&actor,&mut content);assert_eq!(all_routes(&seen,&content)[4],Some((0,LocationId(3))));
         actor.here.routes.push(RouteStatus {to:LocationId(4),minutes:0,fee:5});
-        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[4],Some((0,LocationId(4))),"direct teleport wins over a zero-time detour with two fares");
+        let seen=subjective(&actor,&mut content);assert_eq!(all_routes(&seen,&content)[4],Some((0,LocationId(4))),"direct teleport wins over a zero-time detour with two fares");
         actor.here.routes.clear();actor.beliefs.clear();actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(3),minutes:0,open:true}];actor.me.col=5;
-        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[3],Some((0,LocationId(3))));
-        actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[3],None);
+        let seen=subjective(&actor,&mut content);assert_eq!(all_routes(&seen,&content)[3],Some((0,LocationId(3))));
+        actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(all_routes(&seen,&content)[3],None);
         actor.map.ways.clear();actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
-        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[1],None,"zero minutes cannot invent a same-floor teleport");
-    }
-
-    #[test]
-    fn a_kept_route_answers_the_same_question_and_no_other() {
-        let mut content=pack();content.tuning.gate_fee=5;
-        let town=content.locations[0].clone();
-        content.locations.push(LocationDef {id:LocationId(3),name:"hub-3".into(),..town});
-        let floor=|number,locations|FloorDef {number,locations,boss:None,monsters:Vec::new(),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
-        content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)])];
-        let mut actor=view();actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(1),minutes:20,fee:0}];
-        forget_last_routes();
-        let mut asked=|actor:&Observation|{let seen=subjective(actor,&mut content);let kept=shortest_routes(&seen,&content);
-            assert_eq!(*kept,search_routes(&seen,&content,&known_routes(&seen,&content,false),None).0,"what is kept is what a search finds");kept};
-        actor.me.col=5;let first=asked(&actor);
-        actor.me.col=500;assert!(std::rc::Rc::ptr_eq(&first,&asked(&actor)),"more col than every fare together opens nothing further");
-        actor.me.col=4;assert!(!std::rc::Rc::ptr_eq(&first,&asked(&actor)));
-        actor.me.col=5;assert!(std::rc::Rc::ptr_eq(&first,&asked(&actor)),"an answer outlives the questions asked after it");
-        actor.here.routes[1].minutes=30;assert!(!std::rc::Rc::ptr_eq(&first,&asked(&actor)));
-        forget_last_routes();actor.here.routes[1].minutes=20;assert!(!std::rc::Rc::ptr_eq(&first,&asked(&actor)));
+        let seen=subjective(&actor,&mut content);assert_eq!(all_routes(&seen,&content)[1],None,"zero minutes cannot invent a same-floor teleport");
     }
 
     #[test]

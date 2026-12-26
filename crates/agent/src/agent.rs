@@ -45,7 +45,7 @@ pub use careers::{career_reasons_view,goal_reasons_view,reasons_of_goals,trace_v
 pub use careers::{raid_review_probe,pursue,PursuitState,PursuitStep};
 pub use actions::{decide_view,decide_with_evidence_view,belief_uses_view};
 pub use life::Candidate;
-pub use routes::{willing_to_party_view,can_announce_raid,standing_boss,forget_last_routes};
+pub use routes::{willing_to_party_view,can_announce_raid,standing_boss};
 pub use scoring::input;
 pub use careers::{review_in_view,review_counted_in_view,review_counted_in_view_cached};
 pub use actions::{answer_counted_view,decide_counted_view,decide_counted_view_cached};
@@ -126,7 +126,7 @@ struct HeldFloorDanger { floor: u8, lowest: i32 }
 #[derive(Default)]
 pub struct DeliberationCache {
     diagnostic_boss: OnceCell<Option<BossId>>,
-    routes: OnceCell<std::rc::Rc<routes::RouteTable>>,
+    routes: OnceCell<std::cell::RefCell<routes::RouteSearch>>,
     known: OnceCell<Vec<LocationId>>,
     danger_baseline: OnceCell<Vec<HeldFloorDanger>>,
     risks: std::cell::RefCell<Vec<(LocationId, i32)>>,
@@ -149,6 +149,8 @@ pub struct DeliberationCache {
     stalking_ground_known: OnceCell<bool>,
     /// What the person could cook where they stand if money were no object, by whether it is to keep, once asked.
     kitchen: [OnceCell<Vec<life::making::Cooking>>; 2],
+    /// What there is to cook with here, once a kitchen is looked over.
+    pub(in crate::agent) makings: OnceCell<life::making::Makings>,
     /// For the career the person came with, and for the one a review may leave them in.
     craft: [OnceCell<CraftAnswers>; 2],
 }
@@ -223,7 +225,7 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn gate(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,allowed:bool,reason:crate::instrumentation::Reason)->bool {self.note(stage,boss,if allowed {Ok(())} else {Err(reason)});allowed}
     /// Answers are kept for the pack the deliberation was opened with and no other.
     fn same_pack(&self, content: &Content) { assert!(std::ptr::eq(self.content, content), "a deliberation answers for one pack"); }
-    fn shortest_routes(&self, content: &Content) -> &routes::RouteTable { self.same_pack(content); self.cache().routes.get_or_init(|| shortest_routes(self.observation, content)) }
+    fn route_search(&self, content: &Content) -> &std::cell::RefCell<routes::RouteSearch> { self.same_pack(content); self.cache().routes.get_or_init(|| std::cell::RefCell::new(routes::RouteSearch::new(self.observation, content))) }
     /// The places the person knows, ascending, for a selector that must choose among them.
     fn known_locations(&self, content: &Content) -> &[LocationId] { self.same_pack(content); self.cache().known.get_or_init(|| known_location_list(self.observation, content)) }
     /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and

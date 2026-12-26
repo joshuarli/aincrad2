@@ -48,6 +48,8 @@ And the plainest of all: **do not ask twice in one breath**. A turn asked daily 
 So does a turn's review, which asked what speaks for a career once for each goal it took up or let go, from nothing each time. One look for all of them, on top of what the turn already knows, took 4.8 percent; keeping the best places for a turn, 0.7.
 And nobody without a craft goes over its recipes any more, nor shares out their larder for a dish that lacks a whole line: 7.3 percent.
 One that did not pay: news for a friend who was already told today was worked out and thrown away. Leaving it out keeps the hash and saves nothing that can be seen, because some friend nearly always has yet to be told, and one is enough to need the news.
+**Stop when you know.** Remembering roads (above) was the wrong half of a right thought. A question about roads was hashed whole to see whether it had been asked before, four in ten had, and the rest searched everything a person knows. Most questions are about places near by, so a search that waits
+where it stopped and goes on when asked further beats both, and needs no memory from one decision to the next.
 Nor did a third: whoever does several things in one turn looks around anew before each of them. Letting the later ones go by the turn's first look
 was timed beside the present way (two hours of day 330 of the great world, five rounds): 35.6 s in all and 35.4, so nothing. It also changed the world, since what somebody has just done alters what the next act finds.
 

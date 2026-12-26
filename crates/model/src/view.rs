@@ -90,12 +90,29 @@ impl<'a> AgentView<'a> {
     /// on it is there, and how long each way on it that they last saw open takes. Each is
     /// something seen and certain, as good now as the day it was walked.
     pub fn map_facts<'s>(&'s self,content:&'s Content)->impl Iterator<Item=BeliefStatus>+'s {
+        self.map_outlines(content).map(|(kind,a,b,value)|self.map_fact(kind,a,b,value))
+    }
+    /// The kinds of statement a map makes, in the order `map_facts` gives them.
+    pub fn map_kinds(&self,content:&Content)->[Option<FactKindId>;2] {
         use a2_content::runtime::FactName;
-        let now=self.now();
-        let seen=move |kind:FactKindId,a:u32,b:u32,value:i32|BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a,b},value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
-        let places=content.runtime.fact(FactName::LocationExists).into_iter().flat_map(move |kind|self.map.shown().map(move |place|seen(kind,u32::from(place.0),0,1)));
-        let ways=content.runtime.fact(FactName::Route).into_iter().flat_map(move |kind|self.map.ways().filter(|way|way.open).map(move |way|seen(kind,u32::from(way.from.0),u32::from(way.to.0),i32::from(way.minutes))));
+        [content.runtime.fact(FactName::LocationExists),content.runtime.fact(FactName::Route)]
+    }
+    /// `map_facts` in the same order, each as its kind, subject, argument and value alone: a map of many floors makes
+    /// thousands of statements, and who wants the best few writes out only those, by `map_fact`.
+    pub fn map_outlines<'s>(&'s self,content:&'s Content)->impl Iterator<Item=(FactKindId,u32,u32,i32)>+'s {
+        self.map_kinds(content).into_iter().flatten().flat_map(move |kind|self.map_outlines_of(content,kind))
+    }
+    /// The statements of `map_outlines` of one kind.
+    pub fn map_outlines_of<'s>(&'s self,content:&'s Content,kind:FactKindId)->impl Iterator<Item=(FactKindId,u32,u32,i32)>+'s {
+        let [places,ways]=self.map_kinds(content).map(|held|held==Some(kind));
+        let places=places.then(||self.map.shown().map(move |place|(kind,u32::from(place.0),0,1))).into_iter().flatten();
+        let ways=ways.then(||self.map.ways().filter(|way|way.open).map(move |way|(kind,u32::from(way.from.0),u32::from(way.to.0),i32::from(way.minutes)))).into_iter().flatten();
         places.chain(ways)
+    }
+    /// One of `map_outlines` as the statement it is.
+    pub fn map_fact(&self,kind:FactKindId,a:u32,b:u32,value:i32)->BeliefStatus {
+        let now=self.now();
+        BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a,b},value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0}
     }
     /// Everything the person could say, sell or write down: what their map shows, and then what they believe.
     pub fn knowledge<'s>(&'s self,content:&'s Content)->impl Iterator<Item=BeliefStatus>+'s {self.map_facts(content).chain(self.beliefs.iter())}
@@ -147,14 +164,19 @@ impl<'a> MapView<'a> {
         let (owned, borrowed) = match self.source { MapProjection::Owned(status) => (status.ways.as_slice(), None), MapProjection::Borrowed { map, content } => (&[][..], Some((map, content))) };
         owned.iter().cloned().chain(borrowed.into_iter().flat_map(|(map, content)| map.ways().map(move |id| { let edge = &content.edges[id.index()]; MapWay { from: edge.from, to: edge.to, minutes: edge.minutes, open: !map.shut(id) } })))
     }
+    /// The ways on the map that touch a place, open or barred when last seen, in the pack's order, if the view can read them there
+    /// without going over the whole map.
+    pub fn ways_at(&self, place: LocationId) -> Option<impl Iterator<Item = MapWay> + 'a> {
+        let MapProjection::Borrowed { map, content } = self.source else { return None; };
+        Some(content.runtime.edges_at(place, content.edges.len())?.iter().filter(|id| map.has_way(**id)).map(|id| &content.edges[id.index()])
+            .map(|edge| MapWay { from: edge.from, to: edge.to, minutes: edge.minutes, open: !map.shut(edge.id) }))
+    }
     /// The way between two places, if it is on the map.
     pub fn way(&self, a: LocationId, b: LocationId) -> Option<MapWay> {
+        let joins = |way: &MapWay| way.from == a && way.to == b || way.from == b && way.to == a;
         // Only the ways that touch the one place are read where the pack lists them, in the pack's order as the whole map is.
-        if let MapProjection::Borrowed { map, content } = self.source && let Some(touching) = content.runtime.edges_at(a, content.edges.len()) {
-            return touching.iter().filter(|id| map.has_way(**id)).map(|id| &content.edges[id.index()]).find(|edge| edge.from == a && edge.to == b || edge.from == b && edge.to == a)
-                .map(|edge| MapWay { from: edge.from, to: edge.to, minutes: edge.minutes, open: !map.shut(edge.id) });
-        }
-        self.ways().find(|way| way.from == a && way.to == b || way.from == b && way.to == a)
+        if let Some(mut touching) = self.ways_at(a) { return touching.find(joins); }
+        self.ways().find(joins)
     }
     /// Whether the map shows that a place is there: stood in, or at an end of a way on it.
     pub fn shows(&self, place: LocationId) -> bool {

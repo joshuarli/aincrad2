@@ -42,6 +42,14 @@ impl Content {
         }
         self.hazards.iter().find(|def| def.item == item)
     }
+    /// The harmful double an item is, or is a dish of, if it is either.
+    pub fn double_of(&self, item: ItemKindId) -> Option<&crate::LookAlikeDef> {
+        let is_it = |double: &&crate::LookAlikeDef| double.item == item || double.cooked_dish() == Some(item);
+        let found = |at: usize| self.countryside.finds.get(at).and_then(|find| find.lookalike.as_ref()).filter(is_it);
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(at) = self.runtime.double_position(item, self.items.len()) && at.is_none_or(|at| found(at).is_some()) { return at.and_then(found); }
+        self.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).find(is_it)
+    }
     /// The chance, in permille, that a serving of the item eaten raw brings on its hazard.
     pub fn hazard_chance(&self, hazard: &crate::HazardDef) -> u16 { hazard.chance.unwrap_or_else(|| self.fare.as_ref().map_or(0, |fare| fare.raw_risk)) }
     /// Whether a recipe performs a preparation step.

@@ -749,6 +749,7 @@ pub struct RuntimeRefs {
     mixed_to_order_table: usize,
     /// The first hazard of each item, by item, so that asking whether something is safe raw costs one step.
     hazard_positions: Option<Vec<Option<u16>>>,
+    double_positions: Option<Vec<Option<u16>>>,
     /// Where each item's material definition stands in the material table, by item, so that
     /// asking whether something is bulk costs one step.
     material_positions: Option<Vec<Option<u16>>>,
@@ -857,7 +858,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None, remedy_craft_ids: Vec::new(),
-        recipes_by_skill: None, trade_by_skill: None, taught_by_difficulty: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, gathered: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, quests_by_place: None, errands_by_place: None, place_tables: (0,0,0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, trade_by_skill: None, taught_by_difficulty: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, double_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, gathered: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, quests_by_place: None, errands_by_place: None, place_tables: (0,0,0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -950,6 +951,7 @@ impl RuntimeRefs {
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(mixed)=&self.mixed_to_order {bytes += backing(mixed.capacity(), core::mem::size_of::<Option<RecipeId>>());}
         if let Some(positions)=&self.hazard_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(positions)=&self.double_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(positions)=&self.material_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(strain)=&self.nerve_strain {bytes += backing(strain.capacity(), core::mem::size_of::<(i64,i64)>());}
         if let Some(steps)=&self.recipe_steps {bytes += backing(steps.capacity(), core::mem::size_of::<u8>());}
@@ -1079,6 +1081,13 @@ impl RuntimeRefs {
     #[inline]
     pub fn hazard_position(&self,item:ItemKindId,items:usize)->Option<Option<usize>> {
         let positions=self.hazard_positions.as_ref()?;
+        (positions.len()==items).then(|| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// Where the first find whose double is this item, or is eaten as this dish, stands in the table of finds,
+    /// if the pack was resolved against `items` items: `None` when the table cannot say.
+    #[inline]
+    pub fn double_position(&self,item:ItemKindId,items:usize)->Option<Option<usize>> {
+        let positions=self.double_positions.as_ref()?;
         (positions.len()==items).then(|| positions.get(item.index()).copied().flatten().map(usize::from))
     }
     /// Where an item's first material definition stands in the material table, if the pack
@@ -1347,6 +1356,15 @@ impl Content {
             if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"hazard position exceeds its item ID width".to_owned())?);}
         }
         runtime.hazard_positions=Some(hazard_positions);
+        let mut double_positions=vec![None;self.items.len()];
+        for (at,find) in self.countryside.finds.iter().enumerate() {
+            let Some(double)=&find.lookalike else {continue;};
+            let at=u16::try_from(at).map_err(|_|"there are more finds than a table position holds".to_owned())?;
+            for item in [Some(double.item),double.cooked_dish()].into_iter().flatten() {
+                if let Some(slot)=double_positions.get_mut(item.index()) {slot.get_or_insert(at);}
+            }
+        }
+        runtime.double_positions=Some(double_positions);
         if self.materials.iter().all(|def|def.item.index()<self.items.len()) {
             let mut material_positions=vec![None;self.items.len()];
             for (index,def) in self.materials.iter().enumerate() {
@@ -1768,8 +1786,9 @@ mod tests {
             let hazards:Vec<_>=(0..7).map(|raw|content.hazard(ItemKindId(raw)).map(|hazard|hazard.item.index())).collect();
             let performs:Vec<_>=(0..=u8::MAX).flat_map(|raw|crate::Preparation::ALL.iter().map(move |&step|content.performs(RecipeId(u16::from(raw)),step))).collect();
             let sound:Vec<_>=(0..7).map(|raw|content.sound_in(RecipeId(0),ItemKindId(raw))).collect();
+            let doubles:Vec<_>=(0..7).map(|raw|content.double_of(ItemKindId(raw)).map(|double|double.item.index())).collect();
             let groups:Vec<_>=crate::FoodGroup::ALL.iter().map(|&group|content.ingredients.iter().filter(|row|row.group==Some(group)).map(|row|row.item).collect::<Vec<_>>()).collect();
-            (hazards,performs,sound,groups)
+            (hazards,performs,sound,groups,doubles)
         };
         let before=answers(&content);
         content.resolve_runtime().unwrap();

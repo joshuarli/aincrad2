@@ -603,13 +603,13 @@ fn order_methods(candidates: &mut [CandidateScore]) {
 /// against this subjective view, regardless of its utility rank or the retained intention.
 pub fn has_bindable_method_view(view: &AgentView<'_>, content: &Content) -> bool {
     let view = &Deliberation::new(view, content);
-    super::routes::aside(|| view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind)).any(|goal| {
+    view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind)).any(|goal| {
         content.goals[goal.kind.index()].methods.iter().copied().filter(|id| !content.is_retired(*id)).any(|id| {
             let method = &content.methods[id.index()];
             utility(view, content, &method.considerations, goal.priority).1
                 && bind_method(view, content, goal, id, 0).is_some()
         })
-    }))
+    })
 }
 
 pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {

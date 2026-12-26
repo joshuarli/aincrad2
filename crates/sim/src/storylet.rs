@@ -295,24 +295,30 @@ fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     // Whether a fact that scores no more than this comes after everything kept: most of a long memory does.
     let past = |best: &[((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)], score: i64, fact: &FactRef, order: usize|
         best.len() == limit && best.last().is_some_and(|(last, _)| (std::cmp::Reverse(score), fact.kind, fact.a, fact.b, order) > *last);
-    let mut offer = |fact: &FactRef, value: i32, learned: SimTime, order: usize, known: &dyn Fn() -> Known| {
-        if past(&best, scorer.ceiling(fact, learned), fact, order) { return; }
-        let score = scorer.score(fact, value, learned);
-        if past(&best, score, fact, order) { return; }
-        let key = (std::cmp::Reverse(score), fact.kind, fact.a, fact.b, order);
+    let keep = |best: &mut Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)>, key: (std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), known: Known| {
         let at = best.partition_point(|(held, _)| *held < key);
-        best.insert(at, (key, known()));
+        best.insert(at, (key, known));
         best.truncate(limit);
     };
-    // The order is what `knowledge` gives: the map first, then beliefs.
-    let mut order = 0;
-    for seen in view.map_facts(content).filter(|seen| worth_telling(seen.fact.kind, seen.confidence)) {
-        offer(&seen.fact, seen.value, seen.learned, order, &|| Known::Map(seen.clone()));
-        order += 1;
-    }
+    // Between equal keys the order is what `knowledge` gives: the map first, then beliefs. Beliefs are weighed first all the same, since the few
+    // best of them often leave nothing for the map's thousands of statements to do.
     for (index, held) in view.beliefs.outlines().filter(|(_, held)| worth_telling(held.fact.kind, held.confidence)) {
-        offer(&held.fact, held.value, held.learned, order, &|| Known::Belief(index));
-        order += 1;
+        let order = usize::MAX / 2 + index;
+        if !past(&best, scorer.ceiling(&held.fact, held.learned), &held.fact, order) {
+            let score = scorer.score(&held.fact, held.value, held.learned);
+            if !past(&best, score, &held.fact, order) { keep(&mut best, (std::cmp::Reverse(score), held.fact.kind, held.fact.a, held.fact.b, order), Known::Belief(index)); }
+        }
+    }
+    for kind in view.map_kinds(content).into_iter().flatten().filter(|kind| worth_telling(*kind, a2_base::Permille::ONE)) {
+        // What the map shows was all seen as it is now, so facts of one kind can score no more than one another.
+        let most = scorer.ceiling(&FactRef { kind, a: 0, b: 0 }, context.time);
+        if best.len() == limit && best.last().is_some_and(|(last, _)| most < last.0.0) { continue; }
+        for (order, (kind, a, b, value)) in view.map_outlines_of(content, kind).enumerate() {
+            let fact = FactRef { kind, a, b };
+            if past(&best, most, &fact, order) { continue; }
+            let score = scorer.score(&fact, value, context.time);
+            if !past(&best, score, &fact, order) { keep(&mut best, (std::cmp::Reverse(score), kind, a, b, order), Known::Map(view.map_fact(kind, a, b, value))); }
+        }
     }
     best.into_iter().map(|(_, known)| match known { Known::Map(seen) => seen, Known::Belief(index) => view.beliefs.get(index).expect("belief index is in bounds") }).collect()
 }

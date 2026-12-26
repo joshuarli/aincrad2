@@ -128,8 +128,8 @@ impl World {
         let ends=if night {(MORNING+a2_base::time::MINUTES_PER_DAY-minute)%a2_base::time::MINUTES_PER_DAY} else {EVENING-minute};
         let mut until=self.time.0+ends;
         for id in &person.standing.commitments {
-            let promise=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
-            if !matches!(promise.phase,CPhase::Open|CPhase::Proposed)||matches!(promise.proposal,Proposal::Membership) {continue;}
+            // Most of what a person was ever party to is over, which is seen without reading it.
+            let Some(promise)=self.standing.commitments.get_pending(id.index()).filter(|promise|!matches!(promise.proposal,Proposal::Membership)) else {continue;};
             let wakes=promise.window.start.0.saturating_sub(WAKE_BEFORE_COMMITMENT);
             if !town||wakes>self.time.0 {until=until.min(wakes);continue;}
             match self.kept_by_rule(player,&promise)? {
