@@ -297,7 +297,7 @@ impl CommitmentStore {
         };
         let raw=postcard::to_allocvec(records.as_ref()).expect("commitment records serialize");
         let decoded_bytes=raw.len();
-        let compressed=zstd::bulk::compress(&raw,COMMITMENT_COMPRESSION_LEVEL).expect("commitment page compresses");
+        let compressed=a2_model::pages::zip(&raw,COMMITMENT_COMPRESSION_LEVEL);
         let encoded=Page::new(compressed,&Pages::default());
         let mut pending:Vec<Commitment>=records.iter().filter(|commitment|!settled(commitment)).cloned().collect();pending.shrink_to_fit();
         let chunk=CommitmentChunk {records:u16::try_from(records.len()).expect("commitment page size fits"),decoded_bytes,encoded,pending};

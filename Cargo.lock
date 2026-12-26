@@ -203,7 +203,6 @@ dependencies = [
  "postcard",
  "serde",
  "serde_json",
- "zstd",
 ]
 
 [[package]]

@@ -459,7 +459,7 @@ impl PropagationChunk {
         }
         let raw=postcard::to_allocvec(&columns).expect("propagation records serialize");
         let decoded_bytes=raw.len();
-        let compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
+        let compressed=a2_model::pages::zip(&raw,PROPAGATION_COMPRESSION_LEVEL);
         let (bytes,compressed)=if compressed.len()<raw.len() {(compressed,true)} else {(raw,false)};
         Self {records:records.len(),decoded_bytes,compressed,bytes:Page::new(bytes,pages)}
     }

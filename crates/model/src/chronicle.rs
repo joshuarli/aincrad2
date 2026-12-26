@@ -62,7 +62,7 @@ struct SealedSegment { first: usize, events: usize, compressed: Page }
 impl SealedSegment {
     fn seal(events: &[ChronicleEvent], pages: &Pages) -> Self {
         let raw = postcard::to_allocvec(events).expect("chronicle events serialize");
-        let compressed = zstd::bulk::compress(&raw, SEALED_COMPRESSION_LEVEL).expect("chronicle events compress");
+        let compressed = crate::pages::zip(&raw, SEALED_COMPRESSION_LEVEL);
         Self { first: events[0].id.index(), events: events.len(), compressed: Page::new(compressed, pages) }
     }
     fn open(&self) -> Vec<ChronicleEvent> {

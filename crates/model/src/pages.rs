@@ -83,7 +83,7 @@ impl<T: Serialize + DeserializeOwned> Dormant<T> {
         if self.asleep.is_none() && let Some(open) = self.open.get() {
             let raw = postcard::to_allocvec(open).expect("state serializes");
             if raw.len() < WORTH_PACKING { return; }
-            let packed = zstd::bulk::compress(&raw, DORMANT_COMPRESSION_LEVEL).expect("state compresses");
+            let packed = zip(&raw, DORMANT_COMPRESSION_LEVEL);
             self.asleep = Some(Box::new(Asleep { packed: Page::new(packed, pages), unpacked: raw.len(), items: leading_varint(&raw) }));
         }
         self.open.take();
@@ -116,6 +116,15 @@ impl<X: Serialize + DeserializeOwned> Dormant<Vec<X>> {
 fn leading_varint(raw: &[u8]) -> usize {
     raw.iter().take(10).scan(false, |ended, byte| (!std::mem::replace(ended, byte & 0x80 == 0)).then_some(usize::from(byte & 0x7f)))
         .enumerate().fold(0, |sum, (at, bits)| sum | bits.checked_shl(7 * u32::try_from(at).expect("ten bytes")).unwrap_or(0))
+}
+/// Compresses `raw` with one compressor kept for the thread: making one costs more than packing a small page. The bytes are those a
+/// new one would give.
+///
+/// # Panics
+/// When zstd knows no such `level`.
+pub fn zip(raw: &[u8], level: i32) -> Vec<u8> {
+    thread_local! { static ZIP: std::cell::RefCell<zstd::bulk::Compressor<'static>> = std::cell::RefCell::new(zstd::bulk::Compressor::default()); }
+    ZIP.with_borrow_mut(|zip| { zip.set_compression_level(level)?; zip.compress(raw) }).expect("a page packs")
 }
 /// Unpacks what was compressed from `size` bytes, with one decompressor kept for the thread: making one costs about as much as a small page.
 ///
@@ -259,6 +268,18 @@ impl<'de, T: Serialize + DeserializeOwned> Deserialize<'de> for Ledger<T> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    #[test]
+    fn one_compressor_kept_gives_the_bytes_a_new_one_would_whatever_it_packed_before() {
+        // Sizes on both sides of what fits one table, in an order that leaves each one the longer or shorter trace of another.
+        let pages: Vec<Vec<u8>> = [40_000_u32, 0, 300, 700_000, 17, 5_000, 90_000, 300].iter().enumerate()
+            .map(|(seed, &size)| (0..size).map(|at| (at.wrapping_mul(2_654_435_761).rotate_left(9) >> (24 + seed % 5)) as u8).collect()).collect();
+        for _ in 0..3 { for level in [1, 3] { for raw in &pages {
+            let packed = zip(raw, level);
+            assert_eq!(packed, zstd::bulk::compress(raw, level).unwrap(), "{} bytes at level {level}", raw.len());
+            assert_eq!(&unzip(&packed, raw.len()), raw);
+        } } }
+    }
 
     /// A store that takes `room` bytes and no more.
     pub(crate) struct Shelf { room: usize, held: std::sync::Mutex<Vec<u8>> }
