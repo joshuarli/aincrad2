@@ -208,25 +208,28 @@ impl Trial {
         for clause in &self.rule {
             self.index(&clause.measure)?;
             match (clause.bound, clause.over) {
-                (Bound::Between(low, high), Over::Each | Over::Mean) if low <= high => {}
-                (Bound::Between(..), _) => return Err(format!("the bounds on {} are for each world or the mean, lower first", clause.measure).into()),
+                (Bound::Between(low, high), _) if low <= high => {}
+                (Bound::Between(..), _) => return Err(format!("the bounds on {} are lower first", clause.measure).into()),
                 (_, Over::Mean) => return Err(format!("{} is compared by sum or each", clause.measure).into()),
                 _ => {}
             }
         }
         // What simlib will not write down is refused now and not after days of worlds.
         let digest = "0".repeat(64);
-        let frozen = Frozen { trial: digest.clone(), engine: digest.clone(), program: digest.clone(), releases: self.arms().map(|arm| (arm.to_owned(), digest.clone())).into() };
+        let frozen = Frozen { trial: digest.clone(), engine: digest.clone(), program: digest.clone(), releases: [UNCHANGED, &self.change].map(|arm| (arm.to_owned(), digest.clone())).into() };
         self.experiment(&frozen, &Runs::new(), "none").map_err(|error| format!("the trial cannot be recorded: {error}"))?;
         Ok(())
     }
     fn index(&self, measure: &str) -> Result<usize> {
         self.measures.iter().position(|known| known.name == measure).ok_or_else(|| format!("the rule asks for {measure}, which is not measured").into())
     }
-    pub fn arms(&self) -> [&str; 2] { [UNCHANGED, &self.change] }
+    /// The arms the rule needs. When it holds the change to figures alone, as when the unchanged worlds were run elsewhere, there is only one.
+    pub fn arms(&self) -> Vec<&str> {
+        if self.rule.iter().all(|clause| matches!(clause.bound, Bound::Between(..))) { vec![&self.change] } else { vec![UNCHANGED, &self.change] }
+    }
     /// The worlds to run, both arms of a seed after one another.
     pub fn jobs(&self) -> impl Iterator<Item = (&str, u64)> {
-        self.seeds.confirmation.iter().flat_map(|&seed| self.arms().map(|arm| (arm, seed)))
+        self.seeds.confirmation.iter().flat_map(|&seed| self.arms().into_iter().map(move |arm| (arm, seed)))
     }
     pub fn read(&self, world: &World) -> Vec<Option<f64>> {
         self.measures.iter().map(|measure| measure.read.of(world, &world.content)).collect()
@@ -251,7 +254,9 @@ impl Trial {
             };
             // One world outside a bound on each breaks it, whatever the missing ones would have done.
             let broken = clause.over == Over::Each && seeds.iter().zip(&pairs).any(|(&seed, pair)| value(runs, &self.change, seed, index).is_some() && (value(runs, UNCHANGED, seed, index).is_some() || matches!(clause.bound, Bound::Between(..))) && !clause.bound.holds(*pair));
-            if broken { return judged(Holds::No, None); }
+            // No measure is below nought, so a sum already past its bound stays past it.
+            let past = matches!((clause.bound, clause.over), (Bound::Between(_, high), Over::Sum) if seeds.iter().filter_map(|&seed| of(&self.change, seed)).sum::<f64>() > f64::from(high));
+            if broken || past { return judged(Holds::No, None); }
             if !missing.is_empty() { return judged(Holds::Undecided, Some(format!("no world for {}", missing.join(", ")))); }
             judged(if pairs.iter().all(|&pair| clause.bound.holds(pair)) { Holds::Yes } else { Holds::No }, None)
         }).collect()
@@ -320,7 +325,8 @@ impl Trial {
         text.push('\n');
         for found in judged {
             let sum = |sum: Option<f64>| sum.map_or("?".into(), |sum| shown(Some(sum)));
-            text += &format!("{}: {}, {} unchanged and {} changed over all seeds, asked {}{}\n", found.clause.measure, found.holds.word(), sum(found.unchanged), sum(found.changed), found.clause,
+            let unchanged = if self.arms().len() > 1 { format!("{} unchanged and ", sum(found.unchanged)) } else { String::new() };
+            text += &format!("{}: {}, {unchanged}{} changed over all seeds, asked {}{}\n", found.clause.measure, found.holds.word(), sum(found.changed), found.clause,
                 found.reason.as_ref().map_or(String::new(), |reason| format!(" ({reason})")));
         }
         text + &format!("{} {}\n", self.change, match Self::verdict(judged) { Holds::Yes => "passes", Holds::No => "does not pass", Holds::Undecided => "is undecided" })

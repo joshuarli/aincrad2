@@ -707,7 +707,7 @@ A trial is one change against the unchanged world on fresh seeds, judged by a ru
 - `trial judge OUT` reads each world, after checking that it is the frozen release, engine, program, seed and days, that it reached its last day and that this is the world it ended with. It prints a line a world and a line a clause and writes `verdict.tsv`, `judgment.json` and
   `experiment.json`, simlib's record of the same worlds. A clause that needs a world that failed, was stopped or is missing is undecided, and the command exits 3.
 
-The rule alone decides. simlib's paired estimates stand in its record beside it, where a CPU time nobody measured reads 0, as simlib has no word for it. A bound is `at-most-share` (thousandths of the unchanged worlds'), `at-least-more` or `between`, `over` the `sum`, the `mean` or `each`.
+The rule alone decides. simlib's paired estimates stand in its record beside it, where a CPU time nobody measured reads 0, as simlib has no word for it. When every clause is a `between`, as when the unchanged worlds were run elsewhere, only the changed arm is frozen and run, and there is no `experiment.json`. A bound is `at-most-share` (thousandths of the unchanged worlds'), `at-least-more` or `between`, `over` the `sum`, the `mean` or `each`.
 Measures read `{"deaths": [FROM, TO]}`, `"floors"`, `"ready"` (people at the level the next lord asks) and `{"floor-day": N}`. A floor that never fell is outside every bound and is not a missing world.
 
 ### Trust in a cheaper profile

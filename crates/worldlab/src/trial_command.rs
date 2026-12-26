@@ -70,7 +70,7 @@ fn world_path(output:&Path,arm:&str,seed:u64)->PathBuf {output.join("worlds").jo
 fn begin(trial:&Path,output:&Path,arms:&BTreeMap<String,PathBuf>,program:Option<&Path>)->Result<()> {
     let trial:Trial=read(trial)?;trial.validate()?;
     let named:BTreeSet<&str>=arms.keys().map(String::as_str).collect();
-    if named!=trial.arms().into() {return Err(format!("the trial needs --arm {}=DIR and --arm {}=DIR, and no other",trial.arms()[0],trial.arms()[1]).into());}
+    if named!=trial.arms().into_iter().collect() {return Err(format!("the trial needs {}, and no other",trial.arms().iter().map(|arm|format!("--arm {arm}=DIR")).collect::<Vec<_>>().join(" and ")).into());}
     let program=match program {Some(program)=>program.to_owned(),None=>std::env::current_exe()?};
     let program=fs::read(&program).map_err(|error|format!("{}: {error}",program.display()))?;
     let releases=arms.iter().map(|(arm,from)|Ok((arm.clone(),release(&trial,from)?))).collect::<Result<BTreeMap<_,_>>>()?;
@@ -198,7 +198,8 @@ fn judge(output:&Path)->Result<Holds> {
     }
     let judged=trial.judge(&runs)?;let verdict=Trial::verdict(&judged);let table=trial.table(&runs,&judged);
     fs::write(output.join("verdict.tsv"),&table)?;print!("{table}");
-    fs::write(output.join("experiment.json"),trial.experiment(&frozen,&runs,std::env::consts::OS)?.full_json())?;
+    // simlib knows no experiment of one arm.
+    if trial.arms().len()>1 {fs::write(output.join("experiment.json"),trial.experiment(&frozen,&runs,std::env::consts::OS)?.full_json())?;}
     let measures:Vec<_>=trial.measures.iter().map(|measure|&measure.name).collect();
     let worlds:Vec<_>=runs.iter().map(|((arm,seed),run)|serde_json::json!({"arm":arm,"seed":seed,"run":run})).collect();
     write_json(&output.join("judgment.json"),&serde_json::json!({"trial":trial.name,"version":trial.version,"frozen":frozen,"verdict":verdict,"rule":judged,"measures":measures,"worlds":worlds}))?;
