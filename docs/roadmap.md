@@ -456,7 +456,7 @@ For native musl, [set the Cargo target](OPERATIONS.md#try-the-laboratory-from-a-
 
 ```sh
 export A2_RELEASE_FIXTURE="$PWD/target/late.a2"
-cargo run --profile iteration-test -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
+cargo run --profile iteration-test -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 48 --floors 100
 RUST_TEST_THREADS=1 cargo test --profile iteration-test --config 'profile.iteration-test.package.a2-sim.opt-level=0' -p a2-sim --lib synthetic_late -- --ignored --nocapture
 ```
 

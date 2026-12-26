@@ -1058,6 +1058,8 @@ It says nothing about the price, and one thing to watch is plain: no lord turned
 
 **What follows.** The raids do what they should, and what is short is people growing into the front behind them. Holding the climb back by raids that fall apart is no answer, and neither is a lower limit for the ready. So `setout` is kept as it is, beside main, until something brings more people up, and is then asked again together with it on fresh seeds.
 
+**The two tests of a late floor's guild.** `synthetic_late_reserves` and `synthetic_late_societies` sent a guild of five to twelve against lords that have asked for twelve or more since D261. That was a fault of the tests, and they now have a guild of 24 to 48 in a world of 48. So grown they still fail on main (`346327962`): the raid gathers and comes apart before it reaches its lord. This is the fault that `setout` mends, and with it both pass. They stay as they are and fail until such a mend lands. `make mechanisms` runs them; CI does not.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*

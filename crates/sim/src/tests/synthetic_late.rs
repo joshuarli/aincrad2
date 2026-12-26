@@ -2,12 +2,17 @@ use super::*;
 use crate::state::{Belief, FactKey, Opening, Source};
 use a2_release::{EngineDescriptor, LoadedPacks};
 
-const SURVIVORS: u16 = 12;
-const RAID_SIZE: u32 = 5;
+/// Everybody in the world, and the company its guild can send: twice what a lord above the tenth floor asks for.
+const SURVIVORS: u16 = 48;
+const RAID_SIZE: u32 = 24;
+/// A band registers as a guild at this size, and takes on the rest as one.
+const FOUNDERS: u32 = 5;
+/// The same guild with a few to spare.
+const WITH_RESERVES: u32 = 36;
 const LEADER: PlayerId = PlayerId(0);
 
 #[test]
-#[ignore = "requires A2_RELEASE_FIXTURE built with --players 12 --floors 100"]
+#[ignore = "requires A2_RELEASE_FIXTURE built with --players 48 --floors 100"]
 fn synthetic_late_societies() {
     let root = std::env::var_os("A2_RELEASE_FIXTURE").expect("set A2_RELEASE_FIXTURE");
     let release = a2_release::load(std::path::Path::new(&root), &EngineDescriptor::current()).unwrap();
@@ -54,21 +59,21 @@ fn assert_guild_muster(world: &World, boss: BossId) {
 }
 
 #[test]
-#[ignore = "requires A2_RELEASE_FIXTURE built with --players 12 --floors 100"]
+#[ignore = "requires A2_RELEASE_FIXTURE built with --players 48 --floors 100"]
 fn synthetic_late_reserves() {
     let root = std::env::var_os("A2_RELEASE_FIXTURE").expect("set A2_RELEASE_FIXTURE");
     let release = a2_release::load(std::path::Path::new(&root), &EngineDescriptor::current()).unwrap();
     let content = release.packs().content();
-    for size in [5, 8, 12] {
+    for size in [RAID_SIZE, WITH_RESERVES, u32::from(SURVIVORS)] {
         let (mut world, boss) = synthetic_guild(release.packs(), 68, 68, size);
         eprintln!("reserves {size}");
         map_floor(&mut world, content, LEADER, boss);
-        if size == 8 { week(world.clone(), boss, "leader mapped"); }
+        if size == WITH_RESERVES { week(world.clone(), boss, "leader mapped"); }
         for member in (1..size).map(PlayerId) {
             map_floor(&mut world, content, member, boss);
         }
         let completed = week(world.clone(), boss, "guild mapped");
-        if size != 8 { continue; }
+        if size != WITH_RESERVES { continue; }
         assert_guild_victory(&completed, boss, size);
         let mut disrupted = world.clone();
         let absent = PlayerId(4);
@@ -271,17 +276,18 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64, size: u32) -> (Wo
             world.ensure_relationship(LEADER, id);
             world.ensure_relationship(id, LEADER);
             crate::guilds::tests::accept(&mut world, LEADER, id);
-            if raw + 1 == RAID_SIZE {
+            if raw + 1 == FOUNDERS {
                 world.charter(GroupId(0));
-                world.groups[0].guild.level = 1;
+                let roomy = content.guilds.levels.iter().position(|level| u32::from(level.members) >= size).expect("a guild may grow to this size");
+                world.groups[0].guild.level = u8::try_from(roomy).unwrap();
                 world.groups[0].guild.rule = Some(GuildRule::Founder);
-                if size > RAID_SIZE { world.set_guild_policy(LEADER, 0, true, false).unwrap(); }
+                if size > FOUNDERS { world.set_guild_policy(LEADER, 0, true, false).unwrap(); }
             }
         }
     }
     assert_eq!(world.ledger.items[food.index()].entered() - supplied, 2 * u64::from(SURVIVORS));
     assert_eq!(world.groups[0].members, (0..size).map(PlayerId).collect::<Vec<_>>());
-    if size > RAID_SIZE { world.set_guild_policy(LEADER, 0, false, false).unwrap(); }
+    if size > FOUNDERS { world.set_guild_policy(LEADER, 0, false, false).unwrap(); }
     world.give_purse(LEADER, rung.bed_price).unwrap();
     let key = FactKey { kind: content.runtime.fact(FactName::BossPattern).unwrap(), a: u32::from(boss.id.0), b: 1 };
     world.learn(LEADER, Belief {

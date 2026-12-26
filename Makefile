@@ -118,7 +118,7 @@ MECHANISMS := \
 mechanisms: ## R0: recruitment, raid assembly, trade, healing and a guild on floors 45 to 95, each timed
 	cargo build --locked --profile iteration -p a2-cardinal
 	rm -rf target/late.a2
-	"$(ITERATION_BIN)/a2-cardinal" release build content --out target/late.a2 --players 12 --floors 100
+	"$(ITERATION_BIN)/a2-cardinal" release build content --out target/late.a2 --players 48 --floors 100
 	A2_RELEASE_FIXTURE="$(CURDIR)/target/late.a2" cargo test --locked --profile iteration-test --all-features --lib --bin worldlab \
 		-p a2-sim -p a2-worldlab -- --exact --include-ignored --test-threads 1 -Z unstable-options --report-time $(MECHANISMS) | \
 		awk -v tests="$(MECHANISMS)" '$$1 == "test" {print} $$1 == "test" && $$3 == "..." && $$4 == "ok" {passed[$$2]++} \
