@@ -690,6 +690,10 @@ pub fn finish_after_histories(root: &Path, meta: &RunMeta, world: &mut World, ch
 pub fn retained_meta(root:&Path)->Result<RunMeta> {
     Ok(read_archived_meta(root)?.run)
 }
+/// What a finished run says of itself and of the release and program that made it.
+pub fn retained_binding(root:&Path)->Result<(RunMeta,ReleaseBinding)> {
+    let archived=read_archived_meta(root)?;Ok((archived.run,archived.release))
+}
 
 pub fn read_retained_checkpoints<R>(root:&Path,paths:&[PathBuf],mut read:impl FnMut(&Path,&World)->Result<R>)->Result<Vec<R>> {
     let release=a2_release::inspect(&root.join("release"))?;
@@ -873,6 +877,8 @@ fn restore_for_timing(root:&Path,path:&Path)->Result<World> {
 /// there and `held` reads it, but an old one of a common kind is not resident, so `iter`, `get` and indexing pass over it.
 /// The histories are read no further than the checkpoint, and never held whole.
 pub fn restore_day_to_run(root:&Path,day:u32)->Result<World> {restore_to_run(root,&root.join(format!("snapshots/d{day:03}.bin")))}
+/// The world a finished run ended with, as `restore_day_to_run` gives a day.
+pub fn restore_final_to_run(root:&Path)->Result<World> {restore_to_run(root,&root.join("snapshots/final.bin"))}
 pub fn restore_floor_to_run(root:&Path,floor:u8)->Result<World> {restore_to_run(root,&floor_path(root,floor))}
 fn restore_to_run(root:&Path,path:&Path)->Result<World> {
     let release=a2_release::inspect(&root.join("release"))?;

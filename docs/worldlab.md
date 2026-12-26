@@ -695,6 +695,21 @@ With fewer than three pairs or a zero-width interval, the verdict is
 inconclusive. Otherwise it reports whether the interval excludes zero.
 With no common observations, only coverage and the inconclusive verdict remain.
 
+### Trials
+
+A trial is one change against the unchanged world on fresh seeds, judged by a rule written before its first world: the form of the questions in [experiments/opening](../experiments/opening/README.md).
+`experiments/opening/question-24.json` is one. It names the profile, people, floors and days, the seeds by use, the measures with what each reads from the world on its last day, and the rule.
+
+- `trial begin TRIAL.json OUT --arm unchanged=DIR --arm CHANGE=DIR` freezes it: the trial, both releases (built from a pack, or a compiled release taken as it is) and the program. It refuses arms of two engines, arms that are the same release and a release of
+  another population or profile. `--program FILE` freezes another build than this one.
+- `trial run OUT` runs the worlds that are due, one at a time, both arms of a seed after one another. After a stop it goes on: the world that was stopped starts over. One that ended in error is not tried again. `OUT/worlds/ARM-SEED.receipt.json` keeps every try
+  with its CPU time, wall time and peak memory, each by itself. What was not measured is `null`. (CPU time and memory are read on Linux only.) Of a finished world every thirtieth day and the last are kept.
+- `trial judge OUT` reads each world, after checking that it is the frozen release, engine, program, seed and days and that its last day is the one it ended with. It prints a line a world and a line a clause and writes `verdict.tsv`, `judgment.json` and
+  `experiment.json`, simlib's record of the same worlds. A clause that needs a world that failed, was stopped or is missing is undecided, and the command exits 3.
+
+The rule alone decides. simlib's paired estimates stand in its record beside it. A bound is `at-most-share` (thousandths of the unchanged worlds'), `at-least-more` or `between`, `over` the `sum`, the `mean` or `each`.
+Measures read `{"deaths": [FROM, TO]}`, `"floors"`, `"ready"` (people at the level the next lord asks) and `{"floor-day": N}`. A floor that never fell is outside every bound and is not a missing world.
+
 ### Trust in a cheaper profile
 
 `trust begin STUDY.json OUT` freezes a trust corpus: the study, the engine's source identity, the program, the pack and both profiles. It refuses an `OUT` begun by any other. `scripts/trust.sh` and `scripts/trust-late.sh` with

@@ -8,11 +8,11 @@
   "worlds": {"players": 1000, "floors": 100, "grown_days": 0, "days": 170},
   "seeds": {"development": [781, 783], "confirmation": [787, 789, 791], "reserve": [10787, 10789, 10791]},
   "measures": [
-    {"name": "late-deaths", "domain": "mortality", "worse": "more"},
-    {"name": "floors", "domain": "front", "worse": "fewer"},
-    {"name": "ready", "domain": "replenishment", "worse": "fewer"},
-    {"name": "floor-1-day", "domain": "opening", "worse": "neither"},
-    {"name": "early-deaths", "domain": "opening", "worse": "neither"}
+    {"name": "late-deaths", "domain": "mortality", "worse": "more", "read": {"deaths": [120, 170]}},
+    {"name": "floors", "domain": "front", "worse": "fewer", "read": "floors"},
+    {"name": "ready", "domain": "replenishment", "worse": "fewer", "read": "ready"},
+    {"name": "floor-1-day", "domain": "opening", "worse": "neither", "read": {"floor-day": 1}},
+    {"name": "early-deaths", "domain": "opening", "worse": "neither", "read": {"deaths": [0, 30]}}
   ],
   "rule": [
     {"measure": "late-deaths", "over": "sum", "at-most-share": 750},
