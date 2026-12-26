@@ -238,3 +238,17 @@ On the fixed baseline world four days (360 to 364) take 80 s of the accelerated 
 And if both twins miss in the same direction by more than 10 percent on any of the three, that is a leaning and not chance, and the measure is out.
 
 **What a pass allows:** dropping or going on with an idea at this size by an accelerated pair, with a production pair before anything lands, as always. A measure that fails is asked of production alone. Nothing is said about friendships, promises, raids or the opening, and an engine that changes what people do off the front asks for new twins.
+
+### The accelerated twin of seed 797: it fails
+
+*2026-12-26, engine 555130ac7, from the saved day 100. The dead are counted from the living at the start and at the end of the day floor 24 fell, the ready at the minute after it.*
+
+| | Accelerated twin | Original | Allowed | |
+|---|---:|---:|---:|---|
+| Floor 24 falls | day 167.8 | 165.6 | 10 days | kept |
+| Dead from day 100 to that fall | about 227 | about 302 | 15% | **missed**, a quarter fewer |
+| Ready just after it | 257 | 366 | 15% | **missed**, 30% fewer |
+
+Up to day 117 it kept close (51 dead to 59), and the date of a floor would not have shown anything. **So this profile does not speak for the deaths or the ready of a grown front**, and one miss is enough to say so: the accelerated twin of seed 793 is not run. What it settles is three days in four of everybody behind the front, and that takes in the strong who sleep a floor or two below it: they neither gain what they would have gained nor die where they would have died.
+
+**What is asked next, written before it is run:** the *selective* profile, which settles nobody who climbs or is within six levels of the next lord, by the same rule and from the same days, seed 797 from day 100 and seed 793 from day 90. It costs 0.7 of production and not 0.5. If it fails too, no profile there is may be used at this size.
