@@ -1131,6 +1131,8 @@ A clone of the restored world lives the whole day: **49.2 and 50.1 s**. The hash
 | Settled promises kept as they were seen, what a place always holds read once a day | 38.8 s, right after 40.7 without the second | **1.28** | `080669c4` |
 | Three small mends of the same kinds, and built as `release` (thin LTO, one codegen unit) instead of `iteration` | 36.0 s | **1.38** | `080669c4` |
 | The tempering keys sorted only for whoever is after one, and one compressor kept for all that is packed (`iteration` again) | 34.1, 32.7, 33.4, 33.2 s, among 35.6, 34.3, 35.6 without | **1.35** | `080669c4` |
+| An offer checked by what it rests on alone | 34.6 s, right after 35.6 without it | **1.39**, reckoned on from the row above | `080669c4` |
+| A tale that rests counted and not put together | 33.1 s, right after 34.2 without it | **1.43**, reckoned the same way | `080669c4` |
 
 A tenth between two runs is within this machine's moods, so a smaller gain is claimed only from counted instructions, on half an hour of the same day (9:00 to 9:30).
 
@@ -1168,6 +1170,8 @@ The machine's mood moves these figures by half from one minute to the next, so t
 A person lists 5.5 promises and four of them are over for good, each found by walking a list of 1,666 unpacked pages from the front. They are kept as seen, at most four to a person; such a promise can never change again. What a shop asks before anybody haggles, and which plots lie where, is the pack's and the day's alone. A crop, a home, a mark and a posted menu are read as they are at every look, which a test holds one change after another.
 
 **Checking an offer.** Someone who takes up an offer has it checked again against the world as it is. That took a whole look around for one storylet; now it looks only at what matching an offer reads (who is near, what is held, known and promised, the ways out, what a town pays for materials). Over the living of seed 797 on its saved day 190 that is 12.7 microseconds instead of 55, and all thirteen storylets came out the same for each of them. A storylet that weighs a consideration still gets the whole look, and a new predicate or kind of offer does not build until it is placed.
+
+**Tales that rest.** Whoever has told a friend some news does not offer that friend another tale for a day. On the day 190 of seed 797, 49,335 decisions weighed telling a friend something, and in 28,811 of them every friend was at rest: all the news a person holds was ranked to put tales together that were then passed over. Now a tale that rests is counted, as it always was, and not put together. That there is something to tell has to be known for the count, and is, whenever a person holds more news than their friend can be taken to know. The day took 39.0 and 37.7 s in turn with 40.4 and 44.0 before it, to the same hash.
 
 **What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. The unchanged world of seed 797 took 11,578 CPU-seconds to day 190, 3.2 hours, so the verdict costs about thirteen: **0.08 an hour.** (A first estimate here said 0.13.)
 The 2.0 an hour of [S4](roadmap.md) was for worlds of 1,000 people and questions they could settle; since the trial rule those no longer decide anything that saves a fifth of the lives.
@@ -1220,7 +1224,7 @@ So a day's thought is spread over real turns of real days, and neither waiting n
 | End when the answer cannot change any more, by a limit written before | about 210 | 2.7 | 4.8 | estimate |
 | Six wants | | 2.2 | 6 | a fifth less for a day than now: 29 s in place of 36 |
 
-*Later the same day:* everything built and proved exact by then, with two savings in the offers that are not on main yet, built as `release`, takes **30.1 s** where the build of the second row takes 35.3 beside it (seed 793, day 360, `080669c4`). That is 1.17, and makes a verdict 2.6 hours, 5.1 times cheaper, and about 5.6 with an early end.
+*Later the same day:* everything built and proved exact by then, with the two savings in the offers that end the table above, built as `release`, takes **30.1 s** where the build of the second row takes 35.3 beside it (seed 793, day 360, `080669c4`). That is 1.17, and makes a verdict 2.6 hours, 5.1 times cheaper, and about 5.6 with an early end.
 
 **How 231 comes about.** Five questions share one pair of unchanged worlds: 136 days each for two changed arms from day 100 to about 168. One of the five passes and is asked again on two fresh seeds, 136 days more, and the fresh unchanged worlds this needs, 340 days, are the ones the next five questions start from. That is 1,156 days for five.
 So the confirmation is in the figure, and nobody is confirmed on the seeds that suggested them.
