@@ -1186,6 +1186,22 @@ This is a mend of a flaw, not a change of balance, and it lands on its tests. Wh
 
 Question 38 and what follows from it are lived to their end by the engine they began with, without this mend, so that `blood` gets no credit for it.
 
+**Result: the mend works, by exactly what was asked of it.** Lived 2026-12-26, seed 793 from its day 360, 10,000 people from the start and 6,187 left, production, one worker, the mend of f7fc24ea8. The arm without the mend is the climb of Question 35.
+
+| People of levels 6 and up on day 360, dead by day 390 | People | Without the mend | With it |
+| --- | --- | --- | --- |
+| for two hands, with a shield | 185 | 6 | 3 |
+| for two hands, without | 285 | 3 | 3 |
+| for one hand, with a shield | 1,462 | 59 | 87 |
+| for one hand, without | 1,532 | 29 | 35 |
+| Everyone, at any level | 6,187 | 100 | 133 |
+
+Below level 20, where the flaw was found, it is 5 against none. Three against six is as thin as evidence gets, and the weight is carried by the trial fights above, not by this.
+
+**A third more people died in all, which is more than a tenth, and is a harm to be explained.** The two worlds have 6,109 and 6,114 people living on day 381, so until then there is nothing between them. Then floor 48 falls in the mended world on day 382, and in the other on day 392, and people begin to die on the floor above it. Of the mended world's 116 dead of level 18 and up, 34 or more fell on floor 49; without the mend nobody could go there before day 392. Scouts looking for its boss are 23 of the dead against 3, and people exploring 46 against 33. Counted from day 360 to eight days after floor 48 falls, 133 died with the mend and 161 without it. So the deaths belong to a floor that opened ten days sooner and not to the shield. Why it opened sooner is not shown: one pair of worlds can't tell the mend from luck.
+
+It cost 1,131 CPU seconds for the arm with the mend; the other was already lived.
+
 ## Question 40: may the middle ranks hunt, now that their weapons work?
 
 *Written 2026-12-26, before any run of it.* The third form of Question 29 (`undaunted`) doubled the hours that people of levels 8 to 12 hunt, and was dropped because 147 died in the fork's twenty days where 136 were allowed. Twenty-four more died up to level 17 than without it, and one fewer above. It was to be asked again only with something that makes hunting safer. Question 39 is that: of the people of levels 6 to 13, those who carried a shield and a weapon for two hands were a twelfth, and half of the dead.
