@@ -4,13 +4,11 @@
 //! every world the study declared, and changes for the better *and* for the worse among the clear effects, since a
 //! profile that was never shown a harmful change cannot be known to notice one. simlib's evaluator and policy check that, and bind the
 //! result to what it was measured on. A certificate is no file of its own. It is worked out anew from the recorded
-//! worlds each time it is asked for, so nothing can be edited into being qualified.
+//! worlds each time it is asked for, so it is never newer or older than they are.
 use std::fmt::Write;
 
 use serde::{Deserialize, Serialize};
-use sim_experiment::executor::{WorldOutcome, WorldTask};
-use sim_experiment::manifest::{Arm, EngineIdentity, ExperimentManifest, Fidelity, ResourceUsage, RulesetIdentity, SeedPair};
-use sim_experiment::report::ExperimentReport;
+use sim_experiment::manifest::{EngineIdentity, ResourceUsage, RulesetIdentity, SeedPair};
 use sim_experiment::stats::Interval;
 use sim_fidelity::{
     ArmObservation, CertificateKey, CertificateRegistry, Decision, EvaluationTarget, FidelityError, FidelitySelection, Horizon,
@@ -20,7 +18,7 @@ use sim_fidelity::{
 };
 
 use super::worlds::{UNCHANGED, is_control};
-use super::{CONFIRMATION, Design, Effect, Measure, Seeds, Worlds, Worse};
+use super::{CONFIRMATION, Effect, Measure, Seeds, Worlds, Worse};
 use crate::Result;
 
 pub const REFERENCE: &str = "reference";
@@ -67,6 +65,8 @@ pub struct Setting {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Identity {
+    /// The study itself, so that a rule or a seed is not changed once worlds are known.
+    pub study: String,
     /// The simulation's source, whatever else of the program changes.
     pub engine: String,
     /// The bytes of the program that ran.
@@ -81,7 +81,7 @@ pub struct Identity {
 
 /// A question a cheaper profile might answer.
 #[derive(Clone, Debug)]
-pub struct Question { pub engine: String, pub content: String, pub candidate: String, pub candidate_digest: String, pub class: String, pub worlds: Setting, pub measure: String }
+pub struct Question { pub engine: String, pub content: String, pub reference_digest: String, pub candidate: String, pub candidate_digest: String, pub class: String, pub worlds: Setting, pub measure: String }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -269,15 +269,20 @@ impl Study {
         if self.measures.is_empty() || self.worlds.days == 0 || self.worlds.players == 0 { return Err("a study needs measures, people and days".into()); }
         if self.candidate == REFERENCE { return Err("a study judges a profile against the reference, not the reference against itself".into()); }
         self.seeds.catalog(&self.name, self.version)?;
-        self.key(&Question { engine: "e".into(), content: "c".into(), candidate: self.candidate.clone(), candidate_digest: "0".repeat(64), class: self.class.clone(), worlds: self.worlds, measure: self.measures[0].name.clone() })?;
+        for (index, measure) in self.measures.iter().enumerate() {
+            if self.measures[..index].iter().any(|other| other.name == measure.name) { return Err(format!("{} is measured twice", measure.name).into()); }
+            self.key(&Question { engine: "e".into(), content: "c".into(), reference_digest: "0".repeat(64), candidate: self.candidate.clone(), candidate_digest: "0".repeat(64), class: self.class.clone(), worlds: self.worlds, measure: measure.name.clone() })?;
+        }
         Ok(())
     }
+    pub fn digest(&self) -> String { blake3::hash(&serde_json::to_vec(self).expect("a study serializes")).to_hex().to_string() }
 
     /// Everything a certificate is bound to, as this study would name it for a question.
     fn key(&self, question: &Question) -> Result<CertificateKey> {
         let measure = self.measures.iter().find(|measure| measure.name == question.measure)
             .ok_or_else(|| format!("the study does not measure {}", question.measure))?;
-        let digest = question.candidate_digest.get(..16).ok_or("a profile's digest is too short")?;
+        let short = |digest: &str| digest.get(..16).map(str::to_owned).ok_or("a profile's digest is too short");
+        let (reference, candidate) = (short(&question.reference_digest)?, short(&question.candidate_digest)?);
         let Setting { players, floors, grown_days, days } = question.worlds;
         let direction = super::direction(measure.worse);
         Ok(CertificateKey {
@@ -285,7 +290,7 @@ impl Study {
             ruleset: RulesetIdentity { name: "content".into(), version: question.content.clone() },
             // simlib lets a screening profile be judged on tuning seeds only. The trust rule wants seeds nobody tuned on,
             // which simlib gives the other kind alone. The name keeps it from passing for the game's own profile.
-            profile: Profile::production_adaptive(&format!("research-only:{}:{digest}", question.candidate))?,
+            profile: Profile::production_adaptive(&format!("research-only:{}:{candidate}:{reference}", question.candidate))?,
             scenario_population: ScenarioPopulation::new(&format!("people{players}.floors{floors}.day{grown_days}"))?,
             horizon: Horizon::new(u64::from(days) * u64::from(a2_base::time::MINUTES_PER_DAY))?,
             metric: MetricIdentity::new(&measure.name, MetricClass::DecisionSupport, direction)?,
@@ -296,6 +301,11 @@ impl Study {
 }
 
 impl Corpus {
+    fn validate(&self) -> Result<()> {
+        self.study.validate()?;
+        if self.study.digest() != self.identity.study { return Err(format!("the study is not the one that was frozen: it is {} and was {}", self.study.digest(), self.identity.study).into()); }
+        Ok(())
+    }
     /// The worlds the study declared and did not get, and those it got and never declared.
     pub fn gaps(&self) -> (Vec<Gap>, Vec<Gap>) {
         let arms: Vec<_> = std::iter::once(UNCHANGED).chain(self.changes.iter().map(String::as_str)).collect();
@@ -312,13 +322,13 @@ impl Corpus {
     }
 
     fn question(&self, measure: &str) -> Question {
-        Question { engine: self.identity.engine.clone(), content: self.identity.content.clone(), candidate: self.study.candidate.clone(),
+        Question { engine: self.identity.engine.clone(), content: self.identity.content.clone(), reference_digest: self.identity.reference.clone(), candidate: self.study.candidate.clone(),
             candidate_digest: self.identity.candidate.clone(), class: self.study.class.clone(), worlds: self.study.worlds, measure: measure.into() }
     }
 
     /// Judges every measure, and certifies those that are trusted on complete and two-sided evidence.
     pub fn judge(&self) -> Result<(Vec<Judged>, CertificateRegistry)> {
-        self.study.validate()?;
+        self.validate()?;
         let catalog = self.study.seeds.catalog(&self.study.name, self.study.version)?;
         let seeds = catalog.pairs_for(CONFIRMATION);
         let (missing, undeclared) = self.gaps();
@@ -369,11 +379,13 @@ impl Corpus {
     /// Draws from what the cheaper profile dropped and says how often it dropped a change that helps. Nobody picks the draw: it
     /// follows from the study, what it ran with and the measure. Under ten dropped changes are all drawn, and never less than a fifth.
     pub fn audit(&self, measure: &str, share: f64) -> Result<Audit> {
-        self.study.validate()?;
+        self.validate()?;
         let (index, measure) = self.study.measures.iter().enumerate().find(|(_, known)| known.name == measure).ok_or_else(|| format!("the study does not measure {measure}"))?;
         if measure.worse == Worse::Neither { return Err(format!("no change of {} is for the better, so none can be dropped by mistake", measure.name).into()); }
-        let seeds = &self.study.seeds.confirmation;
-        let whole = |profile: &str, change: &str| seeds.iter().all(|&seed| self.worlds.has(profile, change, seed) && self.worlds.has(profile, UNCHANGED, seed));
+        let (missing, undeclared) = self.gaps();
+        if !undeclared.is_empty() { return Err(format!("{} worlds were never declared", undeclared.len()).into()); }
+        // An effect needs its change and every control.
+        let whole = |profile: &str, change: &str| !missing.iter().any(|gap| gap.profile == profile && (gap.arm == change || is_control(&gap.arm)));
         let helps = |profile: &str, change: &str| { let effect = self.worlds.effect(profile, change, index); effect.clear && measure.worse.gain(effect.mean) > 0.0 };
         let changes: Vec<_> = self.changes.iter().filter(|change| !is_control(change)).collect();
         if let Some(missing) = changes.iter().find(|change| !whole(CANDIDATE, change)) { return Err(format!("{missing} has not all its {CANDIDATE} worlds").into()); }
@@ -382,7 +394,7 @@ impl Corpus {
         if dropped.is_empty() { return Ok(audit); }
         // simlib names its own policy's reasons only. This one is the nearest to "no clear gain".
         let candidates: Vec<_> = dropped.iter().map(|change| ScreenedOutCandidate::new(change.as_str(), vec![RejectionReason::DecisionUtilityTooLow { observed: 0.0, limit: 1.0 }])).collect();
-        let drawn_by = blake3::hash(&serde_json::to_vec(&(&self.study, &self.identity, &measure.name))?);
+        let drawn_by = blake3::hash(&serde_json::to_vec(&(&self.identity, &measure.name))?);
         let selection = sample_audit(&candidates, share, u64::from_le_bytes(drawn_by.as_bytes()[..8].try_into().expect("eight bytes")))?;
         audit.drawn = selection.selected_ids().to_vec();
         audit.chance = selection.selection_probability();
@@ -409,36 +421,4 @@ impl Corpus {
             FidelitySelection::ReferenceFallback { reason } => Err(reason.to_string()),
         })
     }
-
-    /// One change under one profile as a simlib experiment, read from the recorded worlds. A world that is missing stays in
-    /// the count as a failed run. simlib's own estimates stand beside the trust rule's and decide nothing.
-    pub fn experiment(&self, profile: &str, change: &str, machine: &str) -> Result<ExperimentReport> {
-        let catalog = self.study.seeds.catalog(&self.study.name, self.study.version)?;
-        let Setting { players, floors, grown_days, days } = self.study.worlds;
-        let design = Design {
-            catalog: &catalog, origin: &self.study.name, engine: &self.identity.engine, executable: &self.identity.executable, content: &self.identity.content,
-            ruleset: &self.identity.changes,
-            // Every arm of a seed starts from the world its seed, engine and pack grow to, so the setting names it.
-            start: format!("{} {} {players} {floors} {grown_days}", self.identity.engine, self.identity.content),
-            intervention: Arm { id: change.into(), description: format!("{change} of {}", self.study.changes) },
-            control: Arm { id: UNCHANGED.into(), description: "the mean of the unchanged world and the controls".into() },
-            fidelity: if profile == REFERENCE { Fidelity::Reference } else { Fidelity::Approximate { profile: format!("{}:{}", self.study.candidate, self.identity.candidate) } },
-            metrics: self.study.measures.iter().map(|measure| super::metric(&measure.name, &measure.domain, measure.worse)).collect(),
-            days, budget_millis: WORLD_BUDGET_MILLIS * (1 + self.changes.iter().filter(|arm| is_control(arm)).count() as u64),
-        };
-        let world = |manifest: &ExperimentManifest, task: &WorldTask| {
-            let (seed, control) = (task.seed(), task.arm_id(manifest) == UNCHANGED);
-            let micros = if control { self.worlds.control_micros(profile, seed) } else { self.worlds.micros(profile, change, seed) };
-            let usage = ResourceUsage { cpu_millis: (micros / 1000.0) as u64, actions: 1 };
-            let values = self.study.measures.iter().enumerate().map(|(index, measure)| {
-                let value = if control { self.worlds.control(profile, seed, index) } else { self.worlds.value(profile, change, seed, index) };
-                Some((measure.name.clone(), value?))
-            }).collect::<Option<_>>();
-            values.map_or_else(|| WorldOutcome::failed("no-recorded-world", usage), |values| WorldOutcome::completed(values, usage))
-        };
-        design.run(machine, &world)
-    }
 }
-
-/// The scripts stop a world of the first corpus after this long, eight of them to a call.
-const WORLD_BUDGET_MILLIS: u64 = 1_800_000;

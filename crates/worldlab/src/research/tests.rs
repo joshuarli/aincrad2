@@ -83,12 +83,12 @@ fn corpus(rows: &[String]) -> Corpus {
     let digest = |digit: &str| digit.repeat(64);
     Corpus {
         study: study(), changes: CHANGES.iter().map(|(name, ..)| (*name).into()).collect(),
-        identity: Identity { engine: digest("1"), executable: digest("2"), content: digest("3"), reference: digest("4"), candidate: digest("5"), changes: digest("6") },
+        identity: Identity { study: study().digest(), engine: digest("1"), executable: digest("2"), content: digest("3"), reference: digest("4"), candidate: digest("5"), changes: digest("6") },
         worlds: Worlds::parse(&rows.join("\n"), 2).unwrap(),
     }
 }
 fn question(measure: &str) -> Question {
-    Question { engine: "1".repeat(64), content: "3".repeat(64), candidate: "accelerated".into(), candidate_digest: "5".repeat(64), class: "tuning".into(), worlds: study().worlds, measure: measure.into() }
+    Question { engine: "1".repeat(64), content: "3".repeat(64), reference_digest: "4".repeat(64), candidate: "accelerated".into(), candidate_digest: "5".repeat(64), class: "tuning".into(), worlds: study().worlds, measure: measure.into() }
 }
 
 #[test]
@@ -101,6 +101,7 @@ fn a_certificate_answers_only_for_what_it_was_measured_on() {
         ("engine-changed", other(&|asked| asked.engine = "7".repeat(64))),
         ("ruleset-changed", other(&|asked| asked.content = "7".repeat(64))),
         ("profile-changed", other(&|asked| asked.candidate_digest = "7".repeat(64))),
+        ("profile-changed", other(&|asked| asked.reference_digest = "7".repeat(64))),
         ("profile-changed", other(&|asked| asked.candidate = "selective".into())),
         ("scenario-population-changed", other(&|asked| asked.worlds.players = 10_000)),
         ("scenario-population-changed", other(&|asked| asked.worlds.grown_days = 170)),
@@ -124,6 +125,9 @@ fn a_domain_that_never_saw_a_change_for_the_worse_earns_no_certificate() {
 fn a_domain_withheld_beforehand_earns_no_certificate_by_passing() {
     let mut corpus = corpus(&rows());
     corpus.study.measures[0].withheld = Some("failed on seeds 11 to 14".into());
+    // Written into the study once it is frozen, it is another study.
+    assert!(corpus.judge().unwrap_err().to_string().contains("not the one that was frozen") && corpus.ask(&question("levels")).is_err() && corpus.audit("levels", 0.2).is_err());
+    corpus.identity.study = corpus.study.digest();
     let (judged, registry) = corpus.judge().unwrap();
     assert_eq!((judged[0].trust, registry.is_empty()), (Trust::Trusted, true));
     assert_eq!(judged[0].refused, ["withheld: failed on seeds 11 to 14"]);
@@ -142,7 +146,7 @@ fn the_corpora_kept_whole_still_say_what_they_said_and_nothing_of_todays_engine(
         assert_eq!(table(&corpus.worlds, &corpus.study.measures), std::fs::read_to_string(root.join(recorded)).unwrap());
         let (judged, _) = corpus.judge().unwrap();
         assert_eq!(judged.iter().filter(|found| found.certificate.is_some()).map(|found| found.measure.as_str()).collect::<Vec<_>>(), certified);
-        let asked = Question { engine: "f".repeat(64), content: corpus.identity.content.clone(), candidate: "accelerated".into(), candidate_digest: corpus.identity.candidate.clone(),
+        let asked = Question { engine: "f".repeat(64), content: corpus.identity.content.clone(), reference_digest: corpus.identity.reference.clone(), candidate: "accelerated".into(), candidate_digest: corpus.identity.candidate.clone(),
             class: corpus.study.class.clone(), worlds: corpus.study.worlds, measure: certified[0].into() };
         assert!(corpus.ask(&asked).unwrap().unwrap_err().contains("engine-changed"));
         assert!(corpus.ask(&Question { engine: corpus.identity.engine.clone(), ..asked }).unwrap().is_ok());
@@ -173,24 +177,8 @@ fn no_seed_has_two_uses() {
     for spoil in [|seeds: &mut Seeds| seeds.development.push(21), |seeds: &mut Seeds| seeds.reserve.push(21), |seeds: &mut Seeds| seeds.confirmation.push(21), |seeds: &mut Seeds| seeds.reserve.clear()] {
         let mut spoiled = study(); spoil(&mut spoiled.seeds); assert!(spoiled.validate().is_err());
     }
+    let mut twice = study(); twice.measures.push(twice.measures[0].clone()); assert!(twice.validate().is_err());
     study().validate().unwrap();
-}
-
-#[test]
-fn an_experiment_record_agrees_with_the_effect_and_keeps_what_is_missing() {
-    let mut rows = rows();
-    let whole = corpus(&rows);
-    let report = whole.experiment(REFERENCE, "sink", "test").unwrap();
-    let levels = report.metric("levels").unwrap();
-    assert!((levels.mean_difference.unwrap() - whole.worlds.effect(REFERENCE, "sink", 0).mean).abs() < 1e-9);
-    assert_eq!((levels.pairs_total, levels.pairs_valid), (4, 4));
-    assert_ne!(report.manifest_semantic_digest(), whole.experiment(CANDIDATE, "sink", "test").unwrap().manifest_semantic_digest());
-    assert_eq!(report.full_digest(), whole.experiment(REFERENCE, "sink", "test").unwrap().full_digest());
-    rows.retain(|row| !row.starts_with("reference\tsink\t22"));
-    let report = corpus(&rows).experiment(REFERENCE, "sink", "test").unwrap();
-    let levels = report.metric("levels").unwrap();
-    assert_eq!((levels.pairs_total, levels.pairs_valid, levels.intervention_missing), (4, 3, 1));
-    assert!(report.full_json().contains("no-recorded-world"));
 }
 
 /// Twelve changes the cheaper profile finds nothing in and one it likes. `hidden` helps under the reference.
@@ -235,6 +223,13 @@ fn a_full_audit_finds_the_change_that_was_dropped_by_mistake() {
     assert_eq!(audit.overturned, ["hidden"]);
     let (wrong, low, high) = audit.wrong.unwrap();
     assert!((wrong - 1.0 / 13.0).abs() < 1e-12 && low < wrong && wrong < high && low > 0.0);
+    // A control that is missing on one side, or a world nobody declared, would move the effect without a word.
+    let mut short = screened(&["hidden"]);
+    short.changes.push("control-a".into());
+    assert!(short.audit("levels", 1.0).unwrap_err().to_string().contains("has not all its accelerated worlds"));
+    let mut strange = rows();
+    strange.push("reference\tup\t1\t1040\t92\t1".into());
+    assert!(corpus(&strange).audit("levels", 1.0).unwrap_err().to_string().contains("never declared"));
     // Under ten are always all drawn, and one without its cheaper worlds is not passed over.
     let small = corpus(&rows());
     assert_eq!(small.audit("levels", 0.2).unwrap().drawn, ["down", "drop", "fall", "sink"]);

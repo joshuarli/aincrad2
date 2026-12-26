@@ -162,7 +162,8 @@ frozen before its first world, and what it earns is a certificate that names all
 
 A **study** (`gates/study.json`) names the cheaper profile, the kind of change asked about (`class`), the people, floors, days grown and days run, the seeds by use, the file of changes and the measures.
 `scripts/trust-late.sh OUT --study STUDY.json` and `scripts/trust.sh OUT PROFILE.kdl --study STUDY.json` freeze it with the engine, program, pack and profiles in OUT, run it, and refuse to go on in an OUT that
-another program or pack began. Before, a corpus stopped halfway and taken up after a rebuild mixed two engines in one table without a word.
+another program or pack began. OUT keeps its own copy of the program, and the study, pack and profiles are checked again before each change and before the verdict. Before, a corpus stopped halfway and taken up after a rebuild mixed two engines
+in one table without a word.
 
 A measure earns a certificate when it is trusted by the rule and, further:
 
@@ -170,7 +171,7 @@ A measure earns a certificate when it is trusted by the rule and, further:
 - the clear effects on the reference hold a change for the better *and* one for the worse. "No clearly harmful change is promoted" says nothing where none was tried;
 - the study did not withhold it beforehand, as `gates` does for promises kept, which failed another corpus.
 
-`worldlab trust ask OUT MEASURE ...` says whether a question may go to the cheaper profile under the program and pack of today. Any other engine, pack, profile, population, floors, age, days or kind of change is
+`worldlab trust ask OUT MEASURE ...` says whether a question may go to the cheaper profile under the program and pack of today. Any other engine, pack, profile (either side's), population, floors, age, days or kind of change is
 answered with "ask the reference" and the first thing that differs. A certificate is not a file: it is worked out again from the recorded worlds each time.
 
 **What that says of the corpora above.** `gates/` and `careers/` hold the whole table of worlds of the two that carry today's trust; their tables come out as recorded. (Their studies were written into this form afterwards, and the program
@@ -210,8 +211,8 @@ counts as wrong; clock time on a shared machine, so read it to a tenth or two):
 
 | Measure | Fast profile's worlds | Screen and confirm | With the audit of a fifth |
 |---|---|---|---|
-| Levels (`gates`) | 1.4 times cheaper | 1.1 times as many | 1.0 |
-| Deaths (`gates`) | 1.4 | 0.8 | 0.8 |
+| Levels (`gates`) | 1.4 times cheaper | 1.1 times as many | 0.9 |
+| Deaths (`gates`) | 1.4 | 0.8 | 0.7 |
 | Levels (`careers`) | 2.3 | 1.1 | 1.0 |
 | Deaths (`careers`) | 2.3 | 2.3, nothing promising | 1.2 |
 

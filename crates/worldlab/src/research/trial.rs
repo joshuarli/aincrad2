@@ -9,18 +9,17 @@ use a2_content::Content;
 use a2_sim::World;
 use a2_sim::state::Life;
 use serde::{Deserialize, Serialize};
-use sim_experiment::executor::{WorldOutcome, WorldTask};
-use sim_experiment::manifest::{Arm, ExperimentManifest, Fidelity, ResourceUsage};
-use sim_experiment::report::ExperimentReport;
+use sim_experiment::executor::{ExecutionOptions, WorldOutcome, WorldTask};
+use sim_experiment::manifest::*;
+use sim_experiment::report::{ExperimentReport, run_experiment};
+use sim_experiment::stats::MultipleComparison;
 
 use super::trust::{REFERENCE, Setting};
 use super::worlds::UNCHANGED;
-use super::{Design, Seeds, Worse};
+use super::{CONFIRMATION, Seeds, Worse};
 use crate::{Result, ready::Census};
 
 const FORMAT: u32 = 1;
-/// More than a world of a thousand people has ever taken.
-const BUDGET_MILLIS: u64 = 8 * 3_600_000;
 const DAY: u32 = a2_base::time::MINUTES_PER_DAY;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,6 +96,9 @@ pub struct Cost {
     pub cpu_millis: Option<u64>,
     pub wall_millis: Option<u64>,
     pub peak_kib: Option<u64>,
+    /// Nobody saw the end of this try, so it cost at least this much.
+    #[serde(default)]
+    pub at_least: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,7 +107,7 @@ pub enum Status {
     /// Begun, and no end recorded: what a try that was stopped leaves behind.
     Running,
     Completed,
-    /// The program ended in error. The same seed would end so again, so it is not tried again.
+    /// The program ended in error. It is not tried again unasked, as the same seed most likely ends so again.
     Failed(String),
     /// Finished, but not a world this trial froze.
     Invalid(String),
@@ -155,9 +157,9 @@ impl Receipt {
     pub fn last(&self) -> Option<&Status> { self.attempts.last().map(|attempt| &attempt.status) }
     /// A world is due when it has no end of its own yet.
     pub fn due(&self) -> bool { matches!(self.last(), None | Some(Status::Running)) }
-    /// What all tries cost together, and how many of them went unmeasured.
+    /// What all tries cost together, and how many of them were not measured to their end.
     pub fn spent(&self, read: impl Fn(&Cost) -> Option<u64>) -> (u64, usize) {
-        self.attempts.iter().fold((0, 0), |(sum, unknown), attempt| read(&attempt.cost).map_or((sum, unknown + 1), |value| (sum + value, unknown)))
+        self.attempts.iter().fold((0, 0), |(sum, unknown), attempt| (sum + read(&attempt.cost).unwrap_or(0), unknown + usize::from(attempt.cost.at_least || read(&attempt.cost).is_none())))
     }
 }
 
@@ -190,7 +192,9 @@ fn count(found: impl Iterator) -> f64 { f64::from(u32::try_from(found.count()).e
 impl Trial {
     pub fn validate(&self) -> Result<()> {
         if self.format != FORMAT { return Err(format!("trial format {} is not {FORMAT}", self.format).into()); }
-        if self.change == UNCHANGED || self.change.is_empty() { return Err("a trial needs a change by a name of its own".into()); }
+        if self.change == UNCHANGED || self.change.is_empty() || !self.change.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-') {
+            return Err("a trial needs a change by a name of its own, in small letters, digits and hyphens".into());
+        }
         if self.worlds.players == 0 || self.worlds.days == 0 || self.measures.is_empty() || self.rule.is_empty() { return Err("a trial needs people, days, measures and a rule".into()); }
         if self.worlds.grown_days != 0 { return Err("a trial runs its worlds from their first day".into()); }
         for (index, measure) in self.measures.iter().enumerate() {
@@ -210,7 +214,10 @@ impl Trial {
                 _ => {}
             }
         }
-        self.seeds.catalog(&self.name, self.version)?;
+        // What simlib will not write down is refused now and not after days of worlds.
+        let digest = "0".repeat(64);
+        let frozen = Frozen { trial: digest.clone(), engine: digest.clone(), program: digest.clone(), releases: self.arms().map(|arm| (arm.to_owned(), digest.clone())).into() };
+        self.experiment(&frozen, &Runs::new(), "none").map_err(|error| format!("the trial cannot be recorded: {error}"))?;
         Ok(())
     }
     fn index(&self, measure: &str) -> Result<usize> {
@@ -261,16 +268,31 @@ impl Trial {
     pub fn experiment(&self, frozen: &Frozen, runs: &Runs, machine: &str) -> Result<ExperimentReport> {
         let catalog = self.seeds.catalog(&self.name, self.version)?;
         let Setting { players, floors, grown_days, days } = self.worlds;
-        let release = |arm: &str| frozen.releases.get(arm).map(String::as_str).ok_or_else(|| format!("no release was frozen for {arm}"));
-        let design = Design {
-            catalog: &catalog, origin: &frozen.trial, engine: &frozen.engine, executable: &frozen.program, content: release(UNCHANGED)?, ruleset: release(&self.change)?,
-            start: format!("{} {} {players} {floors} {grown_days}", frozen.engine, release(UNCHANGED)?),
+        let release = |arm: &str| frozen.releases.get(arm).cloned().ok_or_else(|| format!("no release was frozen for {arm}"));
+        // The budget is there because simlib asks for one. A costly world is a finding and no failure.
+        let budget = ResourceBudget { cpu_millis: u64::MAX, actions: 1 };
+        let manifest = ExperimentManifest::validate(ManifestSpec {
+            schema: MANIFEST_SCHEMA.into(),
+            schema_version: MANIFEST_SCHEMA_VERSION,
+            engine: EngineIdentity { name: "aincrad2".into(), version: frozen.engine.clone() },
+            ruleset: RulesetIdentity { name: "changes".into(), version: release(&self.change)? },
+            initial_checkpoint_digest: Digest::fnv1a64(format!("{} {} {players} {floors} {grown_days}", frozen.engine, release(UNCHANGED)?).as_bytes()),
+            initial_content_digest: Digest { algorithm: "blake3".into(), value: release(UNCHANGED)? },
             intervention: Arm { id: self.change.clone(), description: format!("{} of {}", self.change, self.name) },
             control: Arm { id: UNCHANGED.into(), description: "the unchanged world".into() },
+            split: catalog.declaration(CONFIRMATION),
+            seed_population: catalog.pairs_for(CONFIRMATION).to_vec(),
+            rng_namespace: RngNamespace { name: "aincrad2-keyed-pcg32".into(), version: 1 },
             fidelity: if self.profile == REFERENCE { Fidelity::Reference } else { Fidelity::Approximate { profile: self.profile.clone() } },
-            metrics: self.measures.iter().map(|measure| super::metric(&measure.name, &measure.domain, measure.worse)).collect(),
-            days, budget_millis: BUDGET_MILLIS,
-        };
+            metrics: self.measures.iter().map(|measure| MetricSpec { name: measure.name.clone(), unit: measure.domain.clone(), direction: super::direction(measure.worse), valid_range: None }).collect(),
+            budgets: ArmBudgets { intervention: budget, control: budget },
+            stopping_rule: StoppingRule::FixedHorizon { steps: u64::from(days) * u64::from(DAY) },
+            uncertainty: UncertaintyMethod { bootstrap_resamples: 2000, confidence_level: 0.95, bootstrap_seed: 1, multiple_comparison: MultipleComparison::HolmBonferroni },
+            decision_threshold: DecisionThreshold { alpha: 0.05, practical_effect: 0.0, min_valid_pair_fraction: 1.0 },
+            estimator: EstimatorVersion::StandardV1,
+            environment: EnvironmentSpec { target: std::env::consts::ARCH.into(), toolchain: frozen.program.clone(), offline: true },
+            provenance: ProvenanceSpec { origin: frozen.trial.clone(), license: "unpublished".into() },
+        })?;
         let absent = Run::default();
         let world = |manifest: &ExperimentManifest, task: &WorldTask| {
             let run = runs.get(&(task.arm_id(manifest).to_owned(), task.seed())).unwrap_or(&absent);
@@ -281,7 +303,7 @@ impl Trial {
                 None => WorldOutcome::failed(run.code(), usage),
             }
         };
-        design.run(machine, &world)
+        Ok(run_experiment(&manifest, &catalog, &world, &ExecutionOptions::serial(machine))?)
     }
 
     /// The table of worlds and the verdict, for a person.
@@ -291,8 +313,8 @@ impl Trial {
         for (arm, seed) in self.jobs() {
             let run = runs.get(&(arm.to_owned(), seed)).unwrap_or(&absent);
             let values = (0..self.measures.len()).map(|index| run.values.as_ref().map_or("?".into(), |values| shown(values[index]))).collect::<Vec<_>>().join("\t");
-            let spent = |read: fn(&Cost) -> Option<u64>| match run.receipt.spent(read) { (_, unknown) if unknown > 0 || run.receipt.attempts.is_empty() => "?".into(), (sum, _) => format!("{:.1}", sum as f64 / 1000.0) };
-            let peak = run.receipt.attempts.iter().filter_map(|attempt| attempt.cost.peak_kib).max().map_or("?".into(), |peak| (peak / 1024).to_string());
+            let spent = |read: fn(&Cost) -> Option<u64>| match run.receipt.spent(read) { (0, _) => "?".into(), (sum, unknown) => format!("{}{:.1}", if unknown > 0 { ">" } else { "" }, sum as f64 / 1000.0) };
+            let peak = run.receipt.attempts.iter().filter_map(|attempt| attempt.cost.peak_kib).max().map_or("?".into(), |peak| format!("{}{}", if run.receipt.spent(|cost| cost.peak_kib).1 > 0 { ">" } else { "" }, peak / 1024));
             text += &format!("{arm}\t{seed}\t{}\t{values}\t{}\t{}\t{}\t{peak}\n", run.code(), run.receipt.attempts.len(), spent(|cost| cost.cpu_millis), spent(|cost| cost.wall_millis));
         }
         text.push('\n');

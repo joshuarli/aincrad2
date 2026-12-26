@@ -8,7 +8,7 @@ fn healed() -> Trial {
     trial
 }
 fn finished(values: &[f64]) -> Run {
-    Run { receipt: Receipt { attempts: vec![Attempt { status: Status::Completed, cost: Cost { cpu_millis: Some(2_000_000), wall_millis: Some(2_100_000), peak_kib: Some(500_000) } }] }, values: Some(values.iter().copied().map(Some).collect()) }
+    Run { receipt: Receipt { attempts: vec![Attempt { status: Status::Completed, cost: Cost { cpu_millis: Some(2_000_000), wall_millis: Some(2_100_000), peak_kib: Some(500_000), at_least: false } }] }, values: Some(values.iter().copied().map(Some).collect()) }
 }
 /// Late deaths, floors, ready, the day of floor 1 and early deaths of three seeds.
 fn runs(unchanged: [f64; 5], changed: [f64; 5]) -> Runs {
@@ -77,8 +77,10 @@ fn a_cost_nobody_measured_is_unknown_and_a_stopped_try_is_still_paid_for() {
     assert_eq!(receipt.spent(|cost| cost.cpu_millis), (1700, 1));
     assert_eq!(receipt.spent(|cost| cost.peak_kib), (0, 3));
     assert!(!receipt.due() && Receipt::default().due() && Receipt { attempts: receipt.attempts[..1].to_vec() }.due());
+    let cut = Receipt { attempts: vec![Attempt { status: Status::Completed, cost: Cost { cpu_millis: Some(700), at_least: true, ..Cost::default() } }] };
+    assert_eq!(cut.spent(|cost| cost.cpu_millis), (700, 1));
     let written = serde_json::to_value(&receipt).unwrap();
-    assert_eq!(written["attempts"][1], json!({"status": "running", "cost": {"cpu_millis": null, "wall_millis": null, "peak_kib": null}}));
+    assert_eq!(written["attempts"][1], json!({"status": "running", "cost": {"cpu_millis": null, "wall_millis": null, "peak_kib": null, "at_least": false}}));
     assert_eq!(serde_json::from_value::<Receipt>(written).unwrap(), receipt);
 }
 
@@ -97,6 +99,9 @@ fn a_trial_that_cannot_be_judged_is_refused_before_it_runs() {
     refused(&|trial| trial.measures[0].read = Read::Deaths(120, 171), "days the worlds do not have");
     refused(&|trial| trial.measures[3].read = Read::FloorDay(101), "a floor the worlds do not have");
     refused(&|trial| trial.change = "unchanged".into(), "name of its own");
+    for name in ["v1.2", "../mend", "two words"] { refused(&|trial| trial.change = name.into(), "small letters"); }
+    refused(&|trial| trial.measures[1].domain = String::new(), "cannot be recorded");
+    refused(&|trial| trial.measures[2].name = "very ready".into(), "not measured");
     refused(&|trial| trial.rule.clear(), "a rule");
     let mut misspelt: serde_json::Value = serde_json::from_str(include_str!("../../../../experiments/opening/question-24.json")).unwrap();
     misspelt["rule"][0]["at-least-more"] = json!(3);
@@ -108,6 +113,9 @@ fn the_record_names_what_ran_and_does_not_move_with_what_it_cost() {
     let mut runs = runs([100.0, 25.0, 100.0, 25.0, 195.0], [50.0, 30.0, 120.0, 25.0, 195.0]);
     let record = |frozen: &Frozen, runs: &Runs| healed().experiment(frozen, runs, "test").unwrap().manifest_semantic_digest().to_owned();
     let before = record(&frozen(), &runs);
+    // A costly world is still a world.
+    runs.values_mut().for_each(|run| run.receipt.attempts[0].cost.cpu_millis = Some(90 * 3_600_000));
+    assert_eq!(healed().experiment(&frozen(), &runs, "test").unwrap().metric("floors").unwrap().pairs_valid, 3);
     runs.values_mut().for_each(|run| run.receipt.attempts[0].cost.wall_millis = None);
     assert_eq!(before, record(&frozen(), &runs));
     let mut other = frozen();

@@ -115,8 +115,9 @@ Commands:
   trial begin <TRIAL.json> <OUT> --arm <NAME=DIR> --arm <NAME=DIR> [--program <FILE>]
       Freeze one change against the unchanged world before its first world: the rule and seeds, both arms (a content pack, or
       a release) and the program that will run them, which is this one or FILE.
-  trial run <OUT>
-      Run the worlds that are due, one at a time, and go on after a stop. Keeps every try with its CPU time, wall time and
+  trial run <OUT> [--again]
+      Run the worlds that are due, one at a time, and go on after a stop. A world that ends in error ends the call and is
+      tried once more only with --again. Keeps every try with its CPU time, wall time and
       peak memory, and of a finished world every thirtieth day and the last.
   trial judge <OUT>
       Read the worlds and judge the change by its rule; writes verdict.tsv, judgment.json and experiment.json. Exits 3 while
@@ -125,8 +126,7 @@ Commands:
       Freeze a trust corpus in OUT before its first world: the study, this program, the pack and both profiles. Refuses an
       OUT begun with any other.
   trust judge <OUT>
-      Judge the worlds in OUT/worlds.tsv by the trust rule; writes verdict.tsv, judgment.json and one experiment record a
-      profile and change, and says which measures earn a certificate.
+      Judge the worlds in OUT/worlds.tsv by the trust rule; writes verdict.tsv and judgment.json, and says which measures earn a certificate.
   trust audit <OUT> <MEASURE> [--share <PERCENT>]
       Say which changes the cheaper profile finds clearly for the better, draw at least a fifth (all, under ten) of those it
       drops, and count the ones the reference finds for the better. Exits 3 and names the worlds to run while some are missing.
