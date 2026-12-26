@@ -138,7 +138,9 @@ impl World {
                 let offer=ctx.opportunities.iter().find(|offer|offer.storylet==via&&offer.act==*act&&self.offer_available(offer)).cloned().ok_or(Failure::InvalidParams)?;
                 return Ok(Some(offer));
             }
-            let view=self.observe_view_minding(id,self.players[id.index()].mind.status());
+            let mind=self.players[id.index()].mind.status();
+            let projection=if self.content.storylets.get(via.index()).is_some_and(|storylet|crate::storylet::matches_on_offer_look(&self.content,storylet)) {self.observe_for_offer(id,mind)}else{self.observe_projection(id,mind)};
+            let view=self.borrow_projection(id,projection);
             let offer=crate::storylet::matching_offer_view(&view,&self.content,self.seed,via,act,|offer|self.offer_available(offer)).ok_or(Failure::InvalidParams)?;
             return Ok(Some(offer));
         }

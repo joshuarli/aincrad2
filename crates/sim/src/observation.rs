@@ -222,14 +222,19 @@ impl World {
         passed_over.sort_unstable();
         (attended_ids,Strangers::Among {settled,passed_over})
     }
+    fn party_status(&self,player:&Player)->Option<PartyStatus> {player.party.map(|id|{let party=&self.parties[id.index()];PartyStatus {id,suspended:party.suspended,next_action:self.players[party.leader.index()].activity.as_ref().map(|a|a.action.clone()),leader:party.leader,members:party.members.clone()}})}
+    fn raid_status(&self,player:&Player)->Option<RaidStatus> {player.raid.map(|id|{let raid=&self.raids[id.index()];RaidStatus {id,boss:raid.boss,leader:raid.leader,members:raid.members.clone(),next_action:self.players[raid.leader.index()].activity.as_ref().map(|a|a.action.clone())}})}
+    fn commitments_seen(&self,id:PlayerId)->Vec<CommitmentStatus> {
+        let mut reader=self.standing.commitments.reader();
+        self.guild_observed_commitments(id).into_iter().map(|id|self.standing.commitments.seen(&mut reader,id.index(),|commitment|self.commitment_status(commitment))).collect()
+    }
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies
     /// the mind once (in the review) and not once per place it is looked at.
     pub(crate) fn observe_projection(&self,id:PlayerId,mind:MindStatus)->Observation {
         crate::allocation::phase(crate::allocation::Phase::View, || {
         let player=&self.players[id.index()];let location=player.body.location;
-        let party=player.party.map(|id|{let party=&self.parties[id.index()];PartyStatus {id,suspended:party.suspended,next_action:self.players[party.leader.index()].activity.as_ref().map(|a|a.action.clone()),leader:party.leader,members:party.members.clone()}});
-        let raid=player.raid.map(|id|{let raid=&self.raids[id.index()];RaidStatus {id,boss:raid.boss,leader:raid.leader,members:raid.members.clone(),next_action:self.players[raid.leader.index()].activity.as_ref().map(|a|a.action.clone())}});
+        let (party,raid)=(self.party_status(player),self.raid_status(player));
         let mut quests:Vec<_>=player.quests.iter().chain(&player.completed_quests).copied().collect();
         quests.sort_unstable();quests.dedup();
         let me=SelfStatus {mark:player.renown.mark,romance:self.observe_romance(id),incidents:Vec::new(),impressions:Vec::new(),fame_rung:self.fame_rung(id),registry:self.observe_registry(location),whimsy:self.observe_whimsy(player),keeps:self.observe_kept_tavern(player),group:self.observe_group(id),nerve:self.observe_nerve(id),medicine:self.observe_medicine(player),counter:self.observe_counter(player),making:self.observe_making(player),larder:self.observe_larder(player),pack:self.observe_pack(player),home:self.observe_home(player),heir:player.home.heir,leisure:self.observe_leisure(player),knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,gender:player.gender,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:self.content.tuning.xp_to_next(player.body.level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location,explored_locations:Vec::new(),weapon:player.weapon.map(|id|self.equipment(id)),armor:ArmorStatus {head:player.armor.head.map(|id|self.equipment(id)),torso:player.armor.torso.map(|id|self.equipment(id)),arms:player.armor.arms.map(|id|self.equipment(id)),legs:player.armor.legs.map(|id|self.equipment(id)),shield:player.armor.shield.map(|id|self.equipment(id))},injuries:self.injury_statuses(player),stress:player.nerve.stress,stress_shaken:if self.content.nerve.levels.len()==5 {self.nerve_threshold(id,2)} else {self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(self.stat(id,a2_content::stats::Stat::ShakenAt,bridge.stress_shaken).max(0)).expect("threshold fits"))},conditions:player.conditions.iter().map(|held|ConditionStatus {kind:held.kind,grade:held.grade,until:held.until}).collect(),habits:player.habits.iter().map(|known|HabitStatus {kind:known.kind,level:known.level}).collect(),sheet:crate::view::SheetView::of(&player.sheet).status(false),skills:Vec::new(),inventory:Vec::new(),party,raid,quests:quests.into_iter().map(|id|self.task_status(id,player)).collect(),policy:player.policy.clone()};
@@ -278,7 +283,7 @@ impl World {
         }
         let mut commitments_reader=self.standing.commitments.reader();
         let inbox=player.standing.inbox.iter().filter_map(|id|{let m=&self.standing.messages[id.index()];if m.read{return None;}let c=commitments_reader.get(m.commitment.index()).expect("commitment ID is valid");Some(InboxMessage {id:*id,from:m.from,time:m.created,content:MessageContent::Proposal(c.proposal.clone()),via:c.via,appeal:m.appeal})}).collect();
-        let commitments=self.guild_observed_commitments(player.id).into_iter().map(|id|self.standing.commitments.seen(&mut commitments_reader,id.index(),|commitment|self.commitment_status(commitment))).collect();
+        let commitments=self.commitments_seen(player.id);
         Observation {protocol:PROTOCOL_VERSION,run_end:self.ended.as_ref().map(|end|match end {EndReason::FloorCleared {..}=>RunEnd::FloorCleared,EndReason::AllDead=>RunEnd::AllDead,EndReason::Stalled=>RunEnd::Stalled}),time:Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()},me,mind,here,last_outcome:player.last_outcome.clone(),map:MapStatus::default(),beliefs:Vec::new(),relationships:Vec::new(),inbox,commitments,opportunities:Vec::new(),failures:player.failures.clone(),battle:self.pending_battle.as_ref().filter(|waiting|waiting.player==id).map(|waiting|self.battle_request(waiting))}
         })
     }
@@ -317,6 +322,24 @@ impl World {
         let me=SelfStatus {mark:player.renown.mark,romance:Default::default(),incidents:Vec::new(),impressions:Vec::new(),fame_rung:a2_protocol::FameRung::Unknown,registry:None,whimsy:Default::default(),keeps:None,group:None,nerve:Default::default(),medicine:Default::default(),counter:None,making:Default::default(),larder:Default::default(),pack:Default::default(),home:None,heir:None,leisure:self.observe_leisure(player),knowledge_sales_this_week:0,id,gender:player.gender,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:0,hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location:from,explored_locations:Vec::new(),weapon:None,armor:Default::default(),injuries:Vec::new(),stress:player.nerve.stress,stress_shaken:u16::MAX,conditions:Vec::new(),habits:Vec::new(),sheet:SheetStatus {background:player.sheet.background,age:player.sheet.age,comfort_food:player.sheet.comfort_food,budget:0,traits:Vec::new()},skills:Vec::new(),inventory:Vec::new(),party:None,raid:None,quests:Vec::new(),policy:player.policy.clone()};
         let here=LocalPerception {crime:Default::default(),location:from,inn:None,players:Vec::new(),vendors:Vec::new(),quest_givers:Vec::new(),landmarks:Vec::new(),life:LocalLife {tavern:None,soup_kitchens:Vec::new(),counters:Vec::new(),care:Default::default(),weather:a2_base::Weather::Clear,waters:Vec::new(),market:None,housing:Default::default(),stations:Vec::new(),leisure:Default::default(),game:Vec::new(),songs:Vec::new()},routes,barred:Vec::new()};
         Observation {protocol:PROTOCOL_VERSION,run_end:None,time:Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()},me,mind:Default::default(),here,last_outcome:None,map:MapStatus::default(),beliefs:Vec::new(),relationships:Vec::new(),inbox:Vec::new(),commitments:Vec::new(),opportunities:Vec::new(),failures:Vec::new(),battle:None}
+    }
+    /// Someone standing by, by what is known of them without looking them over: their wounds, their bearing, what they carry and who they are to others are left out.
+    fn recognized(&self,p:&Player)->PerceivedPlayer {
+        PerceivedPlayer {mark:p.renown.mark,rank:None,spouse:None,group:p.group.map(|member|member.group),asked_turnback:false,nerve_band:0,party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:None,missing_parts:Vec::new(),hurt:Default::default()}
+    }
+    /// The view of `id` with only what matching an offer reads of it: who is near, what is promised, held and known, the ways out and what a
+    /// town pays for materials. `storylet::matches_on_offer_look` says which storylets are matched on it; any other needs a whole look.
+    pub(crate) fn observe_for_offer(&self,id:PlayerId,mind:MindStatus)->Observation {
+        let player=&self.players[id.index()];
+        let mut view=self.observe_routes_only(id,player.body.location);
+        view.mind=mind;view.commitments=self.commitments_seen(id);
+        let me=&mut view.me;
+        me.party=self.party_status(player);me.raid=self.raid_status(player);me.weapon=player.weapon.map(|id|self.equipment(id));me.nerve=self.observe_nerve(id);
+        me.making=MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),..Default::default()};
+        let here=&mut view.here;
+        here.players=self.attended_players(player).into_iter().map(|id|self.recognized(&self.players[id.index()])).collect();
+        here.life.weather=self.weather;here.life.market=self.observe_market(player);
+        view
     }
     /// A commitment as its parties see it. Of one that is over this is all from the record: only what is still offered is looked at.
     fn commitment_status(&self,c:&Commitment)->CommitmentStatus {

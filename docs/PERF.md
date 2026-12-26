@@ -1162,6 +1162,8 @@ The machine's mood moves these figures by half from one minute to the next, so t
 
 A person lists 5.5 promises and four of them are over for good, each found by walking a list of 1,666 unpacked pages from the front. They are kept as seen, at most four to a person; such a promise can never change again. What a shop asks before anybody haggles, and which plots lie where, is the pack's and the day's alone. A crop, a home, a mark and a posted menu are read as they are at every look, which a test holds one change after another.
 
+**Checking an offer.** Someone who takes up an offer has it checked again against the world as it is. That took a whole look around for one storylet; now it looks only at what matching an offer reads (who is near, what is held, known and promised, the ways out, what a town pays for materials). Over the living of seed 797 on its saved day 190 that is 12.7 microseconds instead of 55, and all thirteen storylets came out the same for each of them. A storylet that weighs a consideration still gets the whole look, and a new predicate or kind of offer does not build until it is placed.
+
 **What a verdict costs today.** Question 37 is one verdict at the size the [trial rule](../experiments/opening/README.md) asks for: two seeds, a changed and an unchanged world of each, from day 0 to about day 200. The unchanged world of seed 797 took 11,578 CPU-seconds to day 190, 3.2 hours, so the verdict costs about thirteen: **0.08 an hour.** (A first estimate here said 0.13.)
 The 2.0 an hour of [S4](roadmap.md) was for worlds of 1,000 people and questions they could settle; since the trial rule those no longer decide anything that saves a fifth of the lives.
 
