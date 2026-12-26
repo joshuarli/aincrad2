@@ -1218,6 +1218,8 @@ So a day's thought is spread over real turns of real days, and neither waiting n
 | End when the answer cannot change any more, by a limit written before | about 210 | 2.7 | 4.8 | estimate |
 | Six wants | | 2.2 | 6 | a fifth less for a day than now: 29 s in place of 36 |
 
+*Later the same day:* everything built and proved exact by then, with two savings in the offers that are not on main yet, built as `release`, takes **30.1 s** where the build of the second row takes 35.3 beside it (seed 793, day 360, `080669c4`). That is 1.17, and makes a verdict 2.6 hours, 5.1 times cheaper, and about 5.6 with an early end.
+
 **How 231 comes about.** Five questions share one pair of unchanged worlds: 136 days each for two changed arms from day 100 to about 168. One of the five passes and is asked again on two fresh seeds, 136 days more, and the fresh unchanged worlds this needs, 340 days, are the ones the next five questions start from. That is 1,156 days for five.
 So the confirmation is in the figure, and nobody is confirmed on the seeds that suggested them.
 
