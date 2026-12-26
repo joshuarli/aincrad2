@@ -1301,7 +1301,24 @@ A person holds the danger of at most 40 places. When a 41st comes, the least sur
 | Brokers | 209 | 0 | 3.09 |
 | All of levels 9 to 13 | 895 | 5 | 1.97 |
 
-More than half of these levels are frontliners, and knowing of better ground makes no difference to them. It may to hunters, who are few. Questions 41 to 43 looked at hunters because the day of hunters was what had been read, and took them for the rest: that was the mistake. The next thing to read is the day of a frontliner of level 11.
+More than half of these levels are frontliners, and knowing of better ground makes no difference to them. It may to hunters, who are few. (Read with care: the ground they are sure of is nearly always as dangerous as they are strong and hardly ever more, on the floors where most fields are hunted empty. So this says nothing about ground above them, which almost nobody here knows.) Questions 41 to 43 looked at hunters because the day of hunters was what had been read, and took them for the rest: that was the mistake. The next thing to read is the day of a frontliner of level 11.
+
+## Question 44: may people outgrow ground that still pays a little?
+
+*Written 2026-12-26, before any run of it.*
+
+**What suggested it.** The day of the 79 frontliners of level 11 in the unchanged arm, through day 200 (`day_book`). They hunt 3.7 hours each, wait 4.0 and rest or heal for some eight, and gain 0.044 of a level; 51 of them gain nothing. Of the 289 hours they hunt, 84 are on creatures three levels below them, which pay nothing, 181 on creatures two below, which pay a fifth, and 24 on creatures one below. The hardest ground they know that is not above them is two levels below for 22, one below for 38 and their own level for 19, and only 4 know any above. At four hours of the day they were asked what keeps them from ground to train on (`training_barrier`): 309 of 316 times nothing does, they have some. They search only once no ground they know pays anything at all.
+
+- What they take for ground a level below them pays a quarter to a half of what an equal creature does, not the half they expect: a place is held as dangerous as the worst it commonly sends (`training_ground`).
+- 43 to 62 percent of the wild places of floors 4 to 10 stand hunted empty, and hardly any of floors 11 to 19. So they crowd on the ground that is left over.
+- Most of the waiting is for a leader: of the 284 frontliners of levels 8 to 12 some 640 hours went to people who had said yes to a company and stood by until whoever leads it was done. Question 40 has already taken that away, and more hours hunted brought hardly any levels.
+
+**It was tried before and got no verdict.** Questions 3 and 7 of [the front trials](../front/README.md) sent people to look once ground paid less than half. Question 3 judged it under the accelerated profile at a time when exploring killed far more. Question 7 found that this profile cannot say who comes up, and says of itself that it is no verdict. So it is asked again, once, at full detail.
+
+**The change** (`par`): ground weaker than a person is strong counts as outgrown while they know of anywhere they could still search. Then they look for new ground, by the plan they already have for that. Where nowhere is left to look they train on what there is, as today. Whether they dare go is weighed as ever, and hunting for money is not touched.
+**What I expect**: levels 8 to 17 gain a good deal more, by what searching itself pays, as brokers show (3.1 levels in those thirty days at levels 9 to 13) and by finding the full floors above. More of them die, because searching is what kills most of the strong. In the opening it could send beginners out sooner, which is the danger to the bands.
+**First the two forks**, against the arms already lived, by the limits of Questions 40 to 43: seed 793 from day 170 to 200 (189 dead, 2.13 levels), seed 797 from day 102.9 to 133 (86 dead, 4.04); over both pairs together at least one and a half times as many levels gained by levels 8 to 17, no more than a tenth more dead, in neither pair more than a fifth more dead. Those two worlds have now judged several ideas, so a pass here only opens the next step.
+**Then a world of its own** from day 0 on the fresh seed 839, by the limits Question 40 sets for its own world. That one decides.
 
 ## Is The Stand a worse ground than others?
 
