@@ -219,7 +219,11 @@ impl World {
     /// a call on a bed takes it on the week already paid for. Whether `who` is where the
     /// place is, and whether they already have a home, is for whoever asks.
     fn entry_due(&self,who:PlayerId,dwelling:DwellingId)->Result<u32,Failure> {
-        if self.guild_hall_owner(dwelling).is_some() {return Err(Failure::NotAllowedHere);}
+        self.entry_due_beside(who,dwelling,self.guild_hall_owner(dwelling).is_some())
+    }
+    /// `entry_due` where it is already known whether a guild holds the dwelling as its hall.
+    fn entry_due_beside(&self,who:PlayerId,dwelling:DwellingId,held_hall:bool)->Result<u32,Failure> {
+        if held_hall {return Err(Failure::NotAllowedHere);}
         let def=self.content.dwellings.get(dwelling.index()).ok_or(Failure::TargetUnavailable)?;
         let state=&self.dwellings[dwelling.index()];
         let tenure=self.tenure(def).ok_or(Failure::NotAllowedHere)?;
@@ -235,7 +239,11 @@ impl World {
     }
     /// The vendor a town's cleared homes are sold through: its first that is not a smith.
     fn general_vendor(&self,location:LocationId)->Option<VendorId> {
-        self.content.vendors.iter().find(|vendor|vendor.location==location&&!vendor.smith&&!self.content.is_retired(vendor.id)).map(|vendor|vendor.id)
+        let sells=|vendor:&&a2_content::VendorDef|vendor.location==location&&!vendor.smith&&!self.content.is_retired(vendor.id);
+        match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
+            Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).find(sells),
+            None=>self.content.vendors.iter().find(sells),
+        }.map(|vendor|vendor.id)
     }
 
     /// Who holds a named place, as it is told: the first of those who live there. Nobody
@@ -433,13 +441,15 @@ impl World {
         let (mut dwellings,mut estate)=(Vec::new(),Vec::new());
         // The pack lists the homes of a place where it can say, in the order it holds them all.
         let listed=self.content.runtime.dwellings_at(location,self.content.dwellings.len());
+        // The halls held here, gathered once: every home of the place is asked about.
+        let halls:Vec<DwellingId>=if listed.is_some_and(|ids|ids.is_empty()) {Vec::new()} else {self.chartered_groups().flat_map(|group|&group.guild.halls).copied().filter(|hall|self.dwelling_place(*hall)==location).collect()};
         let all=listed.is_none().then(||self.content.dwellings.iter()).into_iter().flatten();
         for def in all.chain(listed.into_iter().flatten().map(|id|&self.content.dwellings[id.index()])).filter(|def|def.location==location) {
             let state=&self.dwellings[def.id.index()];
             let kept=state.bequests.iter().filter(|bequest|bequest.heir!=player.id).count();
-            let due=self.entry_due(player.id,def.id);
+            let held_hall=halls.contains(&def.id);
+            let due=self.entry_due_beside(player.id,def.id,held_hall);
             let lives=state.tenants.contains(&player.id);
-            let held_hall=self.guild_hall_owner(def.id).is_some();
             dwellings.push(DwellingQuote {dwelling:def.id,tenants:state.tenants.clone(),vacant:if held_hall||state.estate_of.is_some() {0}else{u8::try_from(usize::from(def.beds).saturating_sub(state.tenants.len()+kept)).expect("no more than its beds")},
                 open:due.is_ok(),due:due.unwrap_or(0),weekly:self.share(def.id,state.tenants.len()+usize::from(!lives)),
                 left:if lives {Vec::new()} else {state.store.iter().filter(|lot|lot.by==player.id).map(|lot|lot.good.clone()).collect()}});

@@ -263,10 +263,13 @@ impl World {
     /// The plots someone may work: their home's, their guild's halls', each one their crop
     /// stands in, and the allotments where they stand. Ascending by plot.
     pub(crate) fn observe_plots(&self,player:&Player)->Vec<PlotStatus> {
-        self.content.garden.plots.iter().filter(|plot|{
-            let state=&self.garden.plots[plot.id.index()];
-            state.crop.is_some_and(|crop|crop.owner==player.id)||match plot.holder {PlotHolder::Town {..}|PlotHolder::Commons=>plot.location==player.body.location,PlotHolder::Dwelling(_)=>self.plot_usable(player.id,plot)}
-        }).map(|plot|{
+        // What is open to them here, what goes with their home and their guild's halls, and wherever a crop of theirs stands.
+        let fixtures=self.fixtures();
+        let homes=player.home.dwelling.iter().chain(player.group.iter().flat_map(|member|&self.groups[member.group.index()].guild.halls));
+        let mut plots:Vec<PlotId>=fixtures.commons[player.body.location.index()].iter().chain(homes.flat_map(|home|&fixtures.gardens[home.index()])).copied().collect();
+        plots.extend(self.garden.plots.iter().zip(&self.content.garden.plots).filter(|(state,_)|state.crop.is_some_and(|crop|crop.owner==player.id)).map(|(_,plot)|plot.id));
+        plots.sort_unstable();plots.dedup();
+        plots.into_iter().map(|id|&self.content.garden.plots[id.index()]).map(|plot|{
             let rent=match plot.holder {PlotHolder::Town {rent}=>rent,PlotHolder::Dwelling(_)|PlotHolder::Commons=>0};
             let crop=self.garden.plots[plot.id.index()].crop.map(|crop|CropStatus {crop:crop.crop,owner:crop.owner,sown:crop.sown,ready:crop.ready,tended:crop.tended,care:a2_base::Permille::new(i32::from(crop.care))});
             PlotStatus {plot:plot.id,at:plot.location,area:plot.area,soil:plot.soil,rent,crop}

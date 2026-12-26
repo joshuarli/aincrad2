@@ -129,7 +129,8 @@ impl World {
     /// reading serves every quote made to the same seller in the same instant.
     pub(crate) fn npc_sale_unit_price_haggled(&self,person:PlayerId,kind:ItemKindId,haggle:i32)->u32 {
         let actor=&self.players[person.index()];
-        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price_haggled(person,item,haggle)}else{crate::conditions::haggled(u32::from(self.content.items[kind.index()].sell_price),haggle,self.content.tuning.haggle_step,1)}
+        // Only the marked are paid less for a thing of their own than for its kind.
+        if actor.renown.mark!=Mark::Clear&&let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price_haggled(person,item,haggle)}else{crate::conditions::haggled(u32::from(self.content.items[kind.index()].sell_price),haggle,self.content.tuning.haggle_step,1)}
     }
 
     /// What the thief had before them when they chose this person: the same sight a deciding thief
