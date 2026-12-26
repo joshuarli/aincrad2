@@ -1098,6 +1098,27 @@ If the second step has fewer dead and not enough ready, `blood` is asked alone. 
 
 **It passes, near the lower end of both bands.** Small worlds run a little safer and quicker here than large ones in any case, and there is no world without `blood` beside these, so nothing is said about what it did to the month. The next step is the world of seed 797.
 
+### The strong, and the raids that wait for them
+
+*2026-12-26. Seed 797 with `setout`, lived on from its saved day 100 with `blood` (`tmp_live`, engine of `setout`, `iteration`). The dead and the ready are counted at the minute floor 24 fell, as before.*
+
+| From day 100 to the fall of floor 24 | With `blood` | Without | Asked | |
+|---|---:|---:|---:|---|
+| Floor 24 falls on day | 168.4 | 165.6 | 175.6 at most | kept |
+| Dead | **216** | 302 | 241 at most | kept |
+| Ready the minute after | **411** | 366 | 417 at least | **missed** |
+
+**It misses, by six people of 417, and the limit stays where it was written.** The step after it, both together from day 0, is not begun.
+
+**What it shows all the same.** 28 percent fewer die, floor by floor at the same pace: by the end of day 153 it was 147 against 204, with 21 floors known in both. The ready are 12 percent more, 45 of the 51 that were missing. Whether raids lose more often because their people run was not counted; no floor took noticeably longer.
+
+### Then `blood` alone
+
+*Written 2026-12-26, before any world of it.* As was said beforehand: fewer dead and not enough ready, so `blood` is asked without `setout`. The two unchanged worlds of this size, seeds 793 and 797, lost 348 and 356 people between the falls of floors 10 and 24, 352 on average, and floor 24 fell on days 183.2 and 189.2. 490 were ready at that minute in the second.
+
+1. *From where the question starts.* The unchanged world of seed 797 goes on from its saved day 100, before its floor 10 fell, with `blood` until floor 24 falls or day 210. **It goes on if** at most **282** die between the falls of floors 10 and 24, a fifth fewer than 352; at least **417** are ready at the fall of floor 24; and that is no later than day **196**, ten days after the average of the two.
+2. *What decides.* `blood` from day 0 with 10,000 people on the fresh seed 827, by the same three limits, and with floor 1 on day 23 to 35, the median day of floor 5 over the natural worlds so far (60, 63, 69) and this one within 48 to 65, and 1,500 to 2,500 dead by day 30. If it keeps them all, `blood` lands. If it lands, `setout` is asked again on top of it, on seeds not used here.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
