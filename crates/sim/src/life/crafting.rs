@@ -140,7 +140,7 @@ impl World {
     }
     /// The first key tempering may ask for that someone holds.
     fn tempering_key_held(&self,id:PlayerId)->Option<ItemKindId> {
-        self.content.tempering_keys().into_iter().find(|key|self.players[id.index()].inventory.get(key).copied().unwrap_or(0)>0)
+        self.content.least_tempering_key(|key|self.players[id.index()].inventory.get(&key).copied().unwrap_or(0)>0)
     }
 
     /// Checks a piece of work through and says what doing it takes.

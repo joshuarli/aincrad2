@@ -41,8 +41,8 @@ fn open(commitment:&CommitmentStatus)->bool {matches!(commitment.state,Commitmen
 /// and they carry none, each of those, since any one of them will do.
 fn tempering(view:&AgentView<'_>,content:&Content)->Vec<(ItemKindId,u16)> {
     let Some(recipe)=crate::agent::craft::next_tempering(view,content) else {return Vec::new();};
-    let (mut keys,any)=(recipe.keys.clone(),content.tempering_keys());
-    if content.asks_tempering_key(recipe)&&!any.iter().any(|key|holds(view,*key)>0) {keys.extend(any.into_iter().map(|key|(key,1)));}
+    let mut keys=recipe.keys.clone();
+    if content.asks_tempering_key(recipe)&&content.least_tempering_key(|key|holds(view,key)>0).is_none() {keys.extend(content.tempering_keys().into_iter().map(|key|(key,1)));}
     keys
 }
 /// Whether the person means to temper their weapon: only then is its bill worth buying toward.
@@ -152,7 +152,7 @@ fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 /// of their weapon, for a quest they have taken, or for a piece their own craft would
 /// make if they had it.
 fn wanted_keys<'a>(view:&'a Deliberation,content:&'a Content)->impl Iterator<Item=(ItemKindId,u16)>+'a {
-    tempering(view,content).into_iter().filter(|_|means_to_temper(view,content)).chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
+    means_to_temper(view,content).then(||tempering(view,content)).into_iter().flatten().chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
         .chain(view.craft_keys().iter().copied())
         .filter(|(kind,qty)|content.key(*kind).is_some()&&holds(view,*kind)<u32::from(*qty))
 }

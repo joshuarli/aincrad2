@@ -9,7 +9,7 @@ use super::*;
 pub(crate) use a2_model::craft::{carried, craft_proficiency, own_craft, can_follow, next_tempering, craft_recipes};
 
 /// The first tempering key the person carries.
-fn tempering_key(view: &AgentView<'_>, content: &Content) -> Option<ItemKindId> { content.tempering_keys().into_iter().find(|key| carried(view, *key) > 0) }
+fn tempering_key(view: &AgentView<'_>, content: &Content) -> Option<ItemKindId> { content.least_tempering_key(|key| carried(view, key) > 0) }
 
 /// What the person is short of for a recipe, in units of whatever it is counted in:
 /// fuel by stock, and together the parts, keys and ingredients it names.
@@ -247,7 +247,7 @@ pub(crate) fn makings_cost(content: &Content, recipe: &RecipeDef) -> i64 {
 pub fn missing_material(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> Option<ItemKindId> {
     if let Some((stock, _)) = shortfall(view, content, recipe).stock() { return content.materials.iter().filter(|def| def.stock == stock && def.worth > 0).map(|def| def.item).min(); }
     recipe.keys.iter().find(|(key, qty)| carried(view, *key) < u32::from(*qty)).map(|(key, _)| *key)
-        .or_else(|| if content.asks_tempering_key(recipe) && tempering_key(view, content).is_none() { content.tempering_keys().into_iter().next() } else { None })
+        .or_else(|| if content.asks_tempering_key(recipe) && tempering_key(view, content).is_none() { content.least_tempering_key(|_| true) } else { None })
 }
 
 /// The skill a person's practice is of: the craft of their career, and smithing for

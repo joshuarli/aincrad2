@@ -184,6 +184,10 @@ impl Content {
         let mut keys: Vec<_> = self.floor_lives.iter().flat_map(|life| life.tempering_keys.iter().copied()).collect();
         keys.sort(); keys.dedup(); keys
     }
+    /// The least of those keys that will do.
+    pub fn least_tempering_key(&self, will_do: impl Fn(ItemKindId) -> bool) -> Option<ItemKindId> {
+        self.floor_lives.iter().flat_map(|life| life.tempering_keys.iter().copied()).filter(|key| will_do(*key)).min()
+    }
     /// How good a thing a hand of `proficiency` makes by a recipe of `difficulty`, before
     /// its inputs are counted: one grade, and one more for each step over the difficulty,
     /// shifted by where it is made and held to 1..=5.
