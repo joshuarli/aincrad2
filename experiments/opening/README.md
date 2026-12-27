@@ -1392,6 +1392,42 @@ In the later seventy days 128 people so hurt had 81 of the 212 deaths. Lesser sc
 
 **Then Question 45's change with it**, by a rule of its own. It is what brings people up, and it was stopped by the front's deadliness.
 
+**Result: the maimed live, others die in their place, and it is dropped.** Lived 2026-12-27, one worker, seed 793 with 10,000 people, day 170 to 200, on the engine of the arm without it.
+
+| | Without | With `maimed` | Asked |
+| --- | --- | --- | --- |
+| Dead with a part past use half a day before | 37 | 19 | at most half, over both forks |
+| Dead in all | 189 | **192** | **no more in either fork** |
+| Floors down on day 200 | 24 | 26 | 23 or more |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 2.12 | |
+
+One fork with more dead ends it, so the later one was stopped in its first minutes. It cost 1,200 CPU seconds, a third of an hour. That limit was a poor one: two worlds like these differ by some twenty deaths for no reason at all, so 189 and 192 are the same number, and a rule has to leave room for that. The verdict stands as the rule was written. What it leaves is that the mechanism does what was meant and that the number of the dead does not hang on who is maimed. It hangs on what the strong are out for.
+
+## Question 47: who still has to search ground behind the front?
+
+*Written 2026-12-27, before any run of it.*
+
+**What suggested it.** The same two worlds, day 170 to 200, read for what the dead of level 18 and up were doing (`tmp_sought`):
+
+| Their last plan, and where they died | Without `maimed` | With it |
+| --- | --- | --- |
+| Exploring, on a floor already won | 55 | 67 |
+| Exploring, on the floor still open or above | 32 | 32 |
+| Looking for the way to the lord | 26 | 31 |
+| All dead of level 18 and up | 161 | 165 |
+
+On day 200, 510 of the 806 living of those levels with a plan are out by the plan of exploring, and 312 of them stand on a floor already won. Of the 67 who died there, 62 were at a place more than a hundred others had searched, and 60 had not searched it themselves. That is the reason: whoever wants to discover goes to the nearest place they have not searched themselves, and does not ask what is still to be found there. Question 16 let people count what others had searched, by whether they had been told of the place. It took 21 percent of the dead away where 25 was asked, in one world of 1,000 people, which is too small to tell the two apart ([below](#what-can-a-trial-of-1000-people-see-at-all)).
+
+**The change** (`onward`): wild ground on a floor whose lord somebody holds to have fallen is no longer worth a search to them, as long as they know a place that still pays them to train. The way up from there is open, and the gates take anyone past it. Whoever has nowhere left to train looks everywhere, as today, since that is how they find better ground. Towns are still worth seeing anywhere. It goes by what each person believes, so whoever has not heard of the fall goes on searching. No creature changes and nobody is told anything new.
+**What I expect**: the strong train instead, which kills about a third as many of them for each day they do it, and search where a way is wanted. A quarter fewer of level 18 and up die. The floors may come sooner, since more people look for the open way. What I am least sure of is scouts and brokers of lower levels, who grow by exploring.
+
+**First the two forks of Question 44**, against the arms already lived: seed 793, day 170 to 200 (189 dead, 24 floors down) and seed 797, day 102.9 to 133 (86 dead, 14 floors). It goes on if all of these hold:
+- at least 15 percent fewer die over both together, at most 233 of 275, and in neither more than a tenth more;
+- the survivors of levels 8 to 17 gain at least nine tenths of the 3.14 levels they gained over both, 2.83;
+- in neither has more than one floor fewer fallen.
+
+Seed 793 suggested the change, so a pass proves nothing yet. **Then a world that suggested nothing**: seed 839, 10,000 people from day 0, with and without, by limits written before it is lived. Whether Question 45's change goes into it too, which brings people up and was stopped by the front's deadliness, is settled beforehand by a rule of its own.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
