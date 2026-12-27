@@ -1478,6 +1478,19 @@ The first two are lived at the same time on two machines and the third after the
 
 **What I expect**: the forks pass, with the dead close to the limit in the second. What I am least sure of is the third, where what the middle ranks look for may be too far away.
 
+**Result of the three forks: they pass all but one limit.** Lived 2026-12-27, one worker, on the engine of the arms without it; seed 793 on the cloud machine of 15 GB, seed 797 on the second one.
+
+| | 793, day 170 to 200, without | with | 797, day 102.9 to 133, without | with | 793, day 360 to 390, without | with |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dead | 189 | 161 | 86 | 89 | 133 | 85 |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 5.28 | 4.04 | 4.96 | 0.92 | **1.09** |
+| The same, levels 18 to 40 | 5.42 | 5.52 | | | 2.51 | 3.21 |
+| Floors down at the end | 24 | 26 | 14 | 15 | 48 | 48 |
+
+Over all three 335 die against 408, 18 percent fewer, where a tenth more was allowed. Over the first two the middle ranks gain 5.11 levels against 3.14, 1.63 times. **In the third they gain 1.19 times as many, and 1.25 was asked, so by the rule it stops there.** It cost 4,390 CPU seconds, 1.2 hours. The miss stands as a miss.
+**The deciding world is lived all the same, because Josh said so** (2026-12-27), asked with the miss before him and before anything of that world was run. Its limits stay exactly as written above.
+**A mend before it, found by the tests of single fights and not by any world.** With `blood` the bold win more than seven in ten duels against either other way of fighting, because whoever bleeds turns their back on a person who means to win. So the rule now holds against creatures only (`faces`), and against people everybody leaves as they did before. The forks were lived without this mend; the deciding world has it. The hunting, exploring and raiding that the forks count is against creatures and is not touched by it.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
