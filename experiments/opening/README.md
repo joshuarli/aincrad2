@@ -1367,6 +1367,31 @@ It cost 2,159 CPU seconds, 0.6 of an hour.
 
 **Those who died of looking for ground are few on seed 793**, 11 of 226 by their last plan. Of the 193 who were of level 18 or above when they died 108 were exploring the frontier and 40 scouting the way to a lord, where 87 and 26 were without it: more people come to the front, two more floors open, and the front kills as it did. So whatever brings people up is held to the front's own deadliness, and that comes first now. On seed 797 frontliners went from 30 to 47, mostly at levels 8 and 9.
 
+## Question 46: do people who will never be whole again know it?
+
+*Written 2026-12-27, before any run of it.*
+
+**What suggested it.** The dead of level 18 and up of the natural world of seed 793, and beside them the living, by the wounds they had carried for half a day or longer (`tmp_maim`). A part is counted as past use when it is gravely hurt for good (a ruined knee, a damaged nerve, a lost eye) or gone with nothing made worn in its place:
+
+| Parts past use | Dead from day 170 to 200, and living on day 200 | Share dead | Dead from day 360 to 430, and living on day 430 | Share dead |
+| --- | --- | --- | --- | --- |
+| None | 124, 784 | 14% | 131, 651 | 17% |
+| One | 24, 40 | 38% | 40, 34 | 54% |
+| Two | 9, 14 | 39% | 25, 12 | 68% |
+| Three and more | 4, 2 | | 16, 1 | 94% |
+
+In the later seventy days 128 people so hurt had 81 of the 212 deaths. Lesser scars tell next to nothing. Wounds that will mend can't be read this way, since the record of the dead does not keep them.
+
+**Nobody minds it.** How dangerous an unsafe place seems to somebody goes by what they hold of it, their level, their boldness, their fears, the fog and who is with them. Somebody with a ruined knee goes where they went before. Question 10 tried having people weigh their blood and the wounds that mend, and left out on purpose what never mends. Questions 21 and 24 healed these wounds instead, which made them no loss, and fell short.
+**The change** (`maimed`): every part past use makes every unsafe place seem 3 levels worse to them, whatever they go there for. They know their own body, so it is no news from outside. A made limb or eye worn in its place takes that away again, which gives people a reason to have one. No creature, no fight and no wound changes.
+**What I expect**: the maimed turn to lower ground or to work in town, and a good part of them leaves the front for good. They are a fifteenth of the living of those levels. If they died like the others there would be 15 percent fewer dead of level 18 and up in the earlier days and 28 percent fewer in the later ones.
+**Two forks**, on seed 793 with 10,000 people, production, one worker, the engine with the shield mended: day 170 to 200 against the arm already lived (189 dead, floor 24), and day 360 to 390 against the arm of Question 39 (133 dead, floor 48), which is lived again for its people, since only its counts were kept. It goes on if all of these hold:
+- of those with a part past use half a day before they died, at most half as many die over both forks together;
+- at least a tenth fewer die in all over both together, and in neither do more die;
+- in neither has more than one floor fewer fallen at the end.
+
+**Then Question 45's change with it**, by a rule of its own. It is what brings people up, and it was stopped by the front's deadliness.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
