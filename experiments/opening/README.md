@@ -1327,7 +1327,7 @@ More than half of these levels are frontliners, and knowing of better ground mak
 | Levels gained by each survivor of levels 8 to 17 | 2.13 | 5.42 | 4.04 | 4.41 | 4.89 against 3.14, 1.56 times; 1.5 asked |
 | Dead | 189 | 181 | 86 | 108 | 289 against 275, 5 percent more; 10 allowed |
 | Dead, against the pair's own | | 4 percent fewer | | **26 percent more; 20 allowed** | |
-| Of them of levels 1 to 7 | 22 | 27 | 54 | 79 | |
+| Of them of levels 1 to 7 | 20 | 27 | 54 | 79 | |
 | Floors down at the end | 24 | 25 | 14 | 13 | |
 | Ready as floors 11, 12 and 13 fell | | | 416, 485, 567 | 633, 751, 807 | |
 
@@ -1349,6 +1349,23 @@ It cost 2,233 CPU seconds, 0.6 of an hour. By the rule it does not go on in this
 - at least 490 are ready as floor 24 falls.
 
 **What I expect**: it lands, with a good deal more than 490 ready. What I am least sure of is the opening, where many who take up the calling of the front would leave floor 1's safer fields sooner.
+
+**Result: the check for harm stops it, and seed 839 was not spent.** Lived 2026-12-26, one worker, on the engine of the arms without it.
+
+| | Seed 793, day 170 to 200, without | with | Seed 797, day 102.9 to 133, without | with | Both, with against without |
+| --- | --- | --- | --- | --- | --- |
+| Dead | 189 | 226 | 86 | 123 | **349 against 275, 27 percent more; 10 allowed** |
+| Dead, against the pair's own | | 20 percent more | | **43 percent more; 20 allowed** | |
+| Of them of levels 1 to 7 | 20 | 19 | 54 | 77 | |
+| Of them of levels 18 and up when the days began | 161 | 170 | | | |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 5.13 | 4.04 | 4.91 | 5.01 against 3.14, 1.60 times; 1.5 asked |
+| Floors down at the end | 24 | 26 | 14 | 14 | |
+
+It cost 2,159 CPU seconds, 0.6 of an hour.
+
+**Brokers don't hold the aim.** None of the 210 of levels 6 to 13 on seed 793 does (`tmp_split`), so their 26 dead on seed 797, against 11, are the change at second hand or chance: the five arms lived there have 11, 15, 18, 22 and 26, and the arm without any change is the lowest. Those who hold it, 472 frontliners of those levels, gained 8.9 levels each in the thirty days, and brokers 3.6.
+
+**Those who died of looking for ground are few on seed 793**, 11 of 226 by their last plan. Of the 193 who were of level 18 or above when they died 108 were exploring the frontier and 40 scouting the way to a lord, where 87 and 26 were without it: more people come to the front, two more floors open, and the front kills as it did. So whatever brings people up is held to the front's own deadliness, and that comes first now. On seed 797 frontliners went from 30 to 47, mostly at levels 8 and 9.
 
 ## Is The Stand a worse ground than others?
 
