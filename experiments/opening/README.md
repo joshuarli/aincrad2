@@ -1492,6 +1492,31 @@ Over all three 335 die against 408, 18 percent fewer, where a tenth more was all
 **A mend before it, found by the tests of single fights and not by any world.** With `blood` the bold win more than seven in ten duels against either other way of fighting, because whoever bleeds turns their back on a person who means to win. So the rule now holds against creatures only (`faces`), and against people everybody leaves as they did before. The forks were lived without this mend; the deciding world has it.
 **So the forks tested a somewhat different change**, and by more than duels: some 120 of the 1,200 kinds of creature fight by the same six ways as people, and in the forks, and in the worlds of Question 38, those creatures ran from people too once they had bled that much. In the deciding world only people run, which is what the change always said. Some of the lives the forks saved may have been saved by a creature giving up.
 
+**Result of the deciding world: it misses, so neither change lands.** Seed 839, 10,000 people from day 0, production, one worker, one engine (main at `5d48cac7b`, with and without the changes); with on the cloud machine of 15 GB, without on the second one. Judged by the limits above, unchanged.
+
+| | without | with | limit |
+| --- | --- | --- | --- |
+| Floor 1 falls | day 25.4 | day 24.0 | day 23 to 35, holds |
+| Floor 5 falls | day 51.7 | day 60.3 | day 48 to 69, holds |
+| Dead by day 30 | 1,724 | 1,631 | 1,500 to 2,500, holds |
+| Floor 24 falls | day 181.5 | day 160.5 | no more than 7 days later, holds |
+| Dead between the falls of floors 10 and 24 | 309 | 299 | at most a tenth more, holds |
+| Ready as floor 24 falls | 590 | **475** | at least a quarter more, 738: **missed** |
+
+It isn't a near miss, and one moment didn't make it: with the changes fewer are ready at 13 of the 14 falls from floor 11 to floor 24. **What the changes do is spend people faster, not make more of them.** The climb from floor 10 to floor 24 takes 76 days where it took 90, and floor 24 falls where canon's pace has it, for about the same number of lives. The survivors of levels 8 to 17 gain 0.20 levels a day against 0.16. (The 15.5 and 14.1 levels of the whole stretch are over those 76 and 90 days, and so not to be set beside the 30 days of the forks.) But the raids take them up as they come, and the front stands thinner at every floor. A quicker climb on a thinner front is the opposite of what is asked for: a front that lasts.
+**What is worth keeping in mind**: of the dead of those stretches 75 had level 15 or more with the changes and 166 without, 1.0 a day against 1.8. Who runs from a creature in time seems to save the experienced above all, and this is one world. It may come back only as part of a new question.
+**Cost**: 4,086 and 2,892 CPU seconds with, 4,988 and 3,097 without, 4.2 CPU-hours together, some of it lived twice around floor 10. With its three forks the question cost 5.4.
+
+## What can a guild do for the front? What was looked at first
+
+*2026-12-27. No verdict and no world lived for one: counts in saved worlds of seed 793 (days 170, 360 and 430) and two pairs of five days. They come before Question 49, which gets its rule before its first run.*
+
+**How the front of that world died.** Of 614 frontliners who stood below level 23 on day 170, 538 were dead by day 430, at level 38 in the middle, and only 50 of them below level 14. They do come up, and then they die. So "it needs people coming up more than fewer deaths", said here of this world before, is wrong. Of all 1,360 who died above level 14 after day 170, 859 were searching, 297 training or hunting, and 99 on a raid. 1,103 fell in open fields.
+**What a guild is there.** On day 360, 238 registered guilds, 235 of them at the highest level, hold 755 million col. In 360 days no purse paid a member and nothing was taken from a store: the engine allows both and no person's deciding ever chooses either. Raising members is not among the aims there are. 168 of 370 climbers of level 15 and up are in 74 guilds, and 38 of those guilds have one climber and 14 have two.
+**What guild mates tell each other.** All 9,280 facts in the pools on day 170 say that a place exists. None says how dangerous a field is, because each member pools the first 64 facts they learned that day and those come first. Yet a present mate has searched 77 percent of the fields that a member above level 14 knows of and has not searched.
+**Money is no lever.** Frontliners of level 8 to 17 hold some 200,000 to 300,000 col in the middle on day 170, and the best weapon of a shop costs 13,500 to 26,000 on floors 11 to 26. Shop weapons stop getting better at floor 10.
+**Weapons count as they should.** A fifth of the climbers above level 14 still carry the practice weapon of their first day, and die no more often than others. So one in twelve of them was sent, alone, against creatures two levels below, at and two above their level, once with the practice weapon of their kind and once with a shop's plain best. The better one ends the fight in a third to a half less time, and more of the fights are won. But of all 6,360 fights one killed. No single meeting on ground of one's own level is what kills, with either weapon.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
