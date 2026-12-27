@@ -1537,6 +1537,8 @@ It isn't a near miss, and one moment didn't make it: with the changes fewer are 
 - B: climbing members are in a party with a mate on at least half as many days again as without.
 - C: members hold a mate's word on at least a quarter of the fields they have heard of and not searched.
 
+*Made exact on 2026-12-27, before any world with a change in it was read, after the second machine's session checked the program and asked. "People join guilds" is somebody coming into a registered guild that was registered the day before and that they were not in then, counted day by day; the chronicle's own count takes in unregistered bands, and a band that registers brings nobody in. "Fields they have heard of and not searched" is every place that is not a safe one, that they hold to exist or hold a danger for, or know a way to, and have not searched; those whose danger they hold are fewer, and that count alone would have been too easy. "Strong enough for the boss of the fourth floor above" is level 30, what floor 26 asks. Two starts were thrown away: in the first a world stopped as floor 24 fell, in the second the program asked for level 14 there. Of all that, only the world without a change was read here to its end, and the second machine's session saw the closing lines of the world with B and passed nothing on.*
+
 **What is measured,** for everybody and for those who were in a guild on day 170:
 1. people strong enough, on day 200, for the boss of the fourth floor above the one that stands next on day 170. It is one fixed level for all eight, for each world may have come to another floor by then;
 2. deaths above level 14, and among those of level 18 and more on day 170;
