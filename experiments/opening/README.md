@@ -1517,6 +1517,40 @@ It isn't a near miss, and one moment didn't make it: with the changes fewer are 
 **Money is no lever.** Frontliners of level 8 to 17 hold some 200,000 to 300,000 col in the middle on day 170, and the best weapon of a shop costs 13,500 to 26,000 on floors 11 to 26. Shop weapons stop getting better at floor 10.
 **Weapons count as they should.** A fifth of the climbers above level 14 still carry the practice weapon of their first day, and die no more often than others. So one in twelve of them was sent, alone, against creatures two levels below, at and two above their level, once with the practice weapon of their kind and once with a shop's plain best. The better one ends the fight in a third to a half less time, and more of the fights are won. But of all 6,360 fights one killed. No single meeting on ground of one's own level is what kills, with either weapon.
 
+**Two forms were tried for five days each from day 360, and only the second happens at all.** In the first a guild raising members only weighed their training higher, mates asked each other to train, and members told the guild at its hall what they had seen. Climbing members were in a party with a mate on 252 of some 3,250 person-days, against 227 without it, and had a mate's word on 2,122 of 87,000 fields they had heard of and not searched. In the second, with recruiting by promise and word by message as canon has it, those are 316 and 56,519 of 100,116; members search won floors 993 times against 1,257. Five days say nothing about lives or levels, and both pairs had trained people run at half their blood, which the trial below does not.
+
+## Question 49: what can a guild do for the front?
+
+*Written on 2026-12-27, before any of its worlds has run.*
+
+**The three changes.** All three use what the engine already lets people do. Nobody gains experience that they did not win, and nobody knows what they were not told.
+- **A, raising members.** One more aim a leader can set: when fewer than six climbers of the guild whom they see are up to the next boss they know of, and somebody is behind. While it stands, members who train or climb weigh that higher, as every aim does. And a guild's recruiter who lives by climbing may ask in any climber they know and have nothing against, the highest first, where today only friends are asked.
+- **B, training parties.** Somebody who sets out to train asks a mate who is there, climbs too and is within two levels. The other weighs it as any invitation, and higher the more they want to train themselves.
+- **C, sharing the searching.** Members tell the guild by message how dangerous the fields are that they have seen for themselves, and read there what others told, everywhere but in a labyrinth. A field that a present mate has searched and told of is no longer worth searching again.
+
+**The worlds.** Eight, one for each combination, each 30 days from day 170 of the world of seed 793 with 10,000 people. That day and not day 360, because 111 frontliners of level 8 to 17 are in guilds there and only 20 later. The base is main as it stands. Four run on each of the two machines, from one executable.
+
+**How they are read.** Each change is judged by the four worlds with it against the four without. The four contrasts between changes give the spread: the root of the mean of their squares. With eight worlds that is a rough measure, and "no difference seen" means no more than that.
+
+**It has to have happened,** or the change was not tried and is neither good nor bad:
+- A: at least ten guilds a day hold the aim in the middle of its four worlds, and people join guilds at least a quarter more often than in the four without.
+- B: climbing members are in a party with a mate on at least half as many days again as without.
+- C: members hold a mate's word on at least a quarter of the fields they have heard of and not searched.
+
+**What is measured,** for everybody and for those who were in a guild on day 170:
+1. people strong enough, on day 200, for the boss of the fourth floor above the one that stands next on day 170. It is one fixed level for all eight, for each world may have come to another floor by then;
+2. deaths above level 14, and among those of level 18 and more on day 170;
+3. levels gained at 8 to 17 and above, and by scouts and brokers alone, who grow by searching.
+
+**The rule for going on.**
+- A change that clearly harms is dropped: fewer strong enough, or more deaths above level 14, by more than twice the spread.
+- None is dropped for missing a mark. They are ranked by the first measure and then by the second.
+- For C, fewer deaths alone do not carry it. If scouts and brokers gain less than nine tenths of what they gain without it, more people have to be strong enough, or it is shaped again before it is tried again.
+- What goes on to a deciding world is the set of changes whose own estimates raise the first measure. It goes only if those estimates together make it at least a tenth more than in the world with none, and deaths above level 14 no more than a twentieth more. The best single world is not picked for being the best.
+- If nothing meets that, none goes on, and the next question is what a guild in this world is for.
+
+**The rule for landing** stays strict: a fresh world of 10,000 people from day 0, with and without, on a seed used for nothing before, with limits written before it runs.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*

@@ -69,6 +69,11 @@ where the clearers were hurt, and D207's reading, four days a floor to floor 28,
 - The first two clearing guilds formed on floor 3, with a quest for it, and raced each other. One broke on floor 25, went home and grew into the largest guild, 3,000 people
   holding floor 1 and climbing nothing.
 - The strongest guild formed around that disaster and stayed small: 26 members at floor 40.
+- What a guild gave its members, read on 2026-12-27: short messages at any distance, but never into or out of a dungeon; a store in common, closed to them inside one too; a list
+  that shows where each member is, dungeons apart; a little more strength for those of one guild who party together; and a share taken from what they earn, for the guild's
+  chest. Friends had the messages too, whatever the floor; to a stranger one could write only on the same floor and knowing the name. The guild page says the first and the
+  Otapedia page the last; the two agree where both speak. Confidence: middling, for neither names a chapter. In the simulation friends talk at any distance already, and a guild's shared knowledge can only be read
+  and added to at its hall.
 - Smiths, merchants, cooks and brokers lived by those who climbed, and murderers by all of them: one red guild was hunted down by the clearers in June 2024. The wiki sets the front on floor 70 that week and on 63 two days before, so neither
   is used here after floor 63.
 
@@ -131,3 +136,4 @@ stays near 1 in 1,000 living a day from day 210 where canon's is 0.2 to 0.4, and
   [25th Floor](https://swordartonline.fandom.com/wiki/25th_Floor_(Aincrad)), [Aincrad Liberation Force](https://swordartonline.fandom.com/wiki/Aincrad_Liberation_Force),
   [volume 1](https://swordartonline.fandom.com/wiki/Sword_Art_Online_Light_Novel_Volume_01), [Progressive 1](https://swordartonline.fandom.com/wiki/Sword_Art_Online_Progressive_Volume_01)
 - <https://dreadfuldecoding.argos-cats.com/posts/hopeful-chant/>
+- Read on 2026-12-27: <https://swordartonline.fandom.com/wiki/Guild>, <https://otakumode.com/otapedia/anime/sword_art_online/relationships_sao>
