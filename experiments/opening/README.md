@@ -1428,6 +1428,56 @@ On day 200, 510 of the 806 living of those levels with a plan are out by the pla
 
 Seed 793 suggested the change, so a pass proves nothing yet. **Then a world that suggested nothing**: seed 839, 10,000 people from day 0, with and without, by limits written before it is lived. Whether Question 45's change goes into it too, which brings people up and was stopped by the front's deadliness, is settled beforehand by a rule of its own.
 
+**Result: it saves two lives in five in the later world, and the middle ranks stop growing, so it does not go on.** Lived 2026-12-27, one worker, on the engine of the arms without it; seed 793 on the cloud machine of 15 GB, seed 797 on the second one.
+
+| | Seed 793, day 170 to 200, without | with | Seed 797, day 102.9 to 133, without | with | Both, with against without |
+| --- | --- | --- | --- | --- | --- |
+| Dead | 189 | 111 | 86 | 86 | 197 against 275, 28 percent fewer; 15 asked |
+| Levels gained by each survivor of levels 8 to 17 | 2.13 | 1.35 | 4.04 | 3.00 | **2.22 against 3.14; 2.83 asked** |
+| The same, levels 18 and up | 5.42 | 3.75 | | | |
+| Floors down at the end | 24 | 24 | 14 | 14 | |
+| Ready as floors 11 to 14 fell | | | 416, 485, 567, 563 | 413, 482, 504, 439 | |
+
+It cost 2,410 CPU seconds, 0.7 of an hour. **Searching is what kills the strong, and it is also how scouts and brokers grow.** Those two callings have no aim that sends them to train. Taken off the ground behind the front, they neither die there nor gain anything instead. I expected them to train, and they don't. On floors 10 to 14 it saves nobody at all: what kills there is something else.
+
+## What questions 38 to 47 show together
+
+*Written 2026-12-27.* One change of this row has landed, the shield of Question 39. Side by side they say more than one by one. Every pair is of 10,000 people, and two equal worlds differ by some twenty deaths.
+
+| Change | What it does to the dead | What it does to levels 8 to 17 |
+| --- | --- | --- |
+| `blood` (38), run before one bleeds to death | 18 percent fewer in the pair of one engine, 28 in the earlier one | 8 percent more ready |
+| shield (39), landed | halves the deaths of those who carried one with a weapon for two hands | none |
+| `undaunted` (40), more hours | 15 percent more | 1.05 times |
+| `ask`, `outgrown`, `everytalk` (41 to 43), asking for better ground | about none | 1.01 times, the later two stopped early |
+| `par` (44), everybody looks on from ground that pays little | 5 percent more | 1.56 times |
+| `par-boss` (45), only those who mean to meet a boss | 27 percent more | 1.60 times |
+| `maimed` (46), knowing one's own ruined limbs | none in all; half among the maimed | none |
+| `onward` (47), no search behind the front | 28 percent fewer, 41 in the later world | 0.71 times |
+
+**What brings people up** is one thing: leaving ground that has become too weak for them. More hours on it, more talk about it and safer fights on it do next to nothing.
+**What kills** is looking for a way alone, at level 18 and up. Three in four of the dead of those levels were exploring or scouting. In a small part it is bleeding, ruined limbs or the wrong shield; mostly it is how many days they spend out there.
+**What the stall at floor 50 needs is people coming up.** From day 330 to 430, 219 frontliners died and 34 people took up the calling. With two fifths fewer dead it would still have lost some 130 for those 34. In thirty days at that stage a person of level 8 to 17 gains 0.9 of a level, and the front stands at level 60. So fewer deaths alone put the stall off and don't end it. But whatever brings people up brings them to where the front kills, so it can only be paid for together with something that saves lives and does not cost growth. Of all these only `blood` does that.
+
+## Question 48: may people outgrow weak ground if they run before they bleed to death?
+
+*Written 2026-12-27, before any run of it.* It joins two changes that each stopped at one limit, and each has what the other lacks: `par-boss` of Question 45 (levels passed, deaths missed) and `blood` of Question 38 (fewer dead, too few ready). Question 38 left `blood` to a new rule on fresh seeds, and this is that rule. Neither is changed: whoever holds the aim of seeing a boss fall looks on from ground weaker than they are, and whoever fights by a style of their own runs once less than 55 percent of their blood is left and nothing they carry has stopped it.
+
+**First three forks, which can stop it and prove nothing**, against arms of the same engine already lived: seed 793, day 170 to 200 (189 dead, 24 floors), seed 797, day 102.9 to 133 (86 dead, 14 floors), and, because this is where the climb stalled, seed 793, day 360 to 390 (133 dead, 48 floors, 0.92 levels for each survivor of levels 8 to 17). It goes on if all of these hold:
+- no more than a tenth more dead over all three, at most 448 against 408, and in none more than a quarter more;
+- the survivors of levels 8 to 17 gain at least one and a half times as many levels over the first two, and at least one and a quarter times in the third, where the front is far above them;
+- in none has more than one floor fewer fallen.
+
+The first two are lived at the same time on two machines and the third after them. One that misses a limit of its own, or makes one of the joint ones impossible, ends it.
+
+**Then the world that decides**: seed 839, which nothing has been tried on, 10,000 people from day 0 to the fall of floor 24 or day 210, production, with and without, on one engine. Question 45's limits took their numbers from older engines, and that was the lesson of Question 38. It lands, both changes at once, if with it
+- floor 1 falls on day 23 to 35, floor 5 on day 48 to 69, no later than the latest natural world so far, and 1,500 to 2,500 are dead by day 30;
+- floor 25 does not fall before day 125, and floor 24 falls no more than seven days later than without it;
+- between the falls of floors 10 and 24 no more than a tenth more die than without it;
+- at least a quarter more are ready as floor 24 falls than without it.
+
+**What I expect**: the forks pass, with the dead close to the limit in the second. What I am least sure of is the third, where what the middle ranks look for may be too far away.
+
 ## Is The Stand a worse ground than others?
 
 *2026-12-26. No new worlds. The living of the world of Question 28 on day 330, read-only.*
