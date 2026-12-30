@@ -1,7 +1,7 @@
 # Backlog
 
 Deferred design and qualification context from earlier plans. The [roadmap](roadmap.md)
-owns sequencing and the current task; [TODO](../TODO.md) owns prioritized findings.
+owns sequencing and the current task; [work/tickets](../work/tickets) owns prioritized findings.
 Subsystem design gaps stay in their owning docs. Historical profiles and acceptance
 results below need their recorded workload and revision; they are not current benchmarks.
 The fact-sale accounting gap is tracked by [AINC-12](rfc/AINC-12-bundled-fact-prices.md).
@@ -36,7 +36,7 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   and distribution still visit players. Decision evidence uses an episode-company fast path with
   an all-player fallback; narrowing it to the actor's place previously changed output because
   episode companions can stand elsewhere. The old `observe_projection` profile is an unverified
-  lead, not evidence of a current bottleneck. The known-craft relation scan is tracked in [TODO](../TODO.md).
+  lead, not evidence of a current bottleneck. The known-craft relation scan is tracked in [work/tickets](../work/tickets).
 - **Qualification after the 2026-10-26 changes.** The names ([content-cardinal](content-cardinal.md#generated-player-names)), the location
   index and [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches) change run
   hashes. Inputs and propagation were byte-identical on the runs compared, so stage results should

@@ -806,7 +806,7 @@ Headless gameplay contracts, targeted gameplay gaps and story projections are
 active under G1–G4. Retain useful simulation features and data, not
 obsolete product surfaces. AINC-10/11/12 and other backlog entries
 are not current work unless they block a milestone or a demonstrated correctness
-contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for
+contract. Keep `work/tickets/` as the finding inventory and [BACKLOG](BACKLOG.md) for
 deferred context. Archive obsolete campaign prose by reference to Git, not by
 duplicating it. No new formal proof campaign. No second simulation engine: resolution
 profiles configure the one engine, and a new mechanism in it needs a measured cost it removes.
