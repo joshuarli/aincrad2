@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/aincrad2",
+    "id": "AINC-11"
+  },
+  "title": "Known-craft metrics rescan every observer's relations for each maker",
+  "priority": "P3",
+  "state": "open",
+  "problem": "For every living craft maker, making scans all other living players and searches each relation list, then counts all matches even though only KNOWN_BY=3 matters. The work grows with makers times observers times relation-list length and runs during every batch's metric extraction, including --screen. The repeated scan is source-proven, but its share of current 10,000-person wall time and any speedup are unmeasured; it is a bounded optimization opportunity, not a claim that this is the dominant bottleneck. Where: `crates/analysis/src/metrics.rs:661-662`, `crates/analysis/src/metrics.rs:787-792`, `crates/worldlab/src/main.rs:1554-1567`.",
+  "recommendation": "Measure this phase, then tally qualifying observers in one pass over living players' relations, capped at KNOWN_BY per eligible maker. Preserve distinct observers, exclude self/dead players, require the maker's actual craft career and matching observed occupation, and avoid double-counting duplicate relation entries. Keep counts local to this measurement. Verify exact known.<career> values on boundary cases and a representative saved world, and report extraction time and allocation before and after.",
+  "scope": [
+    "crates/analysis/src/metrics.rs",
+    "crates/worldlab/src/main.rs"
+  ]
+}

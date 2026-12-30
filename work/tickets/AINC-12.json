@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/aincrad2",
+    "id": "AINC-12"
+  },
+  "title": "Fact sheets and rankings present bundle prices as individual fact proceeds",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The sale recorder emits the full exchange payment for every fact in a bundle. Travel::col sums those transaction amounts per fact, fact sheets describe the price as an amount each, and report selection ranks facts by that sum; the knowledge board also uses it as a tie-break after sale count. This does not establish an allocation of proceeds to individual facts. Person-level totals already deduplicate commitments and are not the defect. This reverified issue was already in docs/BACKLOG.md; no current rendered report was produced, and the history page remains parked. Where: `crates/sim/src/social.rs:1608-1614`, `crates/analysis/src/knowledge.rs:78`, `crates/analysis/src/knowledge.rs:161-162`, `crates/analysis/src/knowledge.rs:236-237`, `crates/worldlab/src/report/knowledge.rs:114-140`, `crates/worldlab/src/report/sheets.rs:509-520`.",
+  "recommendation": "Group sale evidence by commitment and describe a fact's participation in a priced bundle. Retain transaction-level money totals, but stop presenting or ranking the repeated bundle price as per-fact proceeds until an explicit allocation rule is adopted. Do not invent equal shares or change exchange economics as a reporting fix. Verify one priced bundle containing multiple facts and another good, repeated sales, and unaffected person totals when history work returns to scope. Design: docs/rfc/AINC-12-bundled-fact-prices.md",
+  "scope": [
+    "crates/sim/src/social.rs",
+    "crates/analysis/src/knowledge.rs",
+    "crates/worldlab/src/report/knowledge.rs",
+    "crates/worldlab/src/report/sheets.rs"
+  ]
+}

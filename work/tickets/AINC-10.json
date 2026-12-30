@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/aincrad2",
+    "id": "AINC-10"
+  },
+  "title": "Roster diagnostic can credit a choice against a rival whose steps cannot bind",
+  "priority": "P3",
+  "state": "open",
+  "problem": "RankedMethods marks a scored candidate allowed before binding. The real selector skips candidates whose steps fail to bind, but the roster-weighed diagnostic compares the selected utility without its roster contribution against the next merely allowed score. A selected score of 110 with a roster contribution of 20 and an unbindable rival at 100 therefore records a pass even if every viable alternative is below 90 and the choice would stay the same without the contribution. The diagnostic also keeps rivals' roster contributions. This concerns causal attribution in the funnel, not a demonstrated gameplay-selection bug; its frequency in campaign runs is unproven. Where: `crates/agent/src/agent/methods.rs:556-560`, `crates/agent/src/agent/methods.rs:620-635`, `crates/agent/src/agent/methods.rs:952-975`, `docs/agents.md:378-381`.",
+  "recommendation": "Use the real binding and ordering rules to find the best viable rival, and apply the held-intention threshold and tie policy to the selected score with its contribution removed. Document that this tests removal of the selected contribution; withholding the input from all alternatives is a separate experiment. Add a focused case with a higher-scored unbindable rival and a lower viable rival, plus ties and a retained intention; require instrumentation to leave the actual decision and state hash unchanged.",
+  "scope": [
+    "crates/agent/src/agent/methods.rs",
+    "docs/agents.md"
+  ]
+}

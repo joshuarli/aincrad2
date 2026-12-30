@@ -26,7 +26,7 @@ reopen unchanged rejected mechanisms for production or launch unbounded runs. Us
 tooling; no new orchestration or formal-proof infrastructure. Record exact identities,
 failed checks and meaningful outcomes, not progress bureaucracy.
 
-Roadmap owns sequencing; [TODO](TODO.md) owns findings, [BACKLOG](docs/BACKLOG.md)
+Roadmap owns sequencing; [work/tickets](work/tickets) owns findings, [BACKLOG](docs/BACKLOG.md)
 deferred work, and [DECISIONS](docs/DECISIONS.md) historical decisions. When those
 historical instructions conflict with the 2026-12-20 roadmap, the roadmap controls
 work scope and sequencing. Correctness contracts remain binding.

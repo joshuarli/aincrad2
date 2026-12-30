@@ -394,7 +394,7 @@ the weighings where the term was not zero. In method selection, its current pass
 score without that term against the next score-eligible rival or the held intention;
 it does not check that rival's steps bind or remove rivals' roster terms. Treat it as a
 scoring diagnostic, not proof that withholding the roster input changes the choice
-([AINC-10](../TODO.md)).
+([AINC-10](../work/tickets/AINC-10.json)).
 
 The expected answer is not a consideration: it is a per-person term over what one person has been answered,
 read where a proposal is put to someone and where the people to put it to are ranked (§10). It reaches a record
